@@ -43,7 +43,7 @@ main{padding:0 max(2.6vw,16px) 40px}
 .wrap{max-width:1180px}
 /* lead */
 .lead{padding:22px 0 8px}
-.kick{font-size:14px;font-weight:700;color:var(--live);margin:0 0 6px}
+.kick{font:700 12px "Libre Franklin",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
 h1{font-size:clamp(32px,4.6vw,50px);line-height:1.06;margin:0;font-weight:700;letter-spacing:-.015em;max-width:22ch}
 .dek{font-size:clamp(17px,1.6vw,19px);color:var(--mute);margin:12px 0 0;max-width:62ch}
 .by{font-size:13px;color:var(--mute);margin-top:10px}
@@ -508,12 +508,10 @@ html.light #views .yrow:has(button[aria-pressed=true]) .ylab{color:#7a5d00}
 .oldmap[hidden]{display:none}
 .oldmap button{font:inherit;font-weight:800;font-size:13px;padding:4px 10px;border-radius:6px;border:0;background:#111;color:#fcd116;cursor:pointer}
 
-/* "Tap a seat" hint on the map (Jo: make it obvious the map is clickable) */
-.maphint{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;width:fit-content;padding:6px 14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
-.maphint .hand{display:inline-block;font-size:18px;line-height:1;animation:handtap 1.4s ease-in-out 1s 4}
-@keyframes handtap{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}60%{transform:translateY(1px) scale(.92)}}
-.maphint .t-mouse{display:none}
-@media(hover:hover) and (pointer:fine){.maphint .t-touch{display:none}.maphint .t-mouse{display:inline}}
+/* "Tap a seat" hint on the map (Jo: make it obvious the map is clickable), in the page's own type */
+.maphint{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px auto 10px;width:fit-content;font:700 12px "Libre Franklin",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.maphint .hand{flex:none;color:#fcd116;animation:handtap 1.4s ease-in-out 1s 4}
+@keyframes handtap{0%,100%{transform:translateY(0)}40%{transform:translateY(-3px)}60%{transform:translateY(1px) scale(.94)}}
 
 .radiogrp{position:relative;display:inline-flex}
 .radiogrp .radio{border-top-right-radius:0;border-bottom-right-radius:0}
@@ -526,3 +524,4 @@ html.light #views .yrow:has(button[aria-pressed=true]) .ylab{color:#7a5d00}
 .rmenu small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 .themebtn,#upd{white-space:nowrap}.themebtn svg{flex:none}
 @media(max-width:700px){.mast .r{margin-left:0;width:100%;justify-content:flex-start;flex-wrap:wrap;gap:8px}}
+html.light .maphint .hand{color:#00843d}
