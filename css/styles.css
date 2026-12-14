@@ -456,3 +456,25 @@ html.light .fw .fl{background:radial-gradient(rgba(252,209,22,.9),rgba(252,209,2
 .fwg .st{animation:fwst 2.6s cubic-bezier(.15,.75,.3,1) var(--d) infinite}
 .fwg .rk{animation:fwrk 2.6s ease-out var(--d) infinite}
 html.light .fwg rect[style*="#ffffff"]{fill:#c9a400}
+
+/* Live feed ticker under the masthead (Jo) */
+.ticker{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--bg);font-size:14px;overflow:hidden}
+.ticker[hidden]{display:none}
+.tlab{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px 0 max(2.4vw,16px);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:#fff;background:var(--live)}
+.tlab::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:tkblink 1.4s ease-in-out infinite}
+@keyframes tkblink{50%{opacity:.25}}
+.tvp{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.trk{display:flex;width:max-content;align-items:center;white-space:nowrap;padding:8px 0;animation:tkscroll 40s linear infinite}
+.trk .dup{display:contents}
+.ticker:hover .trk{animation-play-state:paused}
+@keyframes tkscroll{to{transform:translateX(var(--tw,-50%))}}
+.ti{color:var(--ink);text-decoration:none;padding:0 4px}
+.ti:hover b:not(.fg){text-decoration:underline}
+.ti .tt{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:4px}
+.ti .fp{color:var(--mute);font-size:12px;margin-left:2px}
+.ti .tok svg{width:14px;height:14px;vertical-align:-2px}
+.tsep{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--line);margin:0 14px}
+.ev .fg{font-weight:800;font-variant-numeric:tabular-nums}
+.ev .ex{line-height:1.35}
+.ev .fp{display:inline;font-size:13px}
+.ev.call{background:color-mix(in srgb,var(--live) 7%,transparent)}

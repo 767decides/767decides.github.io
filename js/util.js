@@ -223,7 +223,8 @@ export const mark = (c, k, r) => r && r.lead === k && r.won ? ` <span class="ok"
 
 /* "Just updated" (Jo): a seat whose numbers or status changed in the last 10 minutes gets a label and a pulsing outline.
    The first load, and switching between demo and real numbers, mark nothing. */
-const sigs = {}, changedAt = {}, lastVotes = {}, gains = {}; let sigMode = null;
+const sigs = {}, changedAt = {}, lastVotes = {}, gains = {}, lastStat = {}; let sigMode = null;
+const liveEvents = []; // live feed when results come from a Sheet: [{t:'HH:MM', id, k, d} or {t, id, s:'declared'|'projected'}]
 export function trackChanges(data, mode, mark = true) {
   const now = Date.now(), modeChanged = mode !== sigMode, prime = modeChanged || !mark; sigMode = mode;
   data.forEach(c => {
@@ -234,10 +235,32 @@ export function trackChanges(data, mode, mark = true) {
       const before = lastVotes[c.id] || {}, g = {};
       for (const [k, v] of Object.entries(c.votes || {})) { const d = (+v || 0) - (+before[k] || 0); if (d) g[k] = d; }
       gains[c.id] = g;
+      const d = new Date(now), t = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+      for (const [k, v] of Object.entries(g)) if (v > 0) liveEvents.push({t, id: c.id, k, d: v});
+      if (c.status !== lastStat[c.id] && ['declared', 'projected'].includes(c.status)) liveEvents.push({t, id: c.id, s: c.status});
+      if (liveEvents.length > 120) liveEvents.splice(0, liveEvents.length - 120);
     }
-    sigs[c.id] = sg; lastVotes[c.id] = {...(c.votes || {})};
+    sigs[c.id] = sg; lastVotes[c.id] = {...(c.votes || {})}; lastStat[c.id] = c.status;
   });
-  if (modeChanged) [changedAt, gains].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+  if (modeChanged) { [changedAt, gains].forEach(o => Object.keys(o).forEach(k => delete o[k])); liveEvents.length = 0; }
+}
+/* Live feed (Jo): "+300 for Cassani Laville (DLP) in Portsmouth". Newest first.
+   From data/results.json "feed" when the results desk pushes it (everyone sees the same history), else what this page saw change. */
+export function feedEvents() {
+  if (S.MODE === 'demo') return demoFeed();
+  if (Array.isArray(S.FEED) && S.FEED.length) return [...S.FEED].reverse();
+  return [...liveEvents].reverse();
+}
+function demoFeed() { // a made-up feed so the design can be previewed; labelled as demo like everything else
+  const ev = []; let m = 21 * 60 + 40;
+  const seats = S.DATA.filter(c => Object.values(c.votes || {}).some(v => v > 0));
+  seats.forEach((c, i) => {
+    const t = () => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+    if (c.status === 'declared' && i % 2 === 0) ev.push({t: t(), id: c.id, s: 'declared'});
+    Object.entries(c.votes).sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([k, v]) => ev.push({t: t(), id: c.id, k, d: Math.max(12, Math.round(v * (.12 + (i % 5) * .05)))}));
+    m -= 1 + (i % 3);
+  });
+  return ev;
 }
 export const freshAt = c => c && changedAt[c.id] && Date.now() - changedAt[c.id] < 10 * 60 * 1000 ? changedAt[c.id] : 0;
 export const freshTag = c => freshAt(c) ? `<span class="fresh">Updated ${hm(new Date(freshAt(c)))}</span>` : '';

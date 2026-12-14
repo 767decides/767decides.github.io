@@ -85,7 +85,7 @@ export async function loadJson() {
     const any = Object.keys(over).length > 0;
     if (any) {
       S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: b.status || 'waiting', votes: {}, ...(over[b.id] || {})}));
-      S.MODE = 'live'; S.sheetLoads = (S.sheetLoads || 0) + 1;
+      S.MODE = 'live'; S.sheetLoads = (S.sheetLoads || 0) + 1; S.FEED = Array.isArray(j.feed) ? j.feed : null;
       S.UPDATED = j.updated ? 'Updated ' + j.updated : 'Updated ' + hm(new Date());
       if (document.activeElement !== ta) ta.value = dump();
       all();

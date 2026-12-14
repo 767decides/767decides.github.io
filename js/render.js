@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
 import { S } from './state.js';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, cu, countUp, growBars, popSquares } from './util.js';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares } from './util.js';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -176,12 +176,25 @@ export function drawHistory() {
 
 export function drawFeed() {
   const list = S.DATA.filter(c => c.status === 'declared' && c.called).sort((a, b) => String(b.called).localeCompare(String(a.called)));
-  document.getElementById('feed').innerHTML = list.slice(0, 8).map(c => {
-    const r = res(c), ch = chg(c, r);
-    return `<button class="ev" data-id="${esc(c.id)}"><span class="et">${tm(c.called)}</span>${avatar(c, r.lead, 'av3')}<span><b>${esc(c.name)}</b>${ch.k === 'gain' ? '<em class="flip">Flip</em>' : ''}<small>${ch.t} · by ${fmt(r.margin)} votes</small></span></button>`;
-  }).join('') || '<p class="note">No seats called yet.</p>';
   const last = list[0];
   document.getElementById('brk').innerHTML = last ? `<b>Latest call</b><span>${tm(last.called)} · ${esc(last.name)}: ${chg(last, res(last)).t}, by ${fmt(res(last).margin)} votes</span>` : '<b>Latest</b><span>Waiting for the first declaration</span>';
+  // Live feed (Jo): every update as it comes in, newest first, plus the calls
+  const byId = Object.fromEntries(S.DATA.map(c => [c.id, c]));
+  const evs = feedEvents().filter(e => byId[e.id]);
+  const who = (c, k) => c.cand && c.cand[k] ? esc(c.cand[k]) : `${esc(P(k, c).short)} candidate`;
+  const line = e => { const c = byId[e.id];
+    if (e.s) { const r = res(c), k = r.lead; return {c, k, html: `<b>${esc(c.name)}</b> ${e.s === 'declared' ? 'declared' : 'projected'}: <span style="color:${P(k, c).color}">${who(c, k)} (${esc(P(k, c).short)})</span>${e.s === 'declared' ? ' wins' : ''}`, tick: true}; }
+    return {c, k: e.k, html: `<b class="fg" style="color:${P(e.k, c).color}">+${fmt(e.d)}</b> for ${who(c, e.k)} <small class="fp">${esc(P(e.k, c).short)} · ${esc(c.name)}</small>`}; };
+  const rows = evs.slice(0, 14).map(e => { const l = line(e); return `<button class="ev${l.tick ? ' call' : ''}" data-id="${esc(e.id)}"><span class="et">${tm(e.t)}</span>${avatar(l.c, l.k, 'av3')}<span class="ex">${l.html}</span></button>`; }).join('');
+  document.getElementById('feed').innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
+  // Ticker under the masthead: the newest dozen, scrolling
+  const tk = document.getElementById('ticker');
+  if (!evs.length) { tk.hidden = true; tk.innerHTML = ''; return; }
+  const items = evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti" href="#${slug(l.c.name)}"><span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
+  const sig = evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|');
+  if (tk.dataset.sig === sig) return; tk.dataset.sig = sig; tk.hidden = false;
+  tk.innerHTML = `<span class="tlab">${S.MODE === 'demo' ? 'Demo feed' : 'Live'}</span><div class="tvp"><div class="trk">${items}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${items}<i class="tsep"></i></span></div></div>`;
+  const trk = tk.querySelector('.trk'); requestAnimationFrame(() => { const w = trk.scrollWidth / 2; trk.style.setProperty('--tw', `-${w}px`); trk.style.animationDuration = `${Math.max(20, w / 60)}s`; });
 }
 
 let panelSeat = null;

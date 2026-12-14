@@ -137,3 +137,7 @@ The search box (side bar on computers, above the seat panel on phones) finds a s
 ## Results without the Sheet (results desk through Claude)
 
 If `config.js` has no Sheet link, the page reads `data/results.json` every 20 seconds instead. On the night, the results desk can send the numbers to Claude, which updates that file in the GitHub repository; the site shows them about a minute later. Each seat looks like `"POR": {"status": "counting", "rep": 60, "votes": {"DLP": 812, "UWP": 640}}`. Status can be counting, projected, likely, close or declared (with `"called": "19:42"`). Seats not listed stay "Waiting for results".
+
+## Live feed
+
+A ticker under the masthead and the "Live feed" section list every update as it arrives ("+300 for Cassani Laville, DLP · Portsmouth"), plus declared and projected seats. When results are pushed with `tools/result.py`, the script adds each change to a `feed` list in `data/results.json`, so every visitor sees the same history. With a Google Sheet, each visitor's page builds the feed from the changes it sees. The ticker stays hidden until the first update.
