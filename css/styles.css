@@ -110,7 +110,9 @@ h2{font-size:clamp(22px,2.4vw,27px);line-height:1.15;margin:0;font-weight:700}
 #map{display:block;width:100%;height:auto;max-height:76vh}
 #map .c{cursor:pointer;outline:none}
 #map .c path{transition:opacity .15s}
-#map.focus .c:not(.on) path{opacity:.5}
+#map.focus .c:not(.on):not(.hov) path{opacity:.45}
+#map .c path{transition:opacity .18s ease}
+#map .c.hov path{opacity:1}
 #map text{font:700 13px "Libre Franklin",Arial,sans-serif;pointer-events:none;text-anchor:middle;dominant-baseline:central}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px}
 .key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
@@ -505,3 +507,10 @@ html.light #views .yrow:has(button[aria-pressed=true]) .ylab{color:#7a5d00}
 @media(max-width:420px){#views .yrow{padding:2px 2px 2px 6px}#views button[data-v^="y"]{padding:0 7px}#views .ylab{padding:0 4px 0 0}}
 .oldmap[hidden]{display:none}
 .oldmap button{font:inherit;font-weight:800;font-size:13px;padding:4px 10px;border-radius:6px;border:0;background:#111;color:#fcd116;cursor:pointer}
+
+/* "Tap a seat" hint on the map (Jo: make it obvious the map is clickable) */
+.maphint{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;width:fit-content;padding:6px 14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.maphint .hand{display:inline-block;font-size:18px;line-height:1;animation:handtap 1.4s ease-in-out 1s 4}
+@keyframes handtap{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}60%{transform:translateY(1px) scale(.92)}}
+.maphint .t-mouse{display:none}
+@media(hover:hover) and (pointer:fine){.maphint .t-touch{display:none}.maphint .t-mouse{display:inline}}

@@ -153,8 +153,8 @@ export function drawMap() {
   svg.selectAll('.c').classed('on', function () { return this.dataset.id === S.sel; })
     .on('click', function () { show(this.dataset.id); })
     .on('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(this.dataset.id); } })
-    .on('mouseenter', function () { svg.classed('focus', true); d3.select(this).classed('hov', true); })
-    .on('mouseleave', function () { svg.classed('focus', false); hideTip(); })
+    .on('mouseenter', function (e) { if (e.pointerType === 'touch') return; svg.classed('focus', true); d3.select(this).classed('hov', true); })
+    .on('mouseleave', function () { svg.classed('focus', false); d3.select(this).classed('hov', false); hideTip(); })
     .on('pointermove', function (e) { if (e.pointerType !== 'touch') showTip(this.dataset.id, e.clientX, e.clientY); })
     .on('focus', function () { const b = this.getBoundingClientRect(); showTip(this.dataset.id, b.right, b.top + b.height / 2); })
     .on('blur', hideTip);
