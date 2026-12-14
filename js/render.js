@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1214221537';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares } from './util.js?v=1214221537';
+import { S } from './state.js?v=1214222003';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares } from './util.js?v=1214222003';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -178,7 +178,7 @@ export function drawHistory() {
    Shows the newest; when several came in together it rotates through the last five. */
 let luTimer = null, luSig = '';
 function drawLastUp(evs, byId, who) {
-  const el = document.getElementById('lastup');
+  const el = document.getElementById('lastup'); if (!el) return;
   const pick = evs.filter(e => !e.s).slice(0, 5);
   if (!pick.length) { el.hidden = true; clearInterval(luTimer); luSig = ''; return; }
   const sig = pick.map(e => e.t + e.id + e.k + e.d).join('|');
@@ -205,7 +205,7 @@ export function drawFeed() {
   document.getElementById('feed').innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
   drawLastUp(evs, byId, who);
   // Ticker under the masthead: the newest dozen, scrolling
-  const tk = document.getElementById('ticker');
+  const tk = document.getElementById('ticker'); if (!tk) return;
   if (!evs.length) { tk.hidden = true; tk.innerHTML = ''; return; }
   const items = evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti" href="#${slug(l.c.name)}"><span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
   const sig = evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|');
