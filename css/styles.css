@@ -19,7 +19,7 @@ a{color:inherit}
 .word .badge{flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.4)}
 .word b{font-weight:800;color:#fcd116}
 :root.light .word b{color:#00843d}
-.mast .sec{font:600 15px "Libre Franklin",sans-serif;color:var(--mute);padding-left:18px;border-left:1px solid var(--line)}
+.mast .sec{font:700 12px "Libre Franklin",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-left:18px;border-left:1px solid var(--line)}
 .mast .r{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
 .livep{display:inline-flex;align-items:center;gap:7px;background:var(--live);color:#fff;font-weight:800;font-size:13px;padding:3px 10px 3px 8px;border-radius:3px}
 .livep i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
