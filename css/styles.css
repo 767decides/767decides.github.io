@@ -536,3 +536,6 @@ html.light .maphint .hand{color:#00843d}
 #views button[data-v^="y"][aria-pressed=true]{border-color:#fcd116}
 @media(max-width:420px){#views .ylab{font-size:10px;letter-spacing:.03em;padding:0 4px 0 0}#views button[data-v^="y"]{margin:0 1px;padding:0 6px;font-size:13.5px}}
 #views{-webkit-mask-image:none;mask-image:none}
+/* "DOMINICA" in the flag's colours (Jo): green letters crossed by the yellow, black and white bands */
+.word b,:root.light .word b{color:#00a04a;background:linear-gradient(180deg,#00a04a 0 33%,#fcd116 33% 44%,#111 44% 50%,#fff 50% 61%,#00a04a 61%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:2px 0}
+:root.light .word b{background:linear-gradient(180deg,#00843d 0 33%,#fcd116 33% 44%,#111 44% 50%,#fff 50% 61%,#00843d 61%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.4px #00843d}
