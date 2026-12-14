@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1214223727';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1214223727';
-import { drawMap } from './map.js?v=1214223727';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1214223727';
-import { loadSheet, loadJson } from './sheet.js?v=1214223727';
+import { S, loadData } from './state.js?v=1214223807';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1214223807';
+import { drawMap } from './map.js?v=1214223807';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1214223807';
+import { loadSheet, loadJson } from './sheet.js?v=1214223807';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -132,7 +132,7 @@ document.getElementById('views').addEventListener('click', e => {
 });
 // One plain sentence under the tabs saying what the chosen map shows (Jo)
 const VDESC = {
-  winner: 'Winner: each seat in the colour of the party that won or leads it. Solid means declared or projected; lighter means still counting.',
+  winner: 'Leading: each seat in the colour of the party that is ahead. Solid means won or projected to win; lighter means still counting.',
   flips: 'Flips: seats that changed hands since 2019 are coloured by the party that took them. Grey seats stayed with the same party.',
   margin: 'Margin: how far ahead the leader is. The deeper the colour, the bigger the lead; pale seats are close.',
   swing: 'Swing: how far the vote moved since 2019, coloured by the party it moved towards. Deeper colour means a bigger shift.',
