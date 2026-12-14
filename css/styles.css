@@ -525,3 +525,6 @@ html.light #views .yrow:has(button[aria-pressed=true]) .ylab{color:#7a5d00}
 .themebtn,#upd{white-space:nowrap}.themebtn svg{flex:none}
 @media(max-width:700px){.mast .r{margin-left:0;width:100%;justify-content:flex-start;flex-wrap:wrap;gap:8px}}
 html.light .maphint .hand{color:#00843d}
+/* Playing: a red blinking dot after the station name (Jo) */
+.radio .eq i{display:none}
+.radio[data-st=on] .eq{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8252f;box-shadow:0 0 6px #e8252f;animation:tkblink 1.2s ease-in-out infinite}

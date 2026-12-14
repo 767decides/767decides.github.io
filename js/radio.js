@@ -14,7 +14,7 @@
   const play = () => {
     if (!a) {
       a = new Audio(); a.preload = 'none';
-      a.addEventListener('playing', () => set('on', ST[cur].name + ' live'));
+      a.addEventListener('playing', () => set('on', ST[cur].name));
       a.addEventListener('waiting', () => b.dataset.st === 'on' && set('load', 'Loading…'));
       a.addEventListener('error', () => { if (a.getAttribute('src')) set('err', ST[cur].name + ' off air · open site'); });
     }
