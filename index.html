@@ -80,9 +80,9 @@ if (/(^|\.)767decides\.(com|github\.io)$/.test(location.hostname)) {
       <div class="flank l" id="flankL"></div>
       <div class="mapcol">
         <div class="tabs" id="views" role="group" aria-label="Map view">
-          <button data-v="winner" aria-pressed="true">Winner</button><button data-v="flips" aria-pressed="false">Flips</button><button data-v="margin" aria-pressed="false">Margin</button><button data-v="swing" aria-pressed="false">Swing</button><button data-v="turnout" aria-pressed="false">Turnout</button><span class="vsep" aria-hidden="true"></span><span class="ylab">Who won in</span><button data-v="y2022" aria-pressed="false">2022</button><button data-v="y2019" aria-pressed="false">2019</button><button data-v="y2014" aria-pressed="false">2014</button><button data-v="y2009" aria-pressed="false">2009</button>
+          <button data-v="winner" aria-pressed="true">Winner</button><button data-v="flips" aria-pressed="false">Flips</button><button data-v="margin" aria-pressed="false">Margin</button><button data-v="swing" aria-pressed="false">Swing</button><button data-v="turnout" aria-pressed="false">Turnout</button><span class="vsep" aria-hidden="true"></span><span class="yrow"><span class="ylab">Who won in</span><button data-v="y2022" aria-pressed="false">2022</button><button data-v="y2019" aria-pressed="false">2019</button><button data-v="y2014" aria-pressed="false">2014</button><button data-v="y2009" aria-pressed="false">2009</button></span>
         </div>
-        <div class="mapbox"><svg id="map" role="img" aria-label="Map of Dominica's 21 constituencies"></svg></div>
+        <div class="mapbox"><div class="oldmap" id="oldmap" hidden role="status"></div><svg id="map" role="img" aria-label="Map of Dominica's 21 constituencies"></svg></div>
         <div class="key" id="key"></div>
       </div>
       <div class="flank r" id="flankR"></div>

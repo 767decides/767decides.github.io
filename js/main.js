@@ -122,6 +122,7 @@ export function all() {
   trackChanges(S.DATA, S.MODE, (S.sheetLoads || 0) > 1); // the first Sheet read only sets the starting point
   drawNotice(); drawScore(); drawKey(); drawMap(); drawPanel(); drawTable(); drawRaces(); drawFeed(); drawHistory(); }
 
+document.getElementById('oldmap').addEventListener('click', e => { if (e.target.closest('button')) document.querySelector('#views button[data-v=winner]').click(); });
 document.getElementById('views').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   S.VIEW = b.dataset.v;

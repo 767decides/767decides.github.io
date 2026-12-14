@@ -45,6 +45,8 @@ export function drawMap() {
 
   const byId = Object.fromEntries(S.DATA.map(c => [c.id, c]));
   const YR = /^y\d{4}$/.test(S.VIEW) ? S.VIEW.slice(1) : '';
+  const om = document.getElementById('oldmap'); // Jo: say clearly that this is an old election
+  if (om) { om.hidden = !YR; if (YR && om.dataset.y !== YR) { om.dataset.y = YR; om.innerHTML = `<span>⚠ Old map: you're looking at the <b>${YR}</b> results, not 2026</span><button type="button" data-v="winner">Back to 2026</button>`; } if (!YR) om.dataset.y = ''; }
   const fillOf = id => {
     const c = byId[id]; if (!c) return NONE;
     if (YR) { const q = pastRes(c, YR); return q.k && S.parties[q.k] ? P(q.k).color : NONE; } // past winners, solid

@@ -492,21 +492,16 @@ html.light .fwg rect[style*="#ffffff"]{fill:#c9a400}
 .lastup .lut{color:var(--mute);margin-left:4px}.lastup .lut b{color:var(--ink);font-variant-numeric:tabular-nums}
 .lastup:hover{border-color:var(--mute)}
 @media(max-width:700px){.lastup{width:100%}}
-/* Past-year map views (Jo): make it obvious which year is showing */
-#views .ylab{border-radius:999px;transition:background .2s,color .2s}
-#views:has(button[data-v^="y"][aria-pressed=true]) .ylab{background:color-mix(in srgb,#fcd116 18%,transparent);color:#fcd116;padding:3px 10px;margin-right:4px}
+/* Past-year map views (Jo): the whole "Who won in" row lights up, and the map says it is an old result */
+#views .yrow{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 8px;border:1px solid transparent;border-radius:10px;transition:background .2s,border-color .2s}
+#views .yrow:has(button[aria-pressed=true]){background:color-mix(in srgb,#fcd116 14%,transparent);border-color:#fcd116}
+#views .yrow:has(button[aria-pressed=true]) .ylab{color:#fcd116;font-weight:800}
 #views button[data-v^="y"][aria-pressed=true]{background:#fcd116;color:#111;border-bottom-color:transparent;border-radius:6px;font-weight:800}
-html.light #views:has(button[data-v^="y"][aria-pressed=true]) .ylab{color:#7a5d00;background:#fcd11640}
-
-/* DBS Radio button (Jo) */
-.radio .ps,.radio .eq{display:none}
-.radio[data-st=on] .pl,.radio[data-st=load] .pl{display:none}
-.radio[data-st=on] .ps,.radio[data-st=load] .ps{display:inline}
-.radio[data-st=on]{border-color:var(--live);color:var(--ink)}
-.radio .eq{gap:2px;align-items:flex-end;height:12px}
-.radio[data-st=on] .eq{display:inline-flex}
-.radio .eq i{width:3px;background:var(--live);border-radius:1px;animation:eqb .9s ease-in-out infinite}
-.radio .eq i:nth-child(2){animation-delay:-.3s}.radio .eq i:nth-child(3){animation-delay:-.6s}
-@keyframes eqb{0%,100%{height:3px}50%{height:12px}}
-.radio[data-st=err]{color:var(--mute)}
-@media(max-width:700px){.mast .r{flex-wrap:wrap;gap:8px}}
+html.light #views .yrow:has(button[aria-pressed=true]){background:#fcd11633;border-color:#c9a400}
+html.light #views .yrow:has(button[aria-pressed=true]) .ylab{color:#7a5d00}
+.mapbox{position:relative}
+.oldmap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 8px;padding:8px 12px;border-radius:8px;background:#fcd116;color:#111;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:omin .35s ease}
+@keyframes omin{from{opacity:0;transform:translateY(-6px)}}
+@media(max-width:420px){#views .yrow{padding:2px 2px 2px 6px}#views button[data-v^="y"]{padding:0 7px}#views .ylab{padding:0 4px 0 0}}
+.oldmap[hidden]{display:none}
+.oldmap button{font:inherit;font-weight:800;font-size:13px;padding:4px 10px;border-radius:6px;border:0;background:#111;color:#fcd116;cursor:pointer}
