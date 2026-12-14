@@ -174,6 +174,22 @@ export function drawHistory() {
   }).join('');
 }
 
+/* Latest update beside the "House of Assembly" line (Jo): "+300 Cassani Laville (DLP) · total 1,240 · Mahaut".
+   Shows the newest; when several came in together it rotates through the last five. */
+let luTimer = null, luSig = '';
+function drawLastUp(evs, byId, who) {
+  const el = document.getElementById('lastup');
+  const pick = evs.filter(e => !e.s).slice(0, 5);
+  if (!pick.length) { el.hidden = true; clearInterval(luTimer); luSig = ''; return; }
+  const sig = pick.map(e => e.t + e.id + e.k + e.d).join('|');
+  if (sig === luSig) return; luSig = sig;
+  const one = e => { const c = byId[e.id], col = P(e.k, c).color, tot = (c.votes || {})[e.k] || 0;
+    el.href = '#' + slug(c.name);
+    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'Just in'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)}</b> ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
+  el.hidden = false; let i = 0; one(pick[0]); clearInterval(luTimer);
+  if (pick.length > 1) luTimer = setInterval(() => { i = (i + 1) % pick.length; one(pick[i]); }, 4500);
+}
 export function drawFeed() {
   const list = S.DATA.filter(c => c.status === 'declared' && c.called).sort((a, b) => String(b.called).localeCompare(String(a.called)));
   const last = list[0];
@@ -187,6 +203,7 @@ export function drawFeed() {
     return {c, k: e.k, html: `<b class="fg" style="color:${P(e.k, c).color}">+${fmt(e.d)}</b> for ${who(c, e.k)} <small class="fp">${esc(P(e.k, c).short)} · ${esc(c.name)}</small>`}; };
   const rows = evs.slice(0, 14).map(e => { const l = line(e); return `<button class="ev${l.tick ? ' call' : ''}" data-id="${esc(e.id)}"><span class="et">${tm(e.t)}</span>${avatar(l.c, l.k, 'av3')}<span class="ex">${l.html}</span></button>`; }).join('');
   document.getElementById('feed').innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
+  drawLastUp(evs, byId, who);
   // Ticker under the masthead: the newest dozen, scrolling
   const tk = document.getElementById('ticker');
   if (!evs.length) { tk.hidden = true; tk.innerHTML = ''; return; }

@@ -478,3 +478,17 @@ html.light .fwg rect[style*="#ffffff"]{fill:#c9a400}
 .ev .ex{line-height:1.35}
 .ev .fp{display:inline;font-size:13px}
 .ev.call{background:color-mix(in srgb,var(--live) 7%,transparent)}
+
+/* Latest update beside the kick line (Jo) */
+.kickrow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:0 0 6px}
+.kickrow .kick{margin:0}
+.lastup{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;font-size:14px;color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card,transparent)}
+.lastup[hidden]{display:none}
+.lastup.in{animation:luin .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes luin{from{opacity:0;transform:translateY(6px)}}
+.lastup .lul{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--live)}
+.lastup > b{font-weight:800;font-variant-numeric:tabular-nums}
+.lastup small{color:var(--mute)}
+.lastup .lut{color:var(--mute);margin-left:4px}.lastup .lut b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lastup:hover{border-color:var(--mute)}
+@media(max-width:700px){.lastup{width:100%}}
