@@ -536,11 +536,11 @@ html.light .maphint .hand{color:#00843d}
 #views button[data-v^="y"][aria-pressed=true]{border-color:#fcd116}
 @media(max-width:420px){#views .ylab{font-size:10px;letter-spacing:.03em;padding:0 4px 0 0}#views button[data-v^="y"]{margin:0 1px;padding:0 6px;font-size:13.5px}}
 #views{-webkit-mask-image:none;mask-image:none}
-/* "DOMINICA" in the flag's colours (Jo): DO green, MI red, NI yellow, CA white (black in light mode) */
-.word b,:root.light .word b{color:inherit;-webkit-text-fill-color:currentColor;background:none;padding:0}
+/* "Dominica" in a brush script with island greens (Jo): our own take, not the tourism board's logo */
+.word b,:root.light .word b{font:400 1.32em/1 "Kaushan Script","Brush Script MT",cursive;text-transform:none;letter-spacing:0;color:inherit;-webkit-text-fill-color:currentColor;background:none;padding:0 4px 0 2px;margin-top:-4px;display:inline-block;transform:rotate(-3deg)}
 .word b i{font-style:normal}
-.word .d1{color:#1fb25a}.word .d2{color:#e8252f}.word .d3{color:#fcd116}.word .d4{color:#fff}
-:root.light .word .d1{color:#00843d}:root.light .word .d2{color:#d41c30}:root.light .word .d3{color:#c9a400}:root.light .word .d4{color:#111}
+.word .d1,.word .d4{color:#9bd15a}.word .d2{color:#2f8f5b;font-size:1.12em}.word .d3{color:#45b649}
+:root.light .word .d1,:root.light .word .d4{color:#6fae2e}:root.light .word .d2{color:#1e6b45}:root.light .word .d3{color:#2f9e3f}
 
 .vdesc{max-width:560px;margin:4px auto 8px;text-align:center;font:500 13.5px/1.45 "Libre Franklin",sans-serif;color:var(--mute);min-height:2.9em}
 @media(max-width:560px){.vdesc{font-size:13px;padding:0 10px}}
