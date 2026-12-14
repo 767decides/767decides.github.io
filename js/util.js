@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1214222539';
+import { S } from './state.js?v=1214223332';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -97,7 +97,7 @@ export const initials = n => {
   const w = String(n || '').replace(/^(dr|hon)\.?\s+/i, '').replace(/[“"][^”"]*[”"]|\(.*?\)/g, ' ').split(/\s+/).filter(Boolean);
   return ((w[0] || '')[0] || '') + (w.length > 1 ? w[w.length - 1][0] : '');
 };
-export const photoOf = (c, k) => (c.photo && c.photo[k]) || `img/candidates/${c.id}-${k}.jpg?v=3`;
+export const photoOf = (c, k) => (c.photo && c.photo[k]) || `img/candidates/${c.id}-${k}.jpg?v=4`;
 export const avatar = (c, k, cls = 'pav') => {
   const named = c.cand && c.cand[k];
   return `<span class="${cls}" style="background:${P(k, c).bg}">${esc(named ? initials(named).toUpperCase() : P(k).short)}${named ? `<img class="cphoto" src="${esc(photoOf(c, k))}" alt="" loading="lazy">` : ''}</span>`;
