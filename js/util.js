@@ -314,3 +314,22 @@ export const byFor = c => (S.byelections || []).filter(b => b.seat === c.id).map
   const v = [...(b.votes || [])].sort((x, y) => y.votes - x.votes);
   return v.length ? {y: b.year, by: b, k: v[0].party, m: v[0].votes - (v[1] ? v[1].votes : 0), top: v.slice(0, 2).map(x => [x.party, x.votes])} : {y: b.year, by: b, k: b.winner && b.winner.party, nov: true};
 });
+
+// Shares in a seat in a past year: [[party, votes, pct], ...] biggest first
+export const VOTES = {'2009': 'p09', '2014': 'p14', '2019': 'p19', '2022': 'p22'};
+export function sharesIn(c, y) {
+  const v = c[VOTES[y]] || {}, t = Object.values(v).reduce((a, b) => a + b, 0);
+  return Object.entries(v).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, n, t ? n / t * 100 : 0]);
+}
+export const shareOf = (c, y, k) => { const e = sharesIn(c, y).find(x => x[0] === k); return e ? e[2] : null; };
+// National seats and share for a past year, from election.json "history"
+export const natl = y => (S.history || []).find(h => h.year === y);
+
+/* Fireworks (Jo): small looping bursts over a winner's name and over newly declared seats on the map. Flag colours, same for every party. */
+const FWC = ['#fcd116', '#ffffff', '#2fcf7a', '#ff6b3d'];
+const BURSTS = [[-40, -10, 0], [36, -18, .8], [0, -32, 1.6]];
+const sparks = (n, c, d, tag, r) => Array.from({length: n}, (_, i) => tag(`--a:${i * 360 / n}deg;--c:${c};--d:${d}s;--r:${r}px`)).join('');
+export const fireworks = () => `<span class="fw" aria-hidden="true">${BURSTS.map(([x, y, d], b) => `<b style="left:${x}px;top:${y}px">${sparks(12, FWC[b % FWC.length], d, st => `<i style="${st}"></i>`, 26)}</b>`).join('')}</span>`;
+export const fwName = html => `<span class="fwrap">${html}${fireworks()}</span>`;
+// SVG version for the map, centred on x, y
+export const fwSvg = (x, y) => `<g class="fwg" transform="translate(${x},${y})" pointer-events="none">${BURSTS.map(([bx, by, d], b) => `<g transform="translate(${bx * .7},${by * .7 - 6})">${sparks(12, FWC[b % FWC.length], d, st => `<circle r="2.6" style="${st}"></circle>`, 22)}</g>`).join('')}</g>`;

@@ -423,3 +423,17 @@ html.modal,html.modal body{overflow:hidden}
   #seat.pop .backmap.top{top:8px}
   .mfind{margin:14px 0 0}
 }
+#views{flex-wrap:wrap;overflow:visible;justify-content:center}
+#views .vsep{flex-basis:100%;height:0}
+#views .ylab{align-self:center;font-size:13px;font-weight:600;color:var(--mute);padding:0 6px 0 2px}
+#views button[data-v^="y"]{min-height:36px;font-size:14px;padding:0 9px}
+
+/* Fireworks over winners (loop) */
+.fwrap{position:relative;display:inline}
+.fw{position:absolute;left:50%;top:0;width:0;height:0;pointer-events:none;z-index:1}
+.fw b{position:absolute;width:0;height:0}
+.fw i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px 1px var(--c);opacity:0;animation:spark 2.4s cubic-bezier(.2,.7,.3,1) var(--d) infinite;will-change:transform,opacity}
+@keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scale(.5)}10%{opacity:1}65%{opacity:.85}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(.2)}}
+html.light .fw i[style*="#ffffff"]{background:#c9a400;box-shadow:none}
+.fwg circle{fill:var(--c);filter:drop-shadow(0 0 2px var(--c));opacity:0;animation:spark 2.4s cubic-bezier(.2,.7,.3,1) var(--d) infinite}
+html.light .fwg circle[style*="#ffffff"]{fill:#c9a400}

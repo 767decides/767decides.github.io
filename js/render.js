@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
 import { S } from './state.js';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, cu, countUp, growBars, popSquares } from './util.js';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, cu, countUp, growBars, popSquares } from './util.js';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -24,6 +24,7 @@ export function drawScore() {
   const pct19 = k => all19 ? (v19[k] || 0) / all19 * 100 : 0;
   const v22 = {}; let all22 = 0, s22 = {};
   for (const c of S.DATA) { for (const [k, v] of Object.entries(c.p22 || {})) { v22[k] = (v22[k] || 0) + v; all22 += v; } if (c.w22) s22[c.w22] = (s22[c.w22] || 0) + 1; }
+  const tOld = k => ['2014', '2009'].map(y => { const h = natl(y); if (!h) return ''; const s = (h.seats || {})[k] || 0, p = (h.share || {})[k]; return s || p ? `${y}: ${s} seat${s === 1 ? '' : 's'}${p ? ' · ' + p.toFixed(1) + '%' : ''}` : `${y}: Did not stand`; }).filter(Boolean).join('<br>');
   const t22 = k => v22[k] || s22[k] ? `2022: ${s22[k] || 0} seats · ${(all22 ? (v22[k] || 0) / all22 * 100 : 0).toFixed(1)}%` : k === 'UWP' ? '2022: Boycotted election' : '2022: Did not stand';
   const win = order.find(k => (seats[k] || 0) >= MAJ);
   const projWin = !win && order.find(k => (seats[k] || 0) + (projs[k] || 0) >= MAJ);
@@ -52,9 +53,9 @@ export function drawScore() {
     : projWin ? `<b style="color:${P(projWin).color}">${esc(P(projWin).short)} projected to win</b><br>${seats[projWin] || 0} won + ${projs[projWin]} projected · ${MAJ} needed` : `${MAJ} seats for majority`;
   const ch = k => { const d = pct(k) - pct19(k); return `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`; };
   const subOf = k => allVotes
-    ? `${dl(k)} seats since ${BASE}<br>${cu(pct(k), 1, 'vp' + k)}% of the vote (${ch(k)})${projs[k] ? `<br>Projected in ${projs[k]}` : ''}${leads[k] ? `<br>Leading in ${leads[k]}` : ''}<small>${BASE}: ${s19[k] || 0} seats · ${pct19(k).toFixed(1)}%<br>${t22(k)}</small>`
-    : `${BASE}: ${s19[k] || 0} seats<br>${pct19(k).toFixed(1)}% of the vote<small>${t22(k)}</small>`;
-  const flank = k => k ? `<span class="big" style="color:${P(k).color}">${cu(seats[k] || 0, 0, 'seat' + k)}</span><span class="pn" style="color:${P(k).color}">${esc(P(k).short)}${win === k ? ' <span class="ok">' + CHECK + '</span>' : projWin === k ? ' <span class="ok projk">' + CHECK + '</span>' : ''}</span>${projWin === k ? '<span class="projb">Projected winner</span>' : ''}<span class="full">${esc(P(k).name)}</span><span class="fsub">${subOf(k)}</span>` : '';
+    ? `${dl(k)} seats since ${BASE}<br>${cu(pct(k), 1, 'vp' + k)}% of the vote (${ch(k)})${projs[k] ? `<br>Projected in ${projs[k]}` : ''}${leads[k] ? `<br>Leading in ${leads[k]}` : ''}<small>${BASE}: ${s19[k] || 0} seats · ${pct19(k).toFixed(1)}%<br>${t22(k)}<br>${tOld(k)}</small>`
+    : `${BASE}: ${s19[k] || 0} seats<br>${pct19(k).toFixed(1)}% of the vote<small>${t22(k)}<br>${tOld(k)}</small>`;
+  const flank = k => k ? `<span class="big" style="color:${P(k).color}">${cu(seats[k] || 0, 0, 'seat' + k)}</span><span class="pn" style="color:${P(k).color}">${win === k ? fwName(esc(P(k).short)) : esc(P(k).short)}${win === k ? ' <span class="ok">' + CHECK + '</span>' : projWin === k ? ' <span class="ok projk">' + CHECK + '</span>' : ''}</span>${projWin === k ? '<span class="projb">Projected winner</span>' : ''}<span class="full">${esc(P(k).name)}</span><span class="fsub">${subOf(k)}</span>` : '';
   document.getElementById('flankL').innerHTML = flank(L);
   document.getElementById('flankR').innerHTML = flank(Rt);
   document.getElementById('others').innerHTML = others.map(k => `<span><i style="background:${P(k).bg}"></i><b>${esc(P(k).short)}</b> ${cu(seats[k] || 0, 0, 'os' + k)} seat${(seats[k] || 0) === 1 ? '' : 's'}${leads[k] || projs[k] ? ` · ahead in ${(leads[k] || 0) + (projs[k] || 0)}` : ''}${allVotes ? ` · ${cu(pct(k), 1, 'op' + k)}% of the vote` : ''}</span>`).join('');
@@ -86,7 +87,7 @@ export function drawScore() {
 
   document.getElementById('plist').innerHTML = order.map(k => {
     const s = seats[k] || 0, l = leads[k] || 0;
-    return `<div class="pty"><div><b><span class="sw" style="background:${P(k).bg}"></span>${esc(P(k).name)}</b><br><small>${allVotes ? `${pct(k).toFixed(1)}% of the vote (${ch(k)} since ${BASE})` : `${pct19(k) ? pct19(k).toFixed(1) + '% of the vote' : 'Did not stand'} in ${BASE}`}${l ? ` · leading in ${l}` : ''}${s >= MAJ ? ' · <span class="g">Majority</span>' : ''}</small></div>
+    return `<div class="pty"><div><b><span class="sw" style="background:${P(k).bg}"></span>${esc(P(k).name)}</b><br><small>${allVotes ? `${pct(k).toFixed(1)}% of the vote (${ch(k)} since ${BASE})` : `${pct19(k) ? pct19(k).toFixed(1) + '% of the vote' : 'Did not stand'} in ${BASE}`}${l ? ` · leading in ${l}` : ''}${s >= MAJ ? ' · <span class="g">Majority</span>' : ''}<br>${['2022', '2014', '2009'].map(y => { const h = natl(y); return h ? `${y}: ${(h.seats || {})[k] || 0} seats${(h.share || {})[k] ? ', ' + h.share[k].toFixed(1) + '%' : ''}` : ''; }).filter(Boolean).join(' · ')}${k === 'UWP' ? ' (boycotted 2022)' : ''}</small></div>
       <div class="n">${s}<small style="display:block;font-weight:500">${allVotes ? `${dl(k)} seats` : `${s19[k] || 0} in ${BASE}`}</small></div>
       <div class="vs"><span style="width:${pct(k)}%;background:${P(k).bg}"></span>${pct19(k) ? `<em style="left:${pct19(k)}%"></em>` : ''}</div></div>`;
   }).join('');
@@ -105,7 +106,8 @@ export function drawKey() {
     flips: parties + sw('var(--hold)', `Same party as ${BASE}`),
     margin: 'Pale is a close race, solid is a big win, in the colour of the party ahead.',
     swing: `Two-party swing since ${BASE}: colour shows which way the seat moved, solid is 12 points or more.`,
-    turnout: 'Turnout so far, from 40% (pale) to 70% (solid).'
+    turnout: 'Turnout so far, from 40% (pale) to 70% (solid).',
+    ...Object.fromEntries(['2022', '2019', '2014', '2009'].map(y => [`y${y}`, `Who won each seat in ${y}. ` + ['DLP', 'UWP', 'IND'].map(k => sw(P(k).color, esc(P(k).short))).join('') + (y === '2022' ? ' The UWP boycotted; six seats were unopposed.' : '')]))
   };
   document.getElementById('key').innerHTML = notes[S.VIEW];
 }
@@ -202,7 +204,8 @@ export function drawPanel() {
   // Line under each side: share now and change vs 2019, or the 2019 figure before votes arrive.
   const note = k => {
     const old = s19(k);
-    const l22 = y22(c, k) ? `<small class="y22">${y22(c, k)}</small>` : '';
+    const old2 = ['2014', '2009'].map(y => { const s = shareOf(c, y, k); return s != null ? `${s.toFixed(1)}% in ${y}` : ''; }).filter(Boolean).join(' · ');
+    const l22 = (y22(c, k) ? `<small class="y22">${y22(c, k)}</small>` : '') + (old2 ? `<small class="y22">${old2}</small>` : '');
     if (!r.tot) return (rec(c, k, 'y19') || (old == null ? 'Did not stand in 2019' : `${old.toFixed(1)}% in 2019${prev === k ? ' (won)' : ''}`)) + l22;
     const now = pct(r.rows.find(x => x.k === k).v);
     if (old == null) return `<b>${cu(now, 1, 'pc' + k)}%</b> · new since 2019` + l22;
@@ -211,7 +214,7 @@ export function drawPanel() {
   };
   const side = (x, right) => {
     const won = r.won && x.k === r.lead;
-    return `<div class="hs${right ? ' r' : ''}">${avatar(c, x.k, 'hav')}<div class="hn"><b>${nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
+    return `<div class="hs${right ? ' r' : ''}">${avatar(c, x.k, 'hav')}<div class="hn"><b>${won ? fwName(nameOf(x.k)) : nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
   };
   let duel;
   if (r.unopp || r.rows.length === 1) {
@@ -259,6 +262,6 @@ export function drawTable() {
   document.querySelector('#tbl tbody').innerHTML = list.map(c => {
     const r = res(c), ch = chg(c, r), w = swing(c);
     const who = r.lead ? `<span class="dot" style="background:${r.won ? P(r.lead, c).bg : stripe(r.lead, c)}"></span><b>${esc(P(r.lead, c).short)}</b>${r.won ? '' : r.proj || r.likely ? callBadge(r, r.lead) : r.close ? ' ' + CLOSE : ' leading'}` : 'No votes yet';
-    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${Math.abs(w.v).toFixed(1)} pt swing to ${esc(P(w.k, c).short)}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small></td><td>${stat(c)}</td></tr>`;
+    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${Math.abs(w.v).toFixed(1)} pt swing to ${esc(P(w.k, c).short)}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small>${['2014', '2009'].map(y => { const q = pastRes(c, y); return q.k ? `<br><small style="color:var(--mute)">${y}: ${esc(pname(q.k))} won by ${fmt(q.m)} votes</small>` : ''; }).join('')}</td><td>${stat(c)}</td></tr>`;
   }).join('') || '<tr><td colspan="5">No constituencies match.</td></tr>';
 }

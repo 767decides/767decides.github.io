@@ -1,6 +1,6 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
 import { S } from './state.js';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor } from './util.js';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js';
 import { show } from './main.js';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
@@ -44,8 +44,10 @@ export function drawMap() {
   const vor = del.voronoi([minX - 60, minY - 60, maxX + 60, maxY + 60]);
 
   const byId = Object.fromEntries(S.DATA.map(c => [c.id, c]));
+  const YR = /^y\d{4}$/.test(S.VIEW) ? S.VIEW.slice(1) : '';
   const fillOf = id => {
     const c = byId[id]; if (!c) return NONE;
+    if (YR) { const q = pastRes(c, YR); return q.k && S.parties[q.k] ? P(q.k).color : NONE; } // past winners, solid
     const r = res(c);
     if (!r.lead) return NONE;
     const pp = P(r.lead, c);
@@ -62,14 +64,15 @@ export function drawMap() {
   };
   const opOf = id => {
     const c = byId[id]; if (!c) return 1;
+    if (YR) return 1;
     const r = res(c);
     if (S.VIEW === 'margin') return .22 + .78 * Math.min(r.mp / 30, 1);
     if (S.VIEW === 'turnout') return c.reg ? .12 + .88 * Math.max(0, Math.min((r.tot / c.reg - .4) / .3, 1)) : .1;
     if (S.VIEW === 'swing') { const w = swing(c); return w ? .15 + .85 * Math.min(Math.abs(w.v) / 12, 1) : 1; }
     return 1;
   };
-  const plaid = id => { const c = byId[id]; if (!c) return false; const r = res(c); return r.lead && P(r.lead, c).pat && ['winner', 'flips', 'margin'].includes(S.VIEW) && String(fillOf(id)).startsWith('url(#madras'); };
-  const solidOf = id => { const c = byId[id]; if (!c) return false; const r = res(c); return (S.VIEW === 'winner' && (r.won || r.proj)) || (S.VIEW === 'flips' && r.won && chg(c, r).k === 'gain') || (S.VIEW === 'margin' && r.mp > 12) || (S.VIEW === 'swing' && swing(c) && Math.abs(swing(c).v) > 7); };
+  const plaid = id => { const c = byId[id]; if (!c || YR) return false; const r = res(c); return r.lead && P(r.lead, c).pat && ['winner', 'flips', 'margin'].includes(S.VIEW) && String(fillOf(id)).startsWith('url(#madras'); };
+  const solidOf = id => { const c = byId[id]; if (!c) return false; if (YR) return !!pastRes(c, YR).k; const r = res(c); return (S.VIEW === 'winner' && (r.won || r.proj)) || (S.VIEW === 'flips' && r.won && chg(c, r).k === 'gain') || (S.VIEW === 'margin' && r.mp > 12) || (S.VIEW === 'swing' && swing(c) && Math.abs(swing(c).v) > 7); };
 
   const land = svg.append('g').attr('clip-path', 'url(#isl)');
   const ids = Object.keys(S.geo.seeds);
@@ -132,6 +135,16 @@ export function drawMap() {
     g.append('text').attr('x', px + 28).attr('y', py).text(id).attr('fill', solid ? '#fff' : 'var(--ink)')
       .attr('stroke', solid ? 'none' : 'var(--bg)').attr('stroke-width', solid ? 0 : 3).attr('paint-order', 'stroke');
   });
+  /* Fireworks over seats declared in the last 10 minutes (every declared seat in the demo) */
+  if (!YR) {
+    const fw = [];
+    for (const id of ids) {
+      const c = byId[id]; if (!c || !res(c).won || c.status === 'unopposed' || !(freshAt(c) || S.MODE === 'demo')) continue;
+      if (S.geo.pills.includes(id)) { const n = S.geo.pills.indexOf(id); fw.push(fwSvg(minX - padL + 36, pj(S.geo.seeds[id][0])[1] - 34 + n * 34 - 10)); }
+      else { const ps = S.geo.seeds[id].map(pj); fw.push(fwSvg(d3.mean(ps, p => p[0]), d3.mean(ps, p => p[1]) - 8)); }
+    }
+    if (fw.length) svg.append('g').attr('class', 'fwlayer').html(fw.join(''));
+  }
   svg.append('text').attr('x', minX - padL + 36).attr('y', pj(S.geo.seeds.RNO[0])[1] - 62).text('Roseau').attr('fill', 'var(--mute)').style('font-weight', 600);
 
   svg.selectAll('.c').classed('fresh', function () { return !!freshAt(byId[this.dataset.id]); });
@@ -153,7 +166,10 @@ function showTip(id, x, y) {
   if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
   if (tip.dataset.id !== id || tip.dataset.v !== S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes)) {
     const r = res(c);
-    if (S.VIEW === 'turnout') { // Jo: turnout view shows only how many voted, against 2022 and 2019
+    if (/^y\d{4}$/.test(S.VIEW)) { // a past election on the map: that year's result in this seat
+      tip.innerHTML = pastCard(c, S.VIEW.slice(1)) + '<div class="tt-more">Click the seat for the full result <span aria-hidden="true">›</span></div>';
+      tip.dataset.id = id; tip.dataset.v = S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes);
+    } else if (S.VIEW === 'turnout') { // Jo: turnout view shows only how many voted, against 2022 and 2019
       tip.innerHTML = turnoutCard(c, r) + '<div class="tt-more">Click the seat for the full result <span aria-hidden="true">›</span></div>';
       tip.dataset.id = id; tip.dataset.v = S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes);
     } else {
@@ -166,10 +182,10 @@ function showTip(id, x, y) {
       const pc = r.tot ? x.v / r.tot * 100 : 0, col = P(x.k, c).color, cbg = P(x.k, c).bg;
       const nm = c.cand && c.cand[x.k] ? c.cand[x.k] : P(x.k).short + ' candidate';
       const won = r.won && x.k === r.lead;
-      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${esc(nm)}${mark(c, x.k, r)} <small>${esc(P(x.k).short)}</small>${callBadge(r, x.k)}</span><b>${gainTag(c, x.k)}${r.tot ? pc.toFixed(1) + '%' : ''}</b></div>`;
+      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${won ? fwName(esc(nm)) : esc(nm)}${mark(c, x.k, r)} <small>${esc(P(x.k).short)}</small>${callBadge(r, x.k)}</span><b>${gainTag(c, x.k)}${r.tot ? pc.toFixed(1) + '%' : ''}</b></div>`;
     }).join('');
     const t19 = Object.values(c.p19 || {}).reduce((a, b) => a + b, 0);
-    const past = `<div class="tt-foot">2019: ${Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / t19 * 100).toFixed(1)}%`).join(', ')}<br>2022: ${c.u22 ? `${esc(P(c.w22).short)} unopposed` : Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / Object.values(c.p22).reduce((a, b) => a + b, 0) * 100).toFixed(1)}%`).join(', ')} (UWP boycotted)</div>`;
+    const past = `<div class="tt-foot">2019: ${Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / t19 * 100).toFixed(1)}%`).join(', ')}<br>2022: ${c.u22 ? `${esc(P(c.w22).short)} unopposed` : Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / Object.values(c.p22).reduce((a, b) => a + b, 0) * 100).toFixed(1)}%`).join(', ')} (UWP boycotted)<br>${['2014', '2009'].map(y => `${y}: ${sharesIn(c, y).slice(0, 3).map(([k, , p]) => `${esc(pname(k))} ${p.toFixed(1)}%`).join(', ')}`).join('<br>')}</div>`;
     const regLine = c.reg ? `<div class="tt-foot">${(+c.reg).toLocaleString('en-US')} registered voters${r.tot ? ` · ${(r.tot / c.reg * 100).toFixed(1)}% turnout so far` : ''}</div>` : '';
     tip.innerHTML = `<div class="tt-head"><div><b>${esc(c.name)}</b>${freshTag(c) ? `<small>${freshTag(c)}</small>` : `<small>${r.tot || r.unopp ? esc(S.UPDATED) : 'Waiting for results'}</small>`}</div><div class="tt-r">${right}</div></div>${rows}${past}${regLine}<div class="tt-more">Click the seat for the full result <span aria-hidden="true">›</span></div>`;
     tip.dataset.id = id; tip.dataset.v = S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes);
@@ -187,7 +203,8 @@ function showTip(id, x, y) {
 function turnoutCard(c, r) {
   const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
   const now = r.unopp ? null : r.tot, v22 = c.u22 ? null : sum(c.p22), v19 = sum(c.p19);
-  const max = Math.max(now || 0, v22 || 0, v19 || 0, ...byFor(c).map(q => q.by.cast || 0), 1);
+  const v14 = sum(c.p14), v09 = sum(c.p09);
+  const max = Math.max(now || 0, v22 || 0, v19 || 0, v14, v09, ...byFor(c).map(q => q.by.cast || 0), 1);
   const row = (yr, v, txt, sub) => `<div class="tt-row" style="--pc:${v ? v / max * 100 : 0}%;--col:var(--seq)"><span class="tt-nm"><b>${yr}</b>${sub ? ` <small>${sub}</small>` : ''}</span><b>${txt}</b></div>`;
   const nowTxt = r.unopp ? 'No vote (unopposed)' : now ? `${fmt(now)} votes` : 'Waiting for results';
   const nowSub = now && c.reg ? `${(now / c.reg * 100).toFixed(1)}% of ${fmt(c.reg)} registered${isCount(c) ? ' so far' : ''}` : now && isCount(c) ? 'so far' : '';
@@ -197,5 +214,17 @@ function turnoutCard(c, r) {
     byFor(c).filter(q => q.by.cast).map(q => row(`${q.y} by-election`, q.by.cast, `${fmt(q.by.cast)} ballots`, q.by.registered ? `${(q.by.cast / q.by.registered * 100).toFixed(1)}% of ${fmt(q.by.registered)} registered` : '')).join('') +
     row('2022', v22, c.u22 ? 'No vote (unopposed)' : `${fmt(v22)} votes`) +
     row('2019', v19, `${fmt(v19)} votes`) +
-    `<div class="tt-foot">${cmp ? cmp + '<br>' : ''}Votes cast for candidates. 2019 counts the DLP and UWP votes.${byFor(c).some(q => q.by.cast) ? ' By-election figures count every ballot cast.' : ''}</div>`;
+    row('2014', v14, `${fmt(v14)} votes`) +
+    row('2009', v09, `${fmt(v09)} votes`) +
+    `<div class="tt-foot">${cmp ? cmp + '<br>' : ''}Votes cast for candidates. 2019 counts the DLP and UWP votes; 2014 is the preliminary count.${byFor(c).some(q => q.by.cast) ? ' By-election figures count every ballot cast.' : ''}</div>`;
+}
+
+/* Hover card for a past year on the map */
+function pastCard(c, y) {
+  const q = pastRes(c, y), rows = sharesIn(c, y);
+  const head = `<div class="tt-head"><div><b>${esc(c.name)}</b><small>${y} general election${y === '2022' ? ' · UWP boycotted' : ''}</small></div></div>`;
+  if (q.unopp) return head + `<div class="tt-row" style="--pc:100%;--col:${P(q.k).color};--cbg:${P(q.k).bg}"><span class="tt-nm">${esc(pname(q.k))} <small>won unopposed</small></span><b></b></div>`;
+  if (!rows.length) return head + '<div class="tt-foot">No result on record.</div>';
+  return head + rows.map(([k, n, p], i) => `<div class="tt-row" style="--pc:${p}%;--col:${S.parties[k] ? P(k).color : 'var(--mute)'};--cbg:${S.parties[k] ? P(k).bg : 'var(--hold)'}"><span class="tt-nm">${esc(pname(k))}${i === 0 ? ' <small>won</small>' : ''}</span><b>${fmt(n)} · ${p.toFixed(1)}%</b></div>`).join('') +
+    `<div class="tt-foot">Won by ${fmt(q.m)} votes.${y === '2014' ? ' Preliminary count.' : ''}</div>`;
 }
