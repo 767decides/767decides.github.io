@@ -1,0 +1,36 @@
+{
+  "DLP": {
+    "name": "Dominica Labour Party",
+    "short": "DLP",
+    "color": "#c8102e",
+    "light": "#f1b3bd",
+    "sym": "shoe"
+  },
+  "UWP": {
+    "name": "United Workers Party",
+    "short": "UWP",
+    "color": "#1f5fbf",
+    "light": "#b6cbef",
+    "sym": "saw"
+  },
+  "UPP": {
+    "name": "United Progressive Party",
+    "short": "UPP",
+    "color": "#e07a10",
+    "light": "#f7d0a8",
+    "sym": "bottle",
+    "symColor": "#f2c230"
+  },
+  "TUD": {
+    "name": "Team Unity Dominica",
+    "short": "TUD",
+    "color": "#0f8b8d",
+    "light": "#a9dcdc"
+  },
+  "IND": {
+    "name": "Independent",
+    "short": "IND",
+    "color": "#6b5bb5",
+    "light": "#cdc6ec"
+  }
+}

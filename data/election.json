@@ -1,0 +1,19 @@
+{
+  "name": "House of Assembly General Elections 2026",
+  "electionDay": "Wednesday 16 December",
+  "seats": 21,
+  "majority": 11,
+  "baselineYear": "2019",
+  "sources": {
+    "candidates": "Electoral Office of Dominica, Candidates nominated (pages 1-4)",
+    "results2019": "https://en.wikipedia.org/wiki/2019_Dominican_general_election",
+    "results2022": "https://en.wikipedia.org/wiki/2022_Dominican_general_election",
+    "results2022votes": "https://electoraloffice.gov.dm/news/house-of-assembly-general-election-2022"
+  },
+  "registered": {
+    "total": 36923,
+    "asOf": "17 Nov 2026",
+    "note": "New Register of Electors as at the morning of 17 November 2026, announced by the Prime Minister on 18 November 2026. Per-constituency 2026 figures not yet published; add them in data/constituencies.json (reg) or the Sheet's registered_voters column.",
+    "source": "https://www.riotimesonline.com/dominica-voter-register-pending-applications-election-2026/"
+  }
+}

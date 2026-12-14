@@ -1,0 +1,23 @@
+{
+  "COT": {"status":"unopposed"},
+  "POR": {"status":"declared","votes":{"DLP":625,"UWP":291},"called":"21:12"},
+  "PXB": {"status":"declared","votes":{"DLP":610,"UWP":182},"called":"20:20"},
+  "VCS": {"status":"declared","votes":{"DLP":637,"UWP":163},"called":"19:58"},
+  "WES": {"status":"close","votes":{"DLP":485,"UWP":481},"rep":81},
+  "MAR": {"status":"declared","votes":{"UWP":520,"DLP":131},"called":"21:22"},
+  "SLY": {"status":"declared","votes":{"DLP":602,"UPP":358},"called":"21:35"},
+  "CBR": {"status":"declared","votes":{"UWP":503,"DLP":451,"TUD":85,"IND":35},"called":"20:55"},
+  "MJR": {"status":"declared","votes":{"UWP":412,"DLP":322},"called":"21:20"},
+  "LPL": {"status":"declared","votes":{"UWP":464,"DLP":371},"called":"21:31"},
+  "PSV": {"status":"declared","votes":{"DLP":553,"UPP":239},"called":"20:02"},
+  "GBY": {"status":"counting","votes":{"DLP":782,"IND":236},"rep":85},
+  "SOU": {"status":"counting","votes":{"DLP":725,"UWP":386},"rep":60},
+  "RSO": {"status":"declared","votes":{"UWP":1370,"DLP":1240},"called":"21:05"},
+  "RCE": {"status":"counting","votes":{"DLP":598,"UWP":582},"rep":72},
+  "RNO": {"status":"declared","votes":{"UWP":1461,"DLP":770,"IND":97},"called":"20:59"},
+  "RVA": {"status":"declared","votes":{"DLP":545,"UWP":518},"called":"20:50"},
+  "MAH": {"status":"declared","votes":{"DLP":1190,"IND":1148},"called":"20:26"},
+  "STJ": {"status":"projected","votes":{"DLP":668,"UWP":645},"rep":88},
+  "SAL": {"status":"declared","votes":{"UWP":577,"DLP":278,"IND":173},"called":"21:16"},
+  "COL": {"status":"declared","votes":{"DLP":361,"UWP":143},"called":"20:09"}
+}

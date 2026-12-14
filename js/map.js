@@ -1,0 +1,178 @@
+/* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
+import { S } from './state.js';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge } from './util.js';
+import { show } from './main.js';
+
+export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
+export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
+
+const NONE = 'url(#none)'; /* no result yet: light hatching */
+
+export function drawMap() {
+  const svg = d3.select('#map');
+  svg.selectAll('*').remove();
+  const coast = S.geo.coast.map(pj);
+  const xs = coast.map(p => p[0]), ys = coast.map(p => p[1]);
+  const minX = d3.min(xs), maxX = d3.max(xs), minY = d3.min(ys), maxY = d3.max(ys);
+  const padL = 118;
+  svg.attr('viewBox', `${minX - padL} ${minY - 14} ${maxX - minX + padL + 18} ${maxY - minY + 28}`);
+
+  const isle = d3.line()(coast) + 'Z';
+  const defs = svg.append('defs');
+  defs.append('clipPath').attr('id', 'isl').append('path').attr('d', isle);
+  const ph = defs.append('pattern').attr('id', 'none').attr('width', 7).attr('height', 7).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
+  ph.append('rect').attr('width', 7).attr('height', 7).attr('fill', 'var(--land)');
+  ph.append('rect').attr('width', 1.5).attr('height', 7).attr('fill', 'var(--hatch)');
+  for (const k of Object.keys(S.parties)) {
+    const p = defs.append('pattern').attr('id', 'lead-' + k).attr('width', 7).attr('height', 7).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
+    p.append('rect').attr('width', 7).attr('height', 7).attr('fill', P(k).light);
+    p.append('rect').attr('width', 3).attr('height', 7).attr('fill', P(k).color);
+  }
+
+  /* Madras plaid, for a candidate who wears it instead of party colours (see "skin" in constituencies.json) */
+  for (const [pid, wash] of [['madras', 0], ['madras-lead', .5]]) {
+    const m = defs.append('pattern').attr('id', pid).attr('width', 22).attr('height', 22).attr('patternUnits', 'userSpaceOnUse');
+    [['#f2b705', 0, 7], ['#e8641b', 7, 4], ['#c8102e', 11, 4], ['#f2b705', 15, 7]].forEach(([f, y, h]) => m.append('rect').attr('y', y).attr('width', 22).attr('height', h).attr('fill', f));
+    m.append('rect').attr('width', 4).attr('height', 22).attr('fill', '#007a3d').attr('fill-opacity', .8);
+    m.append('rect').attr('x', 11).attr('width', 4).attr('height', 22).attr('fill', '#c8102e').attr('fill-opacity', .75);
+    if (wash) m.append('rect').attr('width', 22).attr('height', 22).attr('fill', '#fff').attr('fill-opacity', wash);
+  }
+
+  const pts = [], owner = [];
+  for (const [id, arr] of Object.entries(S.geo.seeds)) for (const s of arr) { pts.push(pj(s)); owner.push(id); }
+  const del = d3.Delaunay.from(pts);
+  const vor = del.voronoi([minX - 60, minY - 60, maxX + 60, maxY + 60]);
+
+  const byId = Object.fromEntries(S.DATA.map(c => [c.id, c]));
+  const fillOf = id => {
+    const c = byId[id]; if (!c) return NONE;
+    const r = res(c);
+    if (!r.lead) return NONE;
+    const pp = P(r.lead, c);
+    if (pp.pat && ['winner', 'flips', 'margin'].includes(S.VIEW)) {
+      const own = r.won || S.VIEW === 'margin' ? `url(#${pp.pat})` : `url(#${pp.pat}-lead)`;
+      return S.VIEW === 'flips' && chg(c, r).k !== 'gain' ? 'var(--hold)' : own;
+    }
+    const base = r.won ? P(r.lead).color : r.proj ? tint(P(r.lead).color, .45) : `url(#lead-${r.lead})`;
+    if (S.VIEW === 'flips') return chg(c, r).k === 'gain' ? base : 'var(--hold)';
+    if (S.VIEW === 'margin') return P(r.lead).color;
+    if (S.VIEW === 'turnout') return 'var(--seq)';
+    if (S.VIEW === 'swing') { const w = swing(c); return w ? P(w.k).color : NONE; }
+    return base;
+  };
+  const opOf = id => {
+    const c = byId[id]; if (!c) return 1;
+    const r = res(c);
+    if (S.VIEW === 'margin') return .22 + .78 * Math.min(r.mp / 30, 1);
+    if (S.VIEW === 'turnout') return c.reg ? .12 + .88 * Math.max(0, Math.min((r.tot / c.reg - .4) / .3, 1)) : .1;
+    if (S.VIEW === 'swing') { const w = swing(c); return w ? .15 + .85 * Math.min(Math.abs(w.v) / 12, 1) : 1; }
+    return 1;
+  };
+  const plaid = id => { const c = byId[id]; if (!c) return false; const r = res(c); return r.lead && P(r.lead, c).pat && ['winner', 'flips', 'margin'].includes(S.VIEW) && String(fillOf(id)).startsWith('url(#madras'); };
+  const solidOf = id => { const c = byId[id]; if (!c) return false; const r = res(c); return (S.VIEW === 'winner' && (r.won || r.proj)) || (S.VIEW === 'flips' && r.won && chg(c, r).k === 'gain') || (S.VIEW === 'margin' && r.mp > 12) || (S.VIEW === 'swing' && swing(c) && Math.abs(swing(c).v) > 7); };
+
+  const land = svg.append('g').attr('clip-path', 'url(#isl)');
+  const ids = Object.keys(S.geo.seeds);
+  for (const id of ids) {
+    const c = byId[id] || {name: id};
+    const g = land.append('g').attr('class', 'c').attr('data-id', id).attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', c.name);
+    owner.forEach((o, i) => { if (o === id) g.append('path').attr('d', vor.renderCell(i)).attr('fill', fillOf(id)).attr('fill-opacity', opOf(id)).attr('stroke', fillOf(id)).attr('stroke-opacity', opOf(id)).attr('stroke-width', .6); });
+  }
+  /* borders between different constituencies */
+  const segs = [];
+  for (let i = 0; i < pts.length; i++) {
+    const pi = vor.cellPolygon(i); if (!pi) continue;
+    for (const j of vor.neighbors(i)) {
+      if (j <= i || owner[i] === owner[j]) continue;
+      const pjn = vor.cellPolygon(j); if (!pjn) continue;
+      const sh = pi.slice(0, -1).filter(a => pjn.some(b => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6));
+      if (sh.length >= 2) segs.push(`M${sh[0]}L${sh[1]}`);
+    }
+  }
+  land.append('path').attr('d', segs.join('')).attr('fill', 'none').attr('stroke', 'var(--bg)').attr('stroke-width', 2).attr('pointer-events', 'none');
+  /* selected outline: union of cells, stroked */
+  const selCells = [];
+  owner.forEach((o, i) => { if (o === S.sel) selCells.push(i); });
+  const selEdges = [];
+  for (const i of selCells) {
+    const pi = vor.cellPolygon(i);
+    for (let e = 0; e < pi.length - 1; e++) {
+      const a = pi[e], b = pi[e + 1];
+      const inner = selCells.some(j => j !== i && (() => { const q = vor.cellPolygon(j); const has = p => q.some(r => Math.abs(r[0] - p[0]) < 1e-6 && Math.abs(r[1] - p[1]) < 1e-6); return has(a) && has(b); })());
+      if (!inner) selEdges.push(`M${a}L${b}`);
+    }
+  }
+  land.append('path').attr('d', selEdges.join('')).attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-width', 2.5).attr('pointer-events', 'none');
+  svg.append('path').attr('d', isle).attr('fill', 'none').attr('stroke', 'var(--hatch)').attr('stroke-width', 1).attr('pointer-events', 'none');
+
+  /* labels */
+  const lab = svg.append('g');
+  for (const id of ids) {
+    if (S.geo.pills.includes(id)) continue;
+    const ps = S.geo.seeds[id].map(pj);
+    const x = d3.mean(ps, p => p[0]), y = d3.mean(ps, p => p[1]);
+    const solid = solidOf(id);
+    const pl = plaid(id);
+    lab.append('text').attr('x', x).attr('y', y).text(id)
+      .attr('fill', pl ? '#111' : solid ? '#fff' : 'var(--ink)')
+      .attr('stroke', pl ? 'rgba(255,255,255,.85)' : solid ? 'none' : 'var(--bg)').attr('stroke-width', pl ? 3 : solid ? 0 : 3).attr('paint-order', 'stroke');
+  }
+  /* pills for the three tiny Roseau seats */
+  S.geo.pills.forEach((id, n) => {
+    const target = pj(S.geo.seeds[id][0]);
+    const py = target[1] - 34 + n * 34, px = minX - padL + 8;
+    const c = byId[id] || {}; const r = res(c);
+    const fill = fillOf(id), solid = solidOf(id);
+    svg.append('line').attr('x1', px + 56).attr('y1', py).attr('x2', target[0]).attr('y2', target[1]).attr('stroke', 'var(--mute)').attr('stroke-width', 1);
+    svg.append('circle').attr('cx', target[0]).attr('cy', target[1]).attr('r', 2.5).attr('fill', 'var(--ink)');
+    const g = svg.append('g').attr('class', 'c pill').attr('data-id', id).attr('tabindex', 0).attr('role', 'button').attr('aria-label', c.name || id);
+    g.append('rect').attr('x', px).attr('y', py - 14).attr('width', 56).attr('height', 28).attr('rx', 14).attr('fill', fill).attr('fill-opacity', opOf(id))
+      .attr('stroke', id === S.sel ? 'var(--ink)' : 'var(--bg)').attr('stroke-width', id === S.sel ? 2.5 : 2);
+    g.append('text').attr('x', px + 28).attr('y', py).text(id).attr('fill', solid ? '#fff' : 'var(--ink)')
+      .attr('stroke', solid ? 'none' : 'var(--bg)').attr('stroke-width', solid ? 0 : 3).attr('paint-order', 'stroke');
+  });
+  svg.append('text').attr('x', minX - padL + 36).attr('y', pj(S.geo.seeds.RNO[0])[1] - 62).text('Roseau').attr('fill', 'var(--mute)').style('font-weight', 600);
+
+  svg.selectAll('.c').classed('on', function () { return this.dataset.id === S.sel; })
+    .on('click', function () { show(this.dataset.id); })
+    .on('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(this.dataset.id); } })
+    .on('mouseenter', function () { svg.classed('focus', true); d3.select(this).classed('hov', true); })
+    .on('mouseleave', function () { svg.classed('focus', false); hideTip(); })
+    .on('pointermove', function (e) { if (e.pointerType !== 'touch') showTip(this.dataset.id, e.clientX, e.clientY); })
+    .on('focus', function () { const b = this.getBoundingClientRect(); showTip(this.dataset.id, b.right, b.top + b.height / 2); })
+    .on('blur', hideTip);
+}
+
+/* Hover card: seat name, how much is counted, and a shaded bar per candidate */
+let tip;
+function hideTip() { if (tip) tip.hidden = true; }
+function showTip(id, x, y) {
+  const c = S.DATA.find(d => d.id === id); if (!c) return;
+  if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+  if (tip.dataset.id !== id || tip.dataset.v !== S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes)) {
+    const r = res(c);
+    const pin = done(c) ? 100 : isCount(c) ? Math.max(0, Math.min(100, +c.rep || 0)) : 0;
+    const right = r.unopp ? '<span class="tt-in">Unopposed</span>'
+      : r.tot ? `<span class="tt-in">Est <b>${pin}%</b> in</span><span class="tt-bar"><i style="width:${pin}%"></i></span>` : '';
+    const p19 = c.p19 || {};
+    const order = r.tot || r.unopp ? r.rows : [...r.rows].sort((a, b) => surname(c.cand && c.cand[a.k]).localeCompare(surname(c.cand && c.cand[b.k]))); // ballot-style A to Z before votes
+    const rows = order.map(x => {
+      const pc = r.tot ? x.v / r.tot * 100 : 0, col = P(x.k, c).color, cbg = P(x.k, c).bg;
+      const nm = c.cand && c.cand[x.k] ? c.cand[x.k] : P(x.k).short + ' candidate';
+      const won = r.won && x.k === r.lead;
+      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${esc(nm)}${symBadge(c, x.k)} <small>${esc(P(x.k).short)}</small>${won ? ` <span class="ok">${CHECK}</span>` : ''}${callBadge(r, x.k)}</span><b>${r.tot ? pc.toFixed(1) + '%' : ''}</b></div>`;
+    }).join('');
+    const t19 = Object.values(c.p19 || {}).reduce((a, b) => a + b, 0);
+    const past = `<div class="tt-foot">2019: ${Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / t19 * 100).toFixed(1)}%`).join(', ')}<br>2022: ${c.u22 ? `${esc(P(c.w22).short)} unopposed` : Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / Object.values(c.p22).reduce((a, b) => a + b, 0) * 100).toFixed(1)}%`).join(', ')} (UWP boycotted)</div>`;
+    const regLine = c.reg ? `<div class="tt-foot">${(+c.reg).toLocaleString('en-US')} registered voters${r.tot ? ` · ${(r.tot / c.reg * 100).toFixed(1)}% turnout so far` : ''}</div>` : '';
+    tip.innerHTML = `<div class="tt-head"><div><b>${esc(c.name)}</b><small>${r.tot || r.unopp ? esc(S.UPDATED) : 'Waiting for results'}</small></div><div class="tt-r">${right}</div></div>${rows}${past}${regLine}`;
+    tip.dataset.id = id; tip.dataset.v = S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes);
+  }
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight, pad = 14;
+  let left = x + pad, top = y + pad;
+  if (left + w > innerWidth - 8) left = x - w - pad;
+  if (top + h > innerHeight - 8) top = y - h - pad;
+  tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+}

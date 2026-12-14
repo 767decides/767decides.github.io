@@ -1,0 +1,115 @@
+# Election 2026 Dominica
+
+A live results website for Dominica's House of Assembly general election on Wednesday 16 December 2026.
+It is plain HTML, CSS and JavaScript. There is no build step and nothing to install.
+
+## What's in the folder
+
+```
+index.html                 The page itself (layout and text)
+config.js                  YOUR SETTINGS: the Google Sheet link and refresh time
+results-sheet-template.csv Import this into Google Sheets for election night
+css/styles.css             All the styling (dark by default, plus light mode)
+js/main.js                 Starts the page, buttons, search, demo mode
+js/state.js                Loads the files in data/ and holds the current results
+js/sheet.js                Reads results from your Google Sheet every few seconds
+js/render.js               Draws the headline, seat bar, key races, latest calls, seat details, table
+js/map.js                  Draws the clickable constituency map
+js/util.js                 Small helpers (number formatting, margins, swing, gains)
+js/table-labels.js         Labels table cells on phones
+js/theme.js                Dark mode by default, with a Light mode button that is remembered
+img/                       Favicon, phone icon and the share picture used on WhatsApp, Facebook and X
+data/election.json         Election date, seat count, sources
+data/parties.json          Party names and colours (DLP, UWP, UPP, TUD, Independent)
+data/constituencies.json   The 21 seats: official 2026 candidates, real 2019 votes, 2022 winner
+data/demo.json             Made-up numbers for the "Preview with demo numbers" button only
+data/map.json              Map shapes: Natural Earth coastline, village points for each seat
+```
+
+## Election night: the only thing you touch is the Google Sheet
+
+1. In Google Sheets, create a blank sheet, then File > Import > Upload `results-sheet-template.csv` and choose "Replace current sheet".
+2. File > Share > Publish to web. Choose "Comma-separated values (.csv)" and press Publish. Copy the link.
+3. Open `config.js` in any text editor (Notepad or TextEdit) and paste the link between the quotes on the `window.SHEET_URL = "";` line. Save.
+4. Upload the folder (see below). The site now checks the sheet every 45 seconds.
+
+Sheet columns:
+
+| Column | What to type |
+|---|---|
+| status | `waiting`, `counting`, `declared` or `unopposed` |
+| counted_percent | Percent of ballot boxes counted, e.g. `60` |
+| registered_voters | Number of registered voters (optional, used for turnout) |
+| called_time | Time the seat was declared, e.g. `9:38 PM` or `21:38` |
+| DLP_votes, UWP_votes, ... | Votes for that party's candidate |
+| DLP_candidate, ... | Candidate name. Leave blank if the party isn't standing there |
+| DLP_photo, ... | Optional link to the candidate's photo (starting with https://) |
+
+Don't change the `code` or `constituency` columns: they link each row to the map.
+
+## Candidate photos
+
+Each candidate shows a round photo, or their initials in party colour until a photo is added.
+
+- Easiest: put the photo in `img/candidates/`, named with the seat code and party, e.g. `RCE-DLP.jpg` for Melissa Poponne-Skerrit in Roseau Central. `img/candidates/PHOTO-NAMES.txt` lists the exact file name for all 45 candidates.
+- Or: paste a link to the photo (it must start with https://) into the `DLP_photo`, `UWP_photo` (and so on) column of the Google Sheet.
+
+Use photos you have permission to use, such as official party campaign pictures.
+
+## Putting it online (GitHub Pages, free)
+
+The site lives at **https://767decides.github.io/**. That address only works with a GitHub organisation (or account) named `767decides` and a repository named `767decides.github.io`.
+
+1. Signed in to your GitHub account, create a free organisation named **767decides**: your profile picture (top right), then **Your organizations**, then **New organization**, then the **Free** plan. (No account yet? Sign up at https://github.com/signup first.)
+2. In the new organisation, press **New repository** (or the **+** at the top right, with **767decides** chosen as the owner). Name it exactly **767decides.github.io**, choose **Public**, and press **Create repository**.
+3. On the new repository page, click **uploading an existing file** (or **Add file**, then **Upload files**). Unzip the project, open the `election-2026-dominica` folder, select everything inside it (including the `css`, `data`, `img` and `js` folders) and drag it all onto the page. Press **Commit changes**.
+4. Go to **Settings**, then **Pages**. Under "Build and deployment", choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and press **Save** if it isn't set already.
+5. Wait a minute or two, then open https://767decides.github.io/.
+
+To update the site later, upload the changed files the same way. Files with the same name are replaced.
+
+The share picture and link previews point to `https://767decides.github.io/`. If the address changes, update the `canonical`, `og:` and `twitter:` lines at the top of `index.html`.
+
+The empty `.nojekyll` file tells GitHub to publish the files exactly as they are. Leave it in.
+
+## Looking at it on your own computer
+
+Double-clicking `index.html` won't work, because browsers block pages opened as files from loading the `data/` files. Run a tiny local web server in this folder instead, for example:
+
+```
+npx serve .
+```
+
+or `python3 -m http.server`, then open the address it prints.
+
+## Changing things
+
+- Party colours or names: `data/parties.json`
+- Candidates: `data/constituencies.json` (or the candidate columns in the Sheet, which take priority on the live site)
+- Wording and sections: `index.html`
+- Look: `css/styles.css`
+
+## Sources
+
+- Candidates: Electoral Office of Dominica, "Candidates nominated to contest the House of Assembly General Elections 2026", pages 1 to 4 (https://electoraloffice.gov.dm).
+- 2019 votes per constituency and 2022 winners: published results (https://en.wikipedia.org/wiki/2019_Dominican_general_election, https://en.wikipedia.org/wiki/2022_Dominican_general_election).
+- Map boundaries are approximate. There is no public boundary file, so each constituency is drawn around its villages.
+
+## Projected and likely winners
+
+The site calls a seat automatically while it is counting (status `counting`), using the same rules for every party:
+
+- **Projected** when the leader's margin is bigger than all the votes still to count could close. Votes still to count = registered voters minus votes counted (if `registered_voters` is filled in), or the votes still expected from ballot boxes not yet counted (once at least 20% of boxes are in, estimated from `counted_percent`).
+- **Projected** also when at least 75% of ballot boxes are counted and the leader is 10 or more points ahead.
+- **Likely** when at least 25% of ballot boxes are counted and the leader is 5 or more points ahead.
+
+What you type in the Sheet's `status` column always wins over the automatic call:
+
+| status | shows |
+|---|---|
+| `projected` | Projected badge (use it when you are confident, even below the thresholds) |
+| `likely` | Likely badge |
+| `too close` | Too close to call (stops any automatic call) |
+| `declared` | Final result with the winner tick |
+
+The thresholds are in `js/util.js` (`RULES`) if you ever want to change them.

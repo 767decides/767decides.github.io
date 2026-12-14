@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election 2026 Dominica</title>
+<meta name="claude:search" content="Election 2026 Dominica is a news-style live results page for Dominica's House of Assembly general election, listing the nominated candidates and refreshing from a results spreadsheet. A masthead and headline sit above a seat bar with the 11-seat majority line, a path to majority, key races, latest calls and a clickable map of the 21 constituencies with winner, flips, margin, swing and turnout views, compared with the 2019 and 2022 results. It looks like a newspaper's election night results page, dark by default with a light mode button.">
+<meta name="description" content="Live results for Dominica's House of Assembly general election on 16 December 2026: seat count, constituency map, key races and every candidate.">
+<link rel="canonical" href="https://767decides.github.io/">
+<meta name="theme-color" content="#121314">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dominica Decides">
+<meta property="og:url" content="https://767decides.github.io/">
+<meta property="og:title" content="Election 2026 Dominica: live results">
+<meta property="og:description" content="Seat count, constituency map, key races and every candidate for the 16 December 2026 House of Assembly election.">
+<meta property="og:image" content="https://767decides.github.io/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Election 2026 Dominica, live House of Assembly results">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Election 2026 Dominica: live results">
+<meta name="twitter:description" content="Seat count, constituency map, key races and every candidate for the 16 December 2026 House of Assembly election.">
+<meta name="twitter:image" content="https://767decides.github.io/img/share.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/table-labels.js"></script>
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="in">
+    <a class="word" href="#overview">Election 2026 Dominica</a>
+    <span class="sec">General election results</span>
+    <span class="r"><span class="livep"><i></i>Live</span><span id="upd"></span><button class="themebtn" id="theme" type="button">Light mode</button></span>
+  </div>
+  <div class="flag" aria-hidden="true"><i style="background:#006b3f"></i><i style="background:#fcd116"></i><i style="background:#111"></i><i style="background:#fff"></i><i style="background:#d41c30"></i></div>
+</header>
+<div class="app">
+<aside>
+  <label class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="side-q" placeholder="Find a constituency" aria-label="Find a constituency"></label>
+  <div class="grp">Election night</div>
+  <nav id="nav">
+    <a href="#overview" class="on">Overview</a>
+    <a href="#map-card">Map</a>
+    <a href="#key-races">Key races</a>
+    <a href="#latest">Latest calls</a>
+    <a href="#parties">Parties</a>
+    <a href="#constituencies">All 21 seats</a>
+    <a href="#update">Update results</a>
+  </nav>
+  <div class="sfoot" id="sfoot"></div>
+</aside>
+
+<main>
+ <div class="wrap">
+  <div class="notice" id="notice"></div>
+  <section class="lead" id="overview">
+    <p class="kick">House of Assembly · 21 seats · 11 for a majority</p>
+    <div class="mk" id="mk"></div>
+    <div class="tick" id="tick"><b></b></div>
+    <div class="bar" id="bar"></div>
+    <!-- The map is the centrepiece, with the DLP on its left and the UWP on its right -->
+    <div class="stage" id="map-card">
+      <div class="flank l" id="flankL"></div>
+      <div class="mapcol">
+        <div class="tabs" id="views" role="group" aria-label="Map view">
+          <button data-v="winner" aria-pressed="true">Winner</button><button data-v="flips" aria-pressed="false">Flips</button><button data-v="margin" aria-pressed="false">Margin</button><button data-v="swing" aria-pressed="false">Swing</button><button data-v="turnout" aria-pressed="false">Turnout</button>
+        </div>
+        <div class="mapbox"><svg id="map" role="img" aria-label="Map of Dominica's 21 constituencies"></svg></div>
+        <div class="key" id="key"></div>
+      </div>
+      <div class="flank r" id="flankR"></div>
+    </div>
+    <div class="others" id="others"></div>
+    <p class="note mapnote">Select a seat on the map to see its result. Coastline from Natural Earth. Constituency boundaries are approximate, drawn around the villages in each seat. See the <a href="https://electoraloffice.gov.dm/constituencies/constituency-boundaries-3">Electoral Office</a> for official boundaries.</p>
+  </section>
+
+  <section class="s" id="seat">
+    <div id="panel" aria-live="polite"></div>
+  </section>
+
+  <section class="s summary">
+    <h1 id="hed">Results</h1>
+    <p class="dek" id="dek"></p>
+  </section>
+  <div class="figs" id="tiles"></div>
+  <div class="brk" id="brk" aria-live="polite"></div>
+
+  <div class="two">
+    <section class="s" id="path">
+      <div class="sh"><h2>Path to majority</h2><span>11 of 21 seats</span></div>
+      <div id="pathlist"></div>
+    </section>
+    <section class="s" id="key-races">
+      <div class="sh"><h2>Key races</h2><span>Closest margins</span></div>
+      <div id="races"></div>
+    </section>
+  </div>
+
+
+  <div class="two">
+    <section class="s" id="latest">
+      <div class="sh"><h2>Latest calls</h2><span>Newest first</span></div>
+      <div id="feed"></div>
+    </section>
+    <section class="s" id="parties">
+      <div class="sh"><h2>Seats and vote share</h2><span id="pcount"></span></div>
+      <div id="plist"></div>
+      <p class="note">The black line on each bar marks the party's 2019 vote share.</p>
+    </section>
+  </div>
+
+  <section class="s" id="constituencies">
+    <div class="sh"><h2>All 21 constituencies</h2><span id="tcount"></span></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search constituencies" aria-label="Search constituencies">
+      <select id="f" aria-label="Filter">
+        <option value="">All results</option>
+        <option value="declared">Declared</option>
+        <option value="counting">Still counting</option>
+        <option value="waiting">Waiting for results</option>
+        <option value="flip">Flips since 2019</option>
+      </select>
+    </div>
+    <table class="stack" id="tbl">
+      <thead><tr><th>Constituency</th><th>Result</th><th>Margin</th><th>Since 2019 / 2022</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="s" id="update">
+    <div class="sh"><h2>Update results</h2><span>For the results desk</span></div>
+    <p class="note" style="margin:0 0 12px;font-size:14px">This box is for quick checks on this page only. On election night, type results into your Google Sheet instead. Edit the numbers below and press Apply to redraw the page. Each seat has a status ("waiting", "counting", "declared" or "unopposed"), registered voters and votes per party, plus "called" (24-hour time) once declared or "rep" (% of ballot boxes counted) while counting. Leave p19 and w22 as they are: they hold the real 2019 votes and 2022 winner. </p>
+    <textarea id="json" spellcheck="false" aria-label="Results data"></textarea>
+    <div class="tools" style="margin-top:10px">
+      <button id="apply">Apply</button>
+      <button class="ghost" id="copy">Copy</button>
+      <button class="ghost" id="reset">Reset to sample</button>
+      <span id="msg"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p id="fnote"></p><p>Candidates are as published in the Electoral Office of Dominica's list of candidates nominated for the House of Assembly General Elections 2026 (<a href="https://electoraloffice.gov.dm">electoraloffice.gov.dm</a>).</p>
+    <p>2019 constituency votes and the 2022 winners come from the published results (<a href="https://en.wikipedia.org/wiki/2019_Dominican_general_election">2019</a>, <a href="https://en.wikipedia.org/wiki/2022_Dominican_general_election">2022</a>). In 2022 the UWP boycotted the election; the DLP won 19 seats and independents won Marigot and Salisbury. Constituency names follow the <a href="https://electoraloffice.gov.dm/constituencies/list-of-constituencies">Electoral Office of Dominica</a>.</p>
+  </footer>
+ </div>
+</main>
+</div>
+
+<script src="js/vendor/d3.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+/* Entry point: page controls, demo mode, and start-up. */
+import { S, loadData } from './state.js';
+import { esc, build, whenSeen, hold } from './util.js';
+import { drawMap } from './map.js';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable } from './render.js';
+import { loadSheet } from './sheet.js';
+
+function drawNotice() {
+  const n = document.getElementById('notice'), sf = document.getElementById('sfoot'), fn = document.getElementById('fnote');
+  if (S.MODE === 'demo') {
+    n.innerHTML = '<span><b>Demo numbers, not real results.</b> These made-up counts only show how the page will look on election night.</span><button class="ghost" id="mode">Back to real candidates</button>';
+    sf.textContent = 'Showing demo numbers, not real results.';
+    fn.textContent = 'The vote counts currently shown are demo numbers for previewing the design, not results.';
+  } else if (S.MODE === 'live') {
+    n.innerHTML = S.sheetErr ? `<span><b>Could not reach the results sheet</b> at ${esc(S.sheetErr)}. Showing the last numbers received. Trying again shortly.</span>` : `<span><b>Unofficial results.</b> This page refreshes itself every ${+window.REFRESH_SECONDS || 45} seconds.</span>`;
+    sf.textContent = 'Unofficial results, refreshed automatically.';
+    fn.textContent = 'Results are unofficial and are updated as each constituency reports. Official results are published by the Electoral Office.';
+  } else {
+    n.innerHTML = `<span><b>No results yet.</b> Candidates are the official Electoral Office nominations for ${S.electionDay}.</span><button class="ghost" id="mode">Preview with demo numbers</button>`;
+    sf.textContent = 'No votes have been counted yet. 2019 and 2022 results are real.';
+    fn.textContent = 'No votes have been counted yet.';
+  }
+  const b = document.getElementById('mode');
+  if (b) b.addEventListener('click', () => { S.MODE = S.MODE === 'demo' ? 'start' : 'demo'; S.DATA = build(S.MODE === 'demo' ? S.demo : {}); S.UPDATED = S.MODE === 'demo' ? 'Demo, 9:40 PM' : 'Awaiting results'; ta.value = dump(); all(); });
+}
+
+export function pick(id) { S.sel = id; drawMap(); drawPanel(); drawTable(); }
+// Select a seat and glide down to its head-to-head panel, clear of the sticky top bar.
+// Smooth-scroll an element to just below the sticky top bar.
+function stickyTop() {
+  let top = 0;
+  for (const q of ['.mast', 'aside']) { const b = document.querySelector(q); if (b && getComputedStyle(b).position === 'sticky') { const r = b.getBoundingClientRect(); if (r.width > innerWidth / 2) top = Math.max(top, (parseFloat(getComputedStyle(b).top) || 0) + r.height); } }
+  return top;
+}
+function glide(el, done) {
+  if (!el || !el.getBoundingClientRect) return done && done();
+  const y = el.getBoundingClientRect().top + scrollY - stickyTop() - 12;
+  roll(Math.min(Math.max(0, y), document.documentElement.scrollHeight - innerHeight), done);
+}
+// Our own eased scroll, so it rolls the same way in every browser and inside embeds (the browser's smooth scroll is often skipped).
+// Takes 0.6 to 0.9 s depending on distance; a wheel, touch or key press by the reader stops it.
+let rolling = 0, rollEnd = null;
+function roll(to, done) {
+  cancelAnimationFrame(rolling); if (rollEnd) rollEnd();
+  const root = document.documentElement, from = scrollY, dist = to - from;
+  if (Math.abs(dist) < 2) { root.style.scrollBehavior = 'auto'; scrollTo(0, to); root.style.scrollBehavior = ''; if (done) done(); return; }
+  const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 350 : Math.min(900, 600 + Math.abs(dist) / 6), t0 = performance.now();
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let ended = false;
+  const stop = () => { if (ended) return; ended = true; cancelAnimationFrame(rolling); root.style.scrollBehavior = ''; off(); hold.release(); if (done) done(); };
+  const off = () => ['wheel', 'touchstart', 'keydown'].forEach(e => removeEventListener(e, stop));
+  ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, stop, {passive: true}));
+  root.style.scrollBehavior = 'auto';
+  hold.on = true;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    scrollTo(0, from + dist * ease(t));
+    if (t < 1) rolling = requestAnimationFrame(step); else stop();
+  };
+  rollEnd = stop;
+  rolling = requestAnimationFrame(step);
+}
+export function show(id) { pick(id); glide(document.getElementById('panel')); }
+// Back to the map, with the seat just viewed briefly highlighted.
+export function backToMap() {
+  glide(document.getElementById('map-card'));
+  const cell = document.querySelectorAll(`#map .c[data-id="${S.sel}"]`);
+  cell.forEach(g => { g.classList.remove('flash'); void g.getBoundingClientRect(); g.classList.add('flash'); setTimeout(() => g.classList.remove('flash'), 2200); });
+}
+document.getElementById('panel').addEventListener('click', e => { if (e.target.closest('[data-back]')) backToMap(); });
+export function all() {
+  drawNotice(); drawScore(); drawKey(); drawMap(); drawPanel(); drawTable(); drawRaces(); drawFeed(); }
+
+document.getElementById('views').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  S.VIEW = b.dataset.v;
+  document.querySelectorAll('#views button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  drawKey(); drawMap();
+});
+for (const box of ['races', 'feed']) document.getElementById(box).addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  show(b.dataset.id);
+});
+const tb = document.querySelector('#tbl tbody');
+tb.addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) show(tr.dataset.id); });
+tb.addEventListener('keydown', e => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') show(tr.dataset.id); });
+document.getElementById('q').addEventListener('input', drawTable);
+document.getElementById('f').addEventListener('change', drawTable);
+
+export const ta = document.getElementById('json'), msg = document.getElementById('msg');
+export const dump = () => '[\n' + S.DATA.map(c => '  ' + JSON.stringify(c)).join(',\n') + '\n]';
+document.getElementById('apply').addEventListener('click', () => {
+  try {
+    const d = JSON.parse(ta.value);
+    if (!Array.isArray(d)) throw new Error('The data must be a list in square brackets.');
+    for (const c of d) if (!c.id || !c.name || typeof c.votes !== 'object') throw new Error('Each constituency needs id, name and votes.');
+    S.DATA = d; all(); msg.textContent = 'Applied. The page now shows your numbers.';
+  } catch (e) { msg.textContent = 'Could not read that: ' + e.message; }
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(ta.value); msg.textContent = 'Copied.'; }
+  catch { ta.select(); msg.textContent = 'Select all and copy the text above.'; }
+});
+document.getElementById('reset').addEventListener('click', () => { S.DATA = build(S.MODE === 'demo' ? S.demo : {}); ta.value = dump(); all(); msg.textContent = 'Reset.'; });
+
+/* Side/top nav: the tab for the section you are reading is underlined.
+   A clicked tab lights up at once and stays lit while the page rolls to it. */
+const links = [...document.querySelectorAll('#nav a')], navEl = document.getElementById('nav');
+const secs = links.map(l => document.querySelector(l.getAttribute('href')));
+let navLock = 0;
+function setOn(a) {
+  if (!a || a.classList.contains('on')) return;
+  links.forEach(l => l.classList.toggle('on', l === a));
+  if (navEl.scrollWidth > navEl.clientWidth + 4) { // phone swipe bar: keep the lit tab in view
+    const left = a.offsetLeft - (navEl.clientWidth - a.offsetWidth) / 2;
+    navEl.scrollTo({left: Math.max(0, left), behavior: 'smooth'});
+  }
+}
+function spy() {
+  if (navLock) return;
+  const line = stickyTop() + 80; // a section is 'current' once its top passes just under the sticky bar
+  let i = 0;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1; // at the very bottom
+  else if (scrollY > 10) {
+    // the section that most recently passed the line; side-by-side sections (same top) keep whichever tab is lit
+    const tops = secs.map(t => t ? t.getBoundingClientRect().top : Infinity);
+    const best = Math.max(...tops.filter(v => v <= line));
+    const tied = tops.map((v, n) => Math.abs(v - best) < 4 ? n : -1).filter(n => n >= 0);
+    const cur = links.findIndex(l => l.classList.contains('on'));
+    i = tied.length ? (tied.includes(cur) ? cur : tied[0]) : 0;
+  }
+  setOn(links[i]);
+}
+let spyQueued = false;
+addEventListener('scroll', () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(() => { spyQueued = false; spy(); }); } }, {passive: true});
+addEventListener('resize', spy);
+links.forEach((l, n) => l.addEventListener('click', e => {
+  const t = secs[n]; if (!t) return;
+  e.preventDefault();
+  setOn(l); navLock = 1;
+  history.replaceState(null, '', l.getAttribute('href'));
+  glide(t, () => setTimeout(() => { navLock = 0; }, 150));
+}));
+spy();
+document.getElementById('side-q').addEventListener('input', e => {
+  const v = e.target.value.trim().toLowerCase();
+  document.getElementById('q').value = e.target.value; drawTable();
+  const hit = v && S.DATA.find(c => c.name.toLowerCase().includes(v));
+  if (hit) pick(hit.id);
+});
+document.getElementById('side-q').addEventListener('keydown', e => { if (e.key === 'Enter') show(S.sel); });
+
+/* A candidate photo that isn't there yet just leaves the initials showing */
+document.addEventListener('error', e => { if (e.target.classList && e.target.classList.contains('cphoto')) e.target.remove(); }, true);
+
+/* ---------- start ---------- */
+try {
+  await loadData();
+} catch (e) {
+  document.getElementById('hed').textContent = 'The results data could not be loaded';
+  document.getElementById('dek').textContent = location.protocol === 'file:' ? 'This page has to be opened from a web server, not by double-clicking the file. See README.md.' : 'Please refresh the page.';
+  throw e;
+}
+S.DATA = build({});
+ta.value = dump();
+if (String(window.SHEET_URL || '').trim()) {
+  S.MODE = 'live'; S.UPDATED = 'Connecting to results…';
+  all(); loadSheet();
+  setInterval(loadSheet, Math.max(15, +window.REFRESH_SECONDS || 45) * 1000);
+} else all();
+
+/* Tick and ballot-symbol draw-ins start when they reach the screen, wherever they were drawn (panel, hover card, lists). */
+const armDraw = n => { if (n.nodeType !== 1) return; [...(n.matches('.sym, svg.wtick') ? [n] : []), ...n.querySelectorAll('.sym, svg.wtick')].forEach(el => whenSeen(el, () => el.classList.add('go'))); };
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(armDraw))).observe(document.body, {childList: true, subtree: true});
+armDraw(document.body);

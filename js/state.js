@@ -1,0 +1,12 @@
+/* Shared state. Static data comes from the JSON files in data/. */
+export const S = {
+  parties: {}, seats: [], demo: {}, geo: {}, electionDay: '',
+  DATA: [], MODE: 'start', UPDATED: 'Awaiting results', sel: 'RCE', VIEW: 'winner', sheetErr: ''
+};
+
+const get = async f => { const r = await fetch(`data/${f}`, {cache: 'no-cache'}); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
+
+export async function loadData() {
+  const [election, parties, seats, demo, geo] = await Promise.all(['election.json', 'parties.json', 'constituencies.json', 'demo.json', 'map.json'].map(get));
+  Object.assign(S, {parties, seats, demo, geo, electionDay: election.electionDay, REG: election.registered || null});
+}

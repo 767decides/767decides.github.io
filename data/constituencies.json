@@ -1,0 +1,361 @@
+[
+ {
+  "id": "COT",
+  "name": "Cottage",
+  "cand": {
+   "DLP": "Roland Urban Royer"
+  },
+  "p19": {
+   "DLP": 948,
+   "UWP": 336
+  },
+  "w22": "DLP",
+  "status": "unopposed",
+  "p22": null,
+  "u22": true
+ },
+ {
+  "id": "POR",
+  "name": "Portsmouth",
+  "cand": {
+   "DLP": "Rudaille Thomas",
+   "UWP": "Lynworth Mitchell"
+  },
+  "p19": {
+   "DLP": 1253,
+   "UWP": 369
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 916,
+   "IND": 115
+  }
+ },
+ {
+  "id": "PXB",
+  "name": "Paix Bouche",
+  "cand": {
+   "DLP": "Roselyn Paul",
+   "UWP": "Wendy Wallace"
+  },
+  "p19": {
+   "DLP": 1138,
+   "UWP": 202
+  },
+  "w22": "DLP",
+  "p22": null,
+  "u22": true
+ },
+ {
+  "id": "VCS",
+  "name": "Vieille Case",
+  "cand": {
+   "UWP": "Kirmy Thomas",
+   "DLP": "Roosevelt Skerrit"
+  },
+  "p19": {
+   "DLP": 1095,
+   "UWP": 229
+  },
+  "w22": "DLP",
+  "p22": null,
+  "u22": true
+ },
+ {
+  "id": "WES",
+  "name": "Wesley",
+  "cand": {
+   "UWP": "Soana Bejamin",
+   "DLP": "Fidel N Grant"
+  },
+  "p19": {
+   "DLP": 859,
+   "UWP": 759
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 717,
+   "IND": 293
+  }
+ },
+ {
+  "id": "MAR",
+  "name": "Marigot",
+  "cand": {
+   "UWP": "Delbert Paris",
+   "DLP": "Anthony Samora Charles"
+  },
+  "p19": {
+   "DLP": 269,
+   "UWP": 882
+  },
+  "w22": "IND",
+  "p22": {
+   "IND": 491,
+   "DLP": 328,
+   "TUD": 6
+  }
+ },
+ {
+  "id": "SLY",
+  "name": "Salybia",
+  "cand": {
+   "DLP": "Donalson Frederick",
+   "UPP": "Joshua Francis"
+  },
+  "p19": {
+   "DLP": 1081,
+   "UWP": 816
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 1019,
+   "IND": 393
+  }
+ },
+ {
+  "id": "CBR",
+  "name": "Castle Bruce",
+  "cand": {
+   "DLP": "Dwain Austelle Lockhart",
+   "TUD": "Sherian Kecia Austrie",
+   "IND": "Ted Billy Sanderson",
+   "UWP": "Ernie Lawrence John Finn"
+  },
+  "p19": {
+   "DLP": 842,
+   "UWP": 808
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 787,
+   "IND": 138
+  }
+ },
+ {
+  "id": "MJR",
+  "name": "Morne Jaune/Riviere Cyrique",
+  "cand": {
+   "UWP": "Thomson Fontaine",
+   "DLP": "Gretta Bernadette Roberts"
+  },
+  "p19": {
+   "DLP": 601,
+   "UWP": 541
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 571,
+   "IND": 174
+  }
+ },
+ {
+  "id": "LPL",
+  "name": "La Plaine",
+  "cand": {
+   "DLP": "Frances Cassandra Williams",
+   "UWP": "Kerwin Garfield Hodge"
+  },
+  "p19": {
+   "DLP": 742,
+   "UWP": 665
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 690,
+   "TUD": 39
+  }
+ },
+ {
+  "id": "PSV",
+  "name": "Petite Savanne",
+  "cand": {
+   "DLP": "Jullan Defoe",
+   "UPP": "Lemuel Corriette"
+  },
+  "p19": {
+   "DLP": 1192,
+   "UWP": 501
+  },
+  "w22": "DLP",
+  "p22": null,
+  "u22": true
+ },
+ {
+  "id": "GBY",
+  "name": "Grand Bay",
+  "cand": {
+   "IND": "Julius “Handbag” Gabriel",
+   "DLP": "Techar Cuffy"
+  },
+  "p19": {
+   "DLP": 1532,
+   "UWP": 211
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 1141,
+   "TUD": 18,
+   "IND": 9
+  }
+ },
+ {
+  "id": "SOU",
+  "name": "Soufrière",
+  "cand": {
+   "DLP": "Denise Annis Charles-Pemberton",
+   "UWP": "Nissa Williams"
+  },
+  "p19": {
+   "DLP": 1352,
+   "UWP": 602
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 1257,
+   "IND": 79
+  }
+ },
+ {
+  "id": "RSO",
+  "name": "Roseau South",
+  "cand": {
+   "UWP": "Martha Augustus",
+   "DLP": "Chekira Lockhart"
+  },
+  "p19": {
+   "DLP": 2194,
+   "UWP": 1938
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 1751,
+   "IND": 397
+  }
+ },
+ {
+  "id": "RCE",
+  "name": "Roseau Central",
+  "cand": {
+   "UWP": "Juliette Marcella Shillingford",
+   "DLP": "Melissa Poponne-Skerrit"
+  },
+  "p19": {
+   "DLP": 1063,
+   "UWP": 870
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 1037,
+   "IND": 49,
+   "TUD": 40
+  }
+ },
+ {
+  "id": "RNO",
+  "name": "Roseau North",
+  "cand": {
+   "DLP": "Ashma Cartona McDougall",
+   "UWP": "Lyndon Marlon Auguiste",
+   "IND": "Sherman H. Boston “Donty”"
+  },
+  "p19": {
+   "DLP": 1638,
+   "UWP": 2134
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 1476,
+   "IND": 207
+  }
+ },
+ {
+  "id": "RVA",
+  "name": "Roseau Valley",
+  "cand": {
+   "UWP": "Ronald Charles",
+   "DLP": "Irving Francis McIntyre"
+  },
+  "p19": {
+   "DLP": 1118,
+   "UWP": 768
+  },
+  "w22": "DLP",
+  "p22": null,
+  "u22": true
+ },
+ {
+  "id": "MAH",
+  "name": "Mahaut",
+  "cand": {
+   "DLP": "Cassanni Laville",
+   "IND": "Gregor Nassief"
+  },
+  "p19": {
+   "DLP": 2191,
+   "UWP": 1865
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 2050,
+   "IND": 79
+  },
+  "skin": {
+   "IND": "madras"
+  },
+  "sym": {
+   "IND": "house"
+  }
+ },
+ {
+  "id": "STJ",
+  "name": "St. Joseph",
+  "cand": {
+   "DLP": "Darron Tevin Lloyd",
+   "UWP": "Dr. Irving Pascal"
+  },
+  "p19": {
+   "DLP": 1324,
+   "UWP": 877
+  },
+  "w22": "DLP",
+  "p22": {
+   "DLP": 1014,
+   "TUD": 50,
+   "IND": 61
+  }
+ },
+ {
+  "id": "SAL",
+  "name": "Salisbury",
+  "cand": {
+   "DLP": "Malcolm D. St. Rose",
+   "UWP": "Cara Charissa Shillingford",
+   "IND": "Jesma Paul Victor"
+  },
+  "p19": {
+   "DLP": 534,
+   "UWP": 866
+  },
+  "w22": "IND",
+  "p22": {
+   "IND": 617,
+   "DLP": 460
+  }
+ },
+ {
+  "id": "COL",
+  "name": "Colihaut",
+  "cand": {
+   "DLP": "Daren Pinard",
+   "UWP": "Danphil J. Daniel"
+  },
+  "p19": {
+   "DLP": 677,
+   "UWP": 185
+  },
+  "w22": "DLP",
+  "p22": null,
+  "u22": true
+ }
+]

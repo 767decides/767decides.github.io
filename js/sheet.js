@@ -1,0 +1,51 @@
+/* Reads live results from the Google Sheet (published as CSV) set in config.js. */
+import { S } from './state.js';
+import { hm, norm, num, hhmm } from './util.js';
+import { all, ta, dump } from './main.js';
+
+export function parseCSV(t) {
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f || row.length) { row.push(f); out.push(row); }
+  return out.filter(r => r.some(x => x.trim()));
+}
+export const seen = {};
+export async function loadSheet() {
+  const url = String(window.SHEET_URL || '').trim(); if (!url) return;
+  try {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    const rows = parseCSV(await r.text());
+    const head = rows.shift().map(h => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+    const recs = rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+    const over = {};
+    for (const b of S.seats) {
+      const x = recs.find(o => (o.code && o.code.toUpperCase() === b.id) || norm(o.constituency) === norm(b.name));
+      if (!x) continue;
+      const cand = {}, votes = {}, photo = {};
+      for (const k of Object.keys(S.parties)) {
+        const nm = x[k.toLowerCase() + '_candidate'] || '', v = num(x[k.toLowerCase() + '_votes']);
+        if (nm) cand[k] = nm;
+        const ph = x[k.toLowerCase() + '_photo'] || '';
+        if (/^https:\/\//i.test(ph)) photo[k] = ph;
+        if (nm || v) votes[k] = v;
+      }
+      const st = norm(x.status), anyV = Object.values(votes).some(v => v > 0);
+      const status = st.includes('unopp') ? 'unopposed' : st.includes('proj') ? 'projected' : st.includes('likely') ? 'likely' : /close|tooclose/.test(st) ? 'close' : /declar|called|final|won/.test(st) ? 'declared' : (st.includes('count') || anyV) ? 'counting' : 'waiting';
+      let called = hhmm(x.called_time);
+      if (status === 'declared' && !called) called = seen[b.id] || (seen[b.id] = hhmm(hm(new Date())));
+      over[b.id] = {status, votes, rep: num(x.counted_percent), ...(num(x.registered_voters) > 0 ? {reg: num(x.registered_voters)} : {}), called, ...(Object.keys(cand).length ? {cand} : {}), ...(Object.keys(photo).length ? {photo} : {})};
+    }
+    S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: 'waiting', votes: {}, ...(over[b.id] || {})}));
+    S.sheetErr = ''; S.UPDATED = 'Updated ' + hm(new Date());
+    if (document.activeElement !== ta) ta.value = dump();
+  } catch (e) { S.sheetErr = hm(new Date()); }
+  all();
+}

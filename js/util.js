@@ -1,0 +1,214 @@
+/* Small helpers: formatting, party lookups, and per-seat result maths. */
+import { S } from './state.js';
+
+export const SEATS = 21, MAJ = 11, BASE = "2019";
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+export const fmt = n => Number(n || 0).toLocaleString('en-US');
+/* A candidate can wear their own colours instead of the party's: constituencies.json "skin": {"IND": "madras"}.
+   color = solid colour for text and small marks; bg = what bars and photo rings are painted with. */
+export const MADRAS = 'repeating-linear-gradient(90deg,rgba(0,122,61,.8) 0 4px,transparent 4px 11px,rgba(200,16,46,.75) 11px 15px,transparent 15px 22px),repeating-linear-gradient(0deg,#f2b705 0 7px,#e8641b 7px 11px,#c8102e 11px 15px,#f2b705 15px 22px)';
+const SKINS = {madras: {color: 'var(--madras)', light: 'var(--madras-l)', bg: MADRAS, lead: `linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)),${MADRAS}`, pat: 'madras'}};
+export const P = (k, c) => {
+  const p = S.parties[k] || {name: k, short: k, color: '#888', light: '#ccc'};
+  const s = c && c.skin && SKINS[c.skin[k]];
+  return s ? {...p, ...s} : {...p, bg: p.color};
+};
+export const WORDS = ['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+export const wd = n => WORDS[n] ?? String(n);
+export const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+export const build = over => S.seats.map(b => ({status: 'waiting', ...JSON.parse(JSON.stringify(b)), votes: {}, ...JSON.parse(JSON.stringify(over[b.id] || {}))}));
+export const done = c => c.status === 'declared' || c.status === 'unopposed';
+export const COUNTING = ['counting', 'projected', 'likely', 'close'];
+export const isCount = c => COUNTING.includes(c.status);
+export const stat = c => c.status === 'unopposed' ? 'Elected unopposed' : c.status === 'declared' ? (c.called ? `Called ${tm(c.called)}` : 'Declared') : isCount(c) ? `${+c.rep || 0}% counted` : 'Waiting for results';
+/* Automatic projection while counting. Neutral, published rules (see README):
+   Projected  - the leader's margin is bigger than every vote still to count could close:
+                 registered voters minus votes counted (when registered voters are known), or
+                 the votes still expected from the ballot boxes not yet in (needs at least 20% of boxes); or
+              - at least 75% of boxes counted and the leader is 10 or more points ahead.
+   Likely     - at least 25% of boxes counted and the leader is 5 or more points ahead.
+   A status typed in the Sheet always wins: projected, likely, or "too close" (never auto-projects). */
+export const RULES = {minBoxes: 20, bigBoxes: 75, bigLead: 10, likelyBoxes: 25, likelyLead: 5};
+export const tm = t => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+export const stripe = (k, c) => P(k, c).lead || `repeating-linear-gradient(45deg,${P(k, c).color} 0 3px,${P(k, c).light} 3px 7px)`;
+export const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="wtick" role="img" aria-label="Winner"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.5 3.5 7-8"/></svg>';
+export const top19 = c => { const e = Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]); return e.length && e[0][1] > 0 ? e[0][0] : null; };
+/* 2022: share of the seat's vote for party k, or a note. UWP boycotted 2022; six seats were unopposed. */
+export const sh22 = (c, k) => { const p = c.p22; if (!p) return null; const t = Object.values(p).reduce((a, b) => a + b, 0); return t && p[k] ? p[k] / t * 100 : null; };
+export const y22 = (c, k) => k === 'UWP' && !(c.p22 && c.p22.UWP) ? 'Boycotted 2022 election' : k === 'IND' ? (c.w22 === 'IND' ? 'An independent won in 2022' : '') : c.u22 ? (c.w22 === k ? 'Won unopposed in 2022' : 'No contest in 2022') : sh22(c, k) != null ? `${sh22(c, k).toFixed(1)}% in 2022` : 'Did not stand in 2022';
+export const res22 = c => { if (c.u22) return `${P(c.w22).short} unopposed`; const e = Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]); return e.length ? `${P(e[0][0]).short} won by ${fmt(e[0][1] - (e[1] ? e[1][1] : 0))} votes` : 'N/A'; };
+export const tint = (hex, t) => { const n = parseInt(String(hex).slice(1), 16); const ch = s => Math.round(((n >> s) & 255) + (255 - ((n >> s) & 255)) * t); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
+export const surname = n => String(n || '').replace(/[“"][^”"]*[”"]|\(.*?\)/g, ' ').trim().split(/\s+/).pop().toLowerCase();
+export const PROJ = '<span class="projb">Projected</span>';
+export const LIKELY = '<span class="projb lk">Likely</span>';
+export const CLOSE = '<span class="projb cl">Too close to call</span>';
+export const callBadge = (r, k) => r.lead !== k ? '' : r.proj ? ' ' + PROJ : r.likely ? ' ' + LIKELY : '';
+export function chg(c, r) {
+  const prev = top19(c);
+  if (!r.lead || !prev) return {k: '', t: ''};
+  const a = esc(P(r.lead).short), b = esc(P(prev).short);
+  if (r.lead === prev) return {k: 'hold', t: r.won ? `${a} hold` : `${a} leads, would hold`};
+  return {k: 'gain', t: r.won ? `${a} gain from ${b}` : `${a} leads, would gain from ${b}`};
+}
+/* two-party swing between DLP and UWP since 2019, in points; k is the party it moved towards */
+export function swing(c) {
+  const p = c.p19 || {}, v = c.votes || {};
+  const t0 = (p.DLP || 0) + (p.UWP || 0), t1 = (v.DLP || 0) + (v.UWP || 0);
+  if (!t0 || !t1 || !(v.DLP > 0) || !(v.UWP > 0)) return null;
+  const d = ((v.UWP || 0) / t1 - (p.UWP || 0) / t0) * 100;
+  return {k: d >= 0 ? 'UWP' : 'DLP', v: d};
+}
+export function res(c) {
+  const keys = [...new Set([...Object.keys(c.cand || {}), ...Object.keys(c.votes || {})])];
+  const rows = keys.map(k => ({k, v: +(c.votes || {})[k] || 0})).sort((a, b) => b.v - a.v);
+  const tot = rows.reduce((s, r) => s + r.v, 0);
+  if (c.status === 'unopposed' && rows.length) return {rows, tot, lead: rows[0].k, margin: 0, mp: 100, won: rows[0].k, unopp: true};
+  const lead = rows[0] && rows[0].v > 0 ? rows[0].k : null;
+  const margin = rows.length > 1 ? rows[0].v - rows[1].v : (rows[0]?.v || 0);
+  const mp = tot ? margin / tot * 100 : 0, pc = Math.max(0, Math.min(100, +c.rep || 0));
+  let call = c.status === 'projected' ? 'projected' : c.status === 'likely' ? 'likely' : c.status === 'close' ? 'close' : '';
+  let auto = false;
+  if (c.status === 'counting' && lead && tot) {
+    const left = [];
+    if (+c.reg > 0) left.push(Math.max(0, +c.reg - tot));
+    if (pc >= RULES.minBoxes && pc < 100) left.push(tot * (100 - pc) / pc);
+    if (left.length && margin > Math.min(...left)) call = 'projected';
+    else if (pc >= RULES.bigBoxes && mp >= RULES.bigLead) call = 'projected';
+    else if (pc >= RULES.likelyBoxes && mp >= RULES.likelyLead) call = 'likely';
+    auto = !!call;
+  }
+  return {rows, tot, lead, margin, mp, won: c.status === 'declared' && lead, proj: call === 'projected' && lead, likely: call === 'likely' && lead, close: call === 'close', auto};
+}
+export const hm = d => d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
+export const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export const num = x => { const v = parseFloat(String(x || '').replace(/[^0-9.]/g, '')); return isNaN(v) ? 0 : v; };
+export function hhmm(x) {
+  const m = String(x || '').trim().match(/^(\d{1,2})[:.](\d{2})\s*([ap])?/i); if (!m) return '';
+  let h = +m[1]; const ap = (m[3] || '').toLowerCase();
+  if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0;
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+}
+
+/* Candidate faces. A photo is looked for at img/candidates/<SEAT CODE>-<PARTY>.jpg (e.g. RCE-DLP.jpg),
+   or at a link given in the Sheet's <PARTY>_photo column. Until a photo loads, initials in party colour show. */
+export const initials = n => {
+  const w = String(n || '').replace(/^(dr|hon)\.?\s+/i, '').replace(/[“"][^”"]*[”"]|\(.*?\)/g, ' ').split(/\s+/).filter(Boolean);
+  return ((w[0] || '')[0] || '') + (w.length > 1 ? w[w.length - 1][0] : '');
+};
+export const photoOf = (c, k) => (c.photo && c.photo[k]) || `img/candidates/${c.id}-${k}.jpg`;
+export const avatar = (c, k, cls = 'pav') => {
+  const named = c.cand && c.cand[k];
+  return `<span class="${cls}" style="background:${P(k, c).bg}">${esc(named ? initials(named).toUpperCase() : P(k).short)}${named ? `<img class="cphoto" src="${esc(photoOf(c, k))}" alt="" loading="lazy">` : ''}</span>`;
+};
+
+/* Ballot symbols. Set per party in parties.json ("sym") or per candidate in constituencies.json ("sym": {"IND": "house"}).
+   The symbol draws itself once, then settles white inside a circle of the candidate's colours. No symbol set: no badge. */
+const SYMS = {
+  shoe: 'M3 8v9h18v-1.5c0-1.5-1-2.5-2.5-2.8L14 11.8 11.5 8.5c-.5-.6-1.2-.6-1.7-.1-1.2 1.2-3.3 1.2-4.5 0C4.8 7.9 4 7.6 3 8zM3 15h18M10.6 10.6l1.6-.8M12 12.3l1.6-.7',
+  saw: 'M3.5 7.5h4.5v7H3.5zM5.5 9.5h.5M8 8.5l12.5 3v3.5H8M9 15l1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6',
+  bottle: 'M10.2 3h3.6v3.8c0 .7.3 1.3.8 1.8l.6.6c.5.5.8 1.2.8 1.9V20c0 .6-.4 1-1 1H8c-.6 0-1-.4-1-1v-8.9c0-.7.3-1.4.8-1.9l.6-.6c.5-.5.8-1.1.8-1.8zM7 13.5h10M7 17.5h10',
+  house: 'M3.5 11.5 12 4l8.5 7.5M6 9.6V20h12V9.6M10 20v-5.5h4V20'
+};
+let symN = 0;
+export const symOf = (c, k) => (c && c.sym && c.sym[k]) || (S.parties[k] && S.parties[k].sym) || '';
+export const symBadge = (c, k) => {
+  const s = symOf(c, k); if (!SYMS[s]) return '';
+  const p = P(k, c), label = 'Ballot symbol: ' + s;
+  if (p.pat === 'madras') { // Jo: a black circle with the symbol itself in madras plaid
+    const id = 'md' + (++symN);
+    return `<span class="sym mad" style="--sc:${p.color};--sbg:#111" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f2b705"/><rect y="2" width="6" height="1.2" fill="#e8641b"/><rect y="3.2" width="6" height="1.2" fill="#c8102e"/><rect width="1.2" height="6" fill="#00a34f" fill-opacity=".85"/><rect x="3" width="1.1" height="6" fill="#c8102e" fill-opacity=".8"/></pattern></defs><path pathLength="1" d="${SYMS[s]}" style="stroke:url(#${id})"/></svg></span>`;
+  }
+  const light = p.symColor; // a pale circle (yellow) gets a dark symbol
+  return `<span class="sym${light ? ' dk' : ''}" style="--sc:${p.symColor || p.color};--sbg:${p.symColor || p.bg}" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${SYMS[s]}"/></svg></span>`;
+};
+
+/* Count-up numbers. cu() marks a number; countUp() rolls every marked number in a block from where it was
+   (or from 0 the first time) to its value, easing out over about a second. Formatting (commas, decimals) holds throughout. */
+const nf = (v, d) => (+v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+export const cu = (v, d = 0, key = '') => `<span class="cu" data-v="${+v || 0}" data-d="${d}"${key ? ` data-k="${esc(key)}"` : ''}>${nf(+v || 0, d)}</span>`;
+/* Run fn once el is at least partly on screen (straight away if it already is). */
+const waiters = new Map();
+// While the page is rolling to a section, effects that come into view wait until it stops, so you see them play.
+export const hold = {on: false, q: [], release() { this.on = false; const q = this.q.splice(0); q.forEach(f => f()); }};
+const seenIO = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  seenIO.unobserve(e.target); const fns = waiters.get(e.target) || []; waiters.delete(e.target); fns.forEach(f => hold.on ? hold.q.push(f) : f());
+}), {threshold: .25}) : null;
+export function whenSeen(el, fn) {
+  if (!seenIO || !el) return fn();
+  if (!waiters.has(el)) { waiters.set(el, []); seenIO.observe(el); }
+  waiters.get(el).push(fn);
+}
+// Reduced motion on the device: the same effects, just quicker.
+export const quick = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function countUp(root, prev, odo = false) {
+  if (!root) return;
+  const els = [...root.querySelectorAll('.cu')];
+  const jobs = els.map(e => { const to = +e.dataset.v, d = +e.dataset.d, k = e.dataset.k; const from = k && prev && prev.has(k) ? prev.get(k) : 0; if (k && prev) prev.set(k, to); return {e, from, to, d}; })
+    .filter(j => j.from !== j.to);
+  if (!jobs.length) return;
+  if (odo) { jobs.forEach(odometer); return; }
+  jobs.forEach(j => { j.e.textContent = nf(j.from, j.d); });
+  // each number starts counting when its line comes into view
+  jobs.forEach(j => whenSeen(j.e.parentElement || root, () => {
+    const t0 = performance.now(), dur = quick() ? 1200 : 2400, ease = t => 1 - Math.pow(1 - t, 5); // ease-out quint: creeps into place
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      if (j.e.isConnected) j.e.textContent = nf(j.from + (j.to - j.from) * ease(t), j.d);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }));
+}
+
+/* Gas-pump / odometer roll (Jo): every digit has its own window and spins down to its final figure.
+   The right-hand digits spin the most; commas and the decimal point stay put. */
+function odometer(j) {
+  const e = j.e, fin = nf(j.to, j.d), raw = nf(j.from, j.d);
+  const start = raw.padStart(fin.length, ' ').slice(-fin.length); // line the old number up under the new one
+  const nDigits = [...fin].filter(ch => /\d/.test(ch)).length;
+  let rank = nDigits; // counts down to 1 at the rightmost digit
+  const cols = [];
+  e.classList.add('odo'); e.setAttribute('aria-label', fin);
+  e.innerHTML = [...fin].map((ch, i) => {
+    if (!/\d/.test(ch)) return `<span class="odc" aria-hidden="true">${ch}</span>`;
+    const r = rank--, to = +ch, fromCh = start[i], from = /\d/.test(fromCh) ? +fromCh : -1;
+    const turns = Math.max(0, 4 - r) ; // rightmost 3 extra turns, then 2, 1, 0
+    const strip = from < 0 ? [' '] : [String(from)];
+    let d = from < 0 ? 0 : from, steps = turns * 10 + ((to - (from < 0 ? 0 : from) + 10) % 10) + (from < 0 ? 1 : 0);
+    if (from < 0) strip.push('0'), steps--, d = 0;
+    for (let n = 0; n < steps; n++) { d = (d + 1) % 10; strip.push(String(d)); }
+    cols.push(strip.length - 1);
+    return `<span class="od" aria-hidden="true"><span class="ods">${strip.map(x => `<i>${x === ' ' ? '&nbsp;' : x}</i>`).join('')}</span></span>`;
+  }).join('');
+  const strips = [...e.querySelectorAll('.ods')];
+  whenSeen(e, () => {
+    const dur = quick() ? 1200 : 2400;
+    strips.forEach((st, n) => {
+      const a = st.animate([{transform: 'translateY(0)'}, {transform: `translateY(-${cols[n] * 1.15}em)`}], {duration: dur, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards'});
+      if (n === strips.length - 1) a.onfinish = () => { if (e.isConnected) { e.textContent = fin; } };
+    });
+  });
+}
+
+/* Bars grow with the numbers: each bar eases from its old width (or 0 the first time) to its new one.
+   key(el, i) names a bar so it is matched across redraws. Squares (the path-to-majority grid) pop in when they change. */
+export function growBars(els, prev, key = (e, i) => i) {
+  els.forEach((e, i) => {
+    const k = key(e, i), to = e.style.width;
+    if (!to) return;
+    const from = prev.has(k) ? prev.get(k) : '0%';
+    prev.set(k, to);
+    if (from === to || !e.animate) return;
+    const a = e.animate([{width: from}, {width: to}], {duration: quick() ? 1200 : 2400, easing: 'cubic-bezier(.22,1,.36,1)'});
+    a.pause(); whenSeen(e.parentElement || e, () => a.play()); // held at the start until the bar is on screen
+  });
+}
+export function popSquares(els, prev) {
+  let n = 0;
+  els.forEach((e, i) => {
+    const now = e.style.background, was = prev.get(i);
+    prev.set(i, now);
+    if (now !== was && e.animate && !now.includes('var(--soft)')) { const a = e.animate([{transform: 'scale(0)', opacity: 0}, {transform: 'scale(1)', opacity: 1}], {duration: 450, delay: 25 * n++, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards'}); a.pause(); whenSeen(e.parentElement, () => a.play()); }
+  });
+}
