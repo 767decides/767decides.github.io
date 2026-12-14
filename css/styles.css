@@ -528,3 +528,11 @@ html.light .maphint .hand{color:#00843d}
 /* Playing: a red blinking dot after the station name (Jo) */
 .radio .eq i{display:none}
 .radio[data-st=on] .eq{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8252f;box-shadow:0 0 6px #e8252f;animation:tkblink 1.2s ease-in-out infinite}
+/* year row: label reads as a label, years read as buttons (Jo) */
+#views .ylab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);cursor:default;user-select:none;padding:0 8px 0 2px}
+#views .yrow:has(button[aria-pressed=true]) .ylab{font-weight:800}
+#views button[data-v^="y"]{border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;margin:0 2px;cursor:pointer}
+#views button[data-v^="y"]:hover{border-color:currentColor}
+#views button[data-v^="y"][aria-pressed=true]{border-color:#fcd116}
+@media(max-width:420px){#views .ylab{font-size:10px;letter-spacing:.03em;padding:0 4px 0 0}#views button[data-v^="y"]{margin:0 1px;padding:0 6px;font-size:13.5px}}
+#views{-webkit-mask-image:none;mask-image:none}
