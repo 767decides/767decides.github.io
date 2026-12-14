@@ -514,3 +514,15 @@ html.light #views .yrow:has(button[aria-pressed=true]) .ylab{color:#7a5d00}
 @keyframes handtap{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}60%{transform:translateY(1px) scale(.92)}}
 .maphint .t-mouse{display:none}
 @media(hover:hover) and (pointer:fine){.maphint .t-touch{display:none}.maphint .t-mouse{display:inline}}
+
+.radiogrp{position:relative;display:inline-flex}
+.radiogrp .radio{border-top-right-radius:0;border-bottom-right-radius:0}
+.radiogrp .rpick{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding:0 8px;min-width:30px;justify-content:center}
+.rmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;min-width:190px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.rmenu[hidden]{display:none}
+.rmenu button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;padding:0 10px;background:none;color:var(--ink);font:600 14px "Libre Franklin",sans-serif;text-align:left;border-radius:6px}
+.rmenu button:hover{background:var(--soft)}
+.rmenu button.cur{color:var(--live)}
+.rmenu small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.themebtn,#upd{white-space:nowrap}.themebtn svg{flex:none}
+@media(max-width:700px){.mast .r{margin-left:0;width:100%;justify-content:flex-start;flex-wrap:wrap;gap:8px}}
