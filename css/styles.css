@@ -15,7 +15,7 @@ a{color:inherit}
 /* masthead */
 .mast{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
 .mast .in{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px max(2.4vw,16px)}
-.word{display:inline-flex;align-items:center;gap:10px;font:800 26px/1 "Bricolage Grotesque","Libre Franklin",sans-serif;letter-spacing:-.025em;text-decoration:none;color:var(--ink)}
+.word{display:inline-flex;align-items:center;gap:10px;font:800 24px/1 "Bricolage Grotesque","Libre Franklin",sans-serif;letter-spacing:-.005em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
 .word .badge{flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.4)}
 .word b{font-weight:800;color:#fcd116}
 :root.light .word b{color:#00843d}
@@ -174,7 +174,7 @@ footer p{margin:0 0 6px;max-width:90ch}
   nav a{flex:none;font-size:14px;border-left:0;border-bottom:3px solid transparent;border-radius:0}
   nav a.on{box-shadow:none;border-bottom-color:var(--ink)}
   .mast .sec{display:none}
-  .word{font-size:21px;gap:8px;white-space:nowrap}
+  .word{font-size:18px;gap:8px;white-space:nowrap}
   .word .badge{width:40px;height:20px}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
