@@ -51,10 +51,40 @@ export async function loadSheet() {
       if (status === 'declared' && !called) called = seen[b.id] || (seen[b.id] = hhmm(hm(new Date())));
       over[b.id] = {status, votes, rep: num(x.counted_percent), ...(num(x.registered_voters) > 0 ? {reg: num(x.registered_voters)} : {}), called, ...(Object.keys(cand).length ? {cand} : {}), ...(Object.keys(photo).length ? {photo} : {})};
     }
-    S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: 'waiting', votes: {}, ...(over[b.id] || {})}));
+    S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: b.status || 'waiting', votes: {}, ...(over[b.id] || {})}));
     S.sheetLoads = (S.sheetLoads || 0) + 1;
     S.sheetErr = ''; S.UPDATED = 'Updated ' + hm(new Date());
     if (document.activeElement !== ta) ta.value = dump();
   } catch (e) { S.sheetErr = hm(new Date()); }
   all();
+}
+
+/* Results pushed to data/results.json (the results desk's backup to the Sheet). Used when config.js has no Sheet link. */
+let lastJson = '';
+const STAT = ['waiting', 'counting', 'projected', 'likely', 'close', 'declared', 'unopposed'];
+export async function loadJson() {
+  try {
+    const r = await fetch('data/results.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    const txt = await r.text();
+    if (txt === lastJson) return; // nothing new: leave the page as it is
+    lastJson = txt;
+    const j = JSON.parse(txt), seats = j.seats || {};
+    const over = {};
+    for (const b of S.seats) {
+      const x = seats[b.id]; if (!x) continue;
+      const votes = {}; for (const [k, v] of Object.entries(x.votes || {})) if (S.parties[k]) votes[k] = num(v);
+      let status = norm(x.status); if (status === 'done') status = 'declared'; if (status === 'tooclose') status = 'close';
+      if (!STAT.includes(status)) status = Object.values(votes).some(v => v > 0) ? 'counting' : 'waiting';
+      over[b.id] = {status, votes, rep: status === 'declared' ? 100 : num(x.rep), ...(num(x.reg) > 0 ? {reg: num(x.reg)} : {}), called: hhmm(x.called || '')};
+    }
+    const any = Object.keys(over).length > 0;
+    if (any) {
+      S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: b.status || 'waiting', votes: {}, ...(over[b.id] || {})}));
+      S.MODE = 'live'; S.sheetLoads = (S.sheetLoads || 0) + 1;
+      S.UPDATED = j.updated ? 'Updated ' + j.updated : 'Updated ' + hm(new Date());
+      if (document.activeElement !== ta) ta.value = dump();
+      all();
+    }
+  } catch (e) { /* keep showing what we have; try again next time */ }
 }

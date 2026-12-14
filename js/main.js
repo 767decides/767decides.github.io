@@ -3,7 +3,7 @@ import { S, loadData } from './state.js';
 import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js';
 import { drawMap } from './map.js';
 import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js';
-import { loadSheet } from './sheet.js';
+import { loadSheet, loadJson } from './sheet.js';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.github.io/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -224,7 +224,11 @@ if (String(window.SHEET_URL || '').trim()) {
   S.MODE = 'live'; S.UPDATED = 'Connecting to results…';
   all(); loadSheet();
   setInterval(loadSheet, Math.max(15, +window.REFRESH_SECONDS || 45) * 1000);
-} else all();
+} else {
+  // No Sheet link: read data/results.json, which the results desk updates through GitHub.
+  all(); loadJson();
+  setInterval(loadJson, Math.max(15, +window.REFRESH_SECONDS || 45) * 1000);
+}
 
 /* A link to one seat (e.g. …github.io/#portsmouth) opens that seat's result. */
 function openFromHash(first) {

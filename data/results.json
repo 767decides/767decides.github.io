@@ -1,0 +1,5 @@
+{
+  "note": "Results typed in by the results desk. Leave seats empty before results. Each seat: status (counting, projected, likely, close, declared), rep (% of ballot boxes counted), votes {DLP, UWP, UPP, TUD, IND}, called (24-hour time, when declared), reg (registered voters, optional). Cottage is unopposed and needs no entry.",
+  "updated": "",
+  "seats": {}
+}

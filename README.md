@@ -129,3 +129,7 @@ Until the first votes come in, a countdown shows when polls open and close. The 
 ## Village search
 
 The search box (side bar on computers, above the seat panel on phones) finds a seat by constituency or by village, e.g. "Massacre" finds Mahaut. The villages are in `data/villages.json`, from the Electoral Office's boundary descriptions. Add other spellings or hamlets to a seat's list.
+
+## Results without the Sheet (results desk through Claude)
+
+If `config.js` has no Sheet link, the page reads `data/results.json` every 20 seconds instead. On the night, the results desk can send the numbers to Claude, which updates that file in the GitHub repository; the site shows them about a minute later. Each seat looks like `"POR": {"status": "counting", "rep": 60, "votes": {"DLP": 812, "UWP": 640}}`. Status can be counting, projected, likely, close or declared (with `"called": "19:42"`). Seats not listed stay "Waiting for results".
