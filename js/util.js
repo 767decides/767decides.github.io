@@ -325,11 +325,16 @@ export const shareOf = (c, y, k) => { const e = sharesIn(c, y).find(x => x[0] ==
 // National seats and share for a past year, from election.json "history"
 export const natl = y => (S.history || []).find(h => h.year === y);
 
-/* Fireworks (Jo): small looping bursts over a winner's name and over newly declared seats on the map. Flag colours, same for every party. */
-const FWC = ['#fcd116', '#ffffff', '#2fcf7a', '#ff6b3d'];
-const BURSTS = [[-40, -10, 0], [36, -18, .8], [0, -32, 1.6]];
-const sparks = (n, c, d, tag, r) => Array.from({length: n}, (_, i) => tag(`--a:${i * 360 / n}deg;--c:${c};--d:${d}s;--r:${r}px`)).join('');
-export const fireworks = () => `<span class="fw" aria-hidden="true">${BURSTS.map(([x, y, d], b) => `<b style="left:${x}px;top:${y}px">${sparks(12, FWC[b % FWC.length], d, st => `<i style="${st}"></i>`, 26)}</b>`).join('')}</span>`;
-export const fwName = html => `<span class="fwrap">${html}${fireworks()}</span>`;
-// SVG version for the map, centred on x, y
-export const fwSvg = (x, y) => `<g class="fwg" transform="translate(${x},${y})" pointer-events="none">${BURSTS.map(([bx, by, d], b) => `<g transform="translate(${bx * .7},${by * .7 - 6})">${sparks(12, FWC[b % FWC.length], d, st => `<circle r="2.6" style="${st}"></circle>`, 22)}</g>`).join('')}</g>`;
+/* Fireworks (Jo: "more pizzazz, like YAY HE WON"): looping shows over a winner's name and over newly declared seats on the map.
+   Each burst: a rocket climbs, a flash, a ring of streaks in mixed flag colours, then a ring of twinkling glitter, all drifting down. */
+const FWC = ['#fcd116', '#ffffff', '#2fcf7a', '#ff6b3d', '#ff3b5c', '#7fd8ff'];
+// [x, y, delay s, size]
+const BURSTS = [[-46, -14, 0, 1], [40, -24, .5, 1.15], [0, -40, 1.0, 1.3], [-20, -30, 1.6, .9], [62, -6, 2.1, .85]];
+const MAPB = [[-28, -10, 0, 1], [26, -16, .8, 1.1], [0, -30, 1.6, 1.2]];
+const col = (b, i) => FWC[(b * 2 + i) % FWC.length];
+const ring = (b, d, n, r, cls, tag, off = 0) => Array.from({length: n}, (_, i) => tag(cls, `--a:${i * 360 / n + off}deg;--c:${col(b, i % 3)};--d:${d}s;--r:${r}px`)).join('');
+const burstHtml = ([x, y, d, k], b) => `<b style="left:${x}px;top:${y}px;--d:${d}s;--k:${k}"><em class="rk" style="--c:${col(b, 0)}"></em><em class="fl"></em>${ring(b, d, 16, 34 * k, 'st', (c, st) => `<i class="${c}" style="${st}"></i>`)}${ring(b, d, 10, 20 * k, 'gl', (c, st) => `<i class="${c}" style="${st}"></i>`, 18)}</b>`;
+export const fireworks = () => `<span class="fw" aria-hidden="true">${BURSTS.map(burstHtml).join('')}</span>`;
+export const fwName = html => `<span class="fwrap"><span class="fwtxt">${html}</span>${fireworks()}</span>`;
+// SVG version for the map, centred on x, y (lighter: three bursts, streaks and a rocket)
+export const fwSvg = (x, y) => `<g class="fwg" transform="translate(${x},${y})" pointer-events="none">${MAPB.map(([bx, by, d, k], b) => `<g transform="translate(${bx},${by - 6})"><g class="fwb" style="--d:${d}s"><rect class="rk" x="-1" y="-4" width="2" height="8" rx="1" style="--c:${col(b, 0)};--d:${d}s"></rect>${ring(b, d, 14, 26 * k, 'st', (c, st) => `<rect class="${c}" x="-4" y="-1.1" width="8" height="2.2" rx="1.1" style="${st}"></rect>`)}</g></g>`).join('')}</g>`;

@@ -435,10 +435,24 @@ html.modal,html.modal body{overflow:hidden}
 
 /* Fireworks over winners (loop) */
 .fwrap{position:relative;display:inline}
+.fwtxt{animation:fwglow 2.6s ease-in-out infinite}
+@keyframes fwglow{0%,100%{text-shadow:0 0 0 transparent}20%{text-shadow:0 0 14px rgba(252,209,22,.85),0 0 2px rgba(255,255,255,.6)}55%{text-shadow:0 0 6px rgba(252,209,22,.35)}}
 .fw{position:absolute;left:50%;top:0;width:0;height:0;pointer-events:none;z-index:1}
-.fw b{position:absolute;width:0;height:0}
-.fw i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px 1px var(--c);opacity:0;animation:spark 2.4s cubic-bezier(.2,.7,.3,1) var(--d) infinite;will-change:transform,opacity}
-@keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scale(.5)}10%{opacity:1}65%{opacity:.85}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(.2)}}
-html.light .fw i[style*="#ffffff"]{background:#c9a400;box-shadow:none}
-.fwg circle{fill:var(--c);filter:drop-shadow(0 0 2px var(--c));opacity:0;animation:spark 2.4s cubic-bezier(.2,.7,.3,1) var(--d) infinite}
-html.light .fwg circle[style*="#ffffff"]{fill:#c9a400}
+.fw b{position:absolute;width:0;height:0;animation:fwfall 2.6s ease-in var(--d) infinite}
+.fw i,.fw em{position:absolute;opacity:0;will-change:transform,opacity}
+.fw .st{left:-6px;top:-1.5px;width:12px;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c));box-shadow:0 0 6px var(--c);animation:fwst 2.6s cubic-bezier(.15,.75,.3,1) var(--d) infinite}
+.fw .gl{left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--c);animation:fwgl 2.6s ease-out var(--d) infinite}
+.fw .rk{left:-1.5px;top:-5px;width:3px;height:10px;border-radius:2px;background:linear-gradient(transparent,var(--c));box-shadow:0 0 6px var(--c);animation:fwrk 2.6s ease-out var(--d) infinite}
+.fw .fl{left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.95),rgba(252,209,22,.5) 40%,transparent 70%);transform:scale(calc(var(--k)*1));animation:fwfl 2.6s ease-out var(--d) infinite}
+@keyframes fwrk{0%{opacity:0;transform:translateY(70px)}3%{opacity:1}17%{opacity:1;transform:translateY(0)}19%,100%{opacity:0;transform:translateY(0)}}
+@keyframes fwfl{0%,17%{opacity:0;transform:scale(.2)}20%{opacity:1;transform:scale(1)}32%,100%{opacity:0;transform:scale(1.4)}}
+@keyframes fwst{0%,18%{opacity:0;transform:rotate(var(--a)) translateX(0) scale(.4)}21%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(.3,.6)}}
+@keyframes fwgl{0%,30%{opacity:0;transform:rotate(var(--a)) translateX(0)}38%{opacity:1}46%{opacity:.2}54%{opacity:1}62%{opacity:.3}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r))}}
+@keyframes fwfall{0%,20%{transform:translateY(0)}100%{transform:translateY(16px)}}
+html.light .fw .st[style*="#ffffff"],html.light .fw .gl{background:#c9a400}
+html.light .fw .fl{background:radial-gradient(rgba(252,209,22,.9),rgba(252,209,22,.3) 45%,transparent 70%)}
+.fwg .fwb{animation:fwfall 2.6s ease-in var(--d) infinite}
+.fwg rect{fill:var(--c);opacity:0;transform-box:view-box}
+.fwg .st{animation:fwst 2.6s cubic-bezier(.15,.75,.3,1) var(--d) infinite}
+.fwg .rk{animation:fwrk 2.6s ease-out var(--d) infinite}
+html.light .fwg rect[style*="#ffffff"]{fill:#c9a400}
