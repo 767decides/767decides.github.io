@@ -1,6 +1,6 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
 import { S } from './state.js';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge } from './util.js';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor } from './util.js';
 import { show } from './main.js';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
@@ -134,6 +134,7 @@ export function drawMap() {
   });
   svg.append('text').attr('x', minX - padL + 36).attr('y', pj(S.geo.seeds.RNO[0])[1] - 62).text('Roseau').attr('fill', 'var(--mute)').style('font-weight', 600);
 
+  svg.selectAll('.c').classed('fresh', function () { return !!freshAt(byId[this.dataset.id]); });
   svg.selectAll('.c').classed('on', function () { return this.dataset.id === S.sel; })
     .on('click', function () { show(this.dataset.id); })
     .on('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(this.dataset.id); } })
@@ -152,6 +153,10 @@ function showTip(id, x, y) {
   if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
   if (tip.dataset.id !== id || tip.dataset.v !== S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes)) {
     const r = res(c);
+    if (S.VIEW === 'turnout') { // Jo: turnout view shows only how many voted, against 2022 and 2019
+      tip.innerHTML = turnoutCard(c, r) + '<div class="tt-more">Click the seat for the full result <span aria-hidden="true">›</span></div>';
+      tip.dataset.id = id; tip.dataset.v = S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes);
+    } else {
     const pin = done(c) ? 100 : isCount(c) ? Math.max(0, Math.min(100, +c.rep || 0)) : 0;
     const right = r.unopp ? '<span class="tt-in">Unopposed</span>'
       : r.tot ? `<span class="tt-in">Est <b>${pin}%</b> in</span><span class="tt-bar"><i style="width:${pin}%"></i></span>` : '';
@@ -161,13 +166,14 @@ function showTip(id, x, y) {
       const pc = r.tot ? x.v / r.tot * 100 : 0, col = P(x.k, c).color, cbg = P(x.k, c).bg;
       const nm = c.cand && c.cand[x.k] ? c.cand[x.k] : P(x.k).short + ' candidate';
       const won = r.won && x.k === r.lead;
-      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${esc(nm)}${symBadge(c, x.k)} <small>${esc(P(x.k).short)}</small>${won ? ` <span class="ok">${CHECK}</span>` : ''}${callBadge(r, x.k)}</span><b>${r.tot ? pc.toFixed(1) + '%' : ''}</b></div>`;
+      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${esc(nm)}${mark(c, x.k, r)} <small>${esc(P(x.k).short)}</small>${callBadge(r, x.k)}</span><b>${gainTag(c, x.k)}${r.tot ? pc.toFixed(1) + '%' : ''}</b></div>`;
     }).join('');
     const t19 = Object.values(c.p19 || {}).reduce((a, b) => a + b, 0);
     const past = `<div class="tt-foot">2019: ${Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / t19 * 100).toFixed(1)}%`).join(', ')}<br>2022: ${c.u22 ? `${esc(P(c.w22).short)} unopposed` : Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / Object.values(c.p22).reduce((a, b) => a + b, 0) * 100).toFixed(1)}%`).join(', ')} (UWP boycotted)</div>`;
     const regLine = c.reg ? `<div class="tt-foot">${(+c.reg).toLocaleString('en-US')} registered voters${r.tot ? ` · ${(r.tot / c.reg * 100).toFixed(1)}% turnout so far` : ''}</div>` : '';
-    tip.innerHTML = `<div class="tt-head"><div><b>${esc(c.name)}</b><small>${r.tot || r.unopp ? esc(S.UPDATED) : 'Waiting for results'}</small></div><div class="tt-r">${right}</div></div>${rows}${past}${regLine}`;
+    tip.innerHTML = `<div class="tt-head"><div><b>${esc(c.name)}</b>${freshTag(c) ? `<small>${freshTag(c)}</small>` : `<small>${r.tot || r.unopp ? esc(S.UPDATED) : 'Waiting for results'}</small>`}</div><div class="tt-r">${right}</div></div>${rows}${past}${regLine}<div class="tt-more">Click the seat for the full result <span aria-hidden="true">›</span></div>`;
     tip.dataset.id = id; tip.dataset.v = S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes);
+    }
   }
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight, pad = 14;
@@ -175,4 +181,21 @@ function showTip(id, x, y) {
   if (left + w > innerWidth - 8) left = x - w - pad;
   if (top + h > innerHeight - 8) top = y - h - pad;
   tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+}
+
+/* Turnout view hover card: votes cast in this seat in 2026, 2022 and 2019, no candidates. */
+function turnoutCard(c, r) {
+  const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const now = r.unopp ? null : r.tot, v22 = c.u22 ? null : sum(c.p22), v19 = sum(c.p19);
+  const max = Math.max(now || 0, v22 || 0, v19 || 0, ...byFor(c).map(q => q.by.cast || 0), 1);
+  const row = (yr, v, txt, sub) => `<div class="tt-row" style="--pc:${v ? v / max * 100 : 0}%;--col:var(--seq)"><span class="tt-nm"><b>${yr}</b>${sub ? ` <small>${sub}</small>` : ''}</span><b>${txt}</b></div>`;
+  const nowTxt = r.unopp ? 'No vote (unopposed)' : now ? `${fmt(now)} votes` : 'Waiting for results';
+  const nowSub = now && c.reg ? `${(now / c.reg * 100).toFixed(1)}% of ${fmt(c.reg)} registered${isCount(c) ? ' so far' : ''}` : now && isCount(c) ? 'so far' : '';
+  const cmp = now && !isCount(c) ? [v22 ? `${now >= v22 ? '+' : '−'}${fmt(Math.abs(now - v22))} vs 2022` : '', v19 ? `${now >= v19 ? '+' : '−'}${fmt(Math.abs(now - v19))} vs 2019` : ''].filter(Boolean).join(' · ') : '';
+  return `<div class="tt-head"><div><b>${esc(c.name)}</b><small>Turnout</small></div></div>` +
+    row('2026', now, nowTxt, nowSub) +
+    byFor(c).filter(q => q.by.cast).map(q => row(`${q.y} by-election`, q.by.cast, `${fmt(q.by.cast)} ballots`, q.by.registered ? `${(q.by.cast / q.by.registered * 100).toFixed(1)}% of ${fmt(q.by.registered)} registered` : '')).join('') +
+    row('2022', v22, c.u22 ? 'No vote (unopposed)' : `${fmt(v22)} votes`) +
+    row('2019', v19, `${fmt(v19)} votes`) +
+    `<div class="tt-foot">${cmp ? cmp + '<br>' : ''}Votes cast for candidates. 2019 counts the DLP and UWP votes.${byFor(c).some(q => q.by.cast) ? ' By-election figures count every ballot cast.' : ''}</div>`;
 }

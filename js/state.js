@@ -8,5 +8,6 @@ const get = async f => { const r = await fetch(`data/${f}`, {cache: 'no-cache'})
 
 export async function loadData() {
   const [election, parties, seats, demo, geo] = await Promise.all(['election.json', 'parties.json', 'constituencies.json', 'demo.json', 'map.json'].map(get));
-  Object.assign(S, {parties, seats, demo, geo, electionDay: election.electionDay, REG: election.registered || null});
+  Object.assign(S, {parties, seats, demo, geo, electionDay: election.electionDay, REG: election.registered || null, polls: election.polls || null, history: election.history || [], byelections: election.byelections || []});
+  S.villages = await get('villages.json').catch(() => ({})); // optional: lets the search find a seat by village
 }

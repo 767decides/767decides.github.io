@@ -11,7 +11,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Dominica Decides">
+<meta property="og:site_name" content="Election 2026 Dominica">
 <meta property="og:url" content="https://767decides.github.io/">
 <meta property="og:title" content="Election 2026 Dominica: live results">
 <meta property="og:description" content="Seat count, constituency map, key races and every candidate for the 16 December 2026 House of Assembly election.">
@@ -41,14 +41,15 @@
 </header>
 <div class="app">
 <aside>
-  <label class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="side-q" placeholder="Find a constituency" aria-label="Find a constituency"></label>
+  <label class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="side-q" placeholder="Find your village or seat" aria-label="Find a village or constituency"></label>
+  <div class="findhit" id="find-hit" aria-live="polite" hidden></div>
   <div class="grp">Election night</div>
   <nav id="nav">
-    <a href="#overview" class="on">Overview</a>
-    <a href="#map-card">Map</a>
+    <a href="#overview" class="on">Map</a>
     <a href="#key-races">Key races</a>
     <a href="#latest">Latest calls</a>
     <a href="#parties">Parties</a>
+    <a href="#history">Past elections</a>
     <a href="#constituencies">All 21 seats</a>
   </nav>
   <div class="sfoot" id="sfoot"></div>
@@ -57,6 +58,7 @@
 <main>
  <div class="wrap">
   <div class="notice" id="notice"></div>
+  <div class="clock" id="clock" aria-live="off" hidden></div>
   <section class="lead" id="overview">
     <p class="kick">House of Assembly · 21 seats · 11 for a majority</p>
     <div class="mk" id="mk"></div>
@@ -78,8 +80,9 @@
     <p class="note mapnote">Select a seat on the map to see its result. Coastline from Natural Earth. Constituency boundaries are approximate, drawn around the villages in each seat. See the <a href="https://electoraloffice.gov.dm/constituencies/constituency-boundaries-3">Electoral Office</a> for official boundaries.</p>
   </section>
 
-  <section class="s" id="seat">
-    <div id="panel" aria-live="polite"></div>
+  <div class="mfind"><label class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="m-q" placeholder="Find your village or seat" aria-label="Find a village or constituency"></label><div class="findhit" id="m-hit" aria-live="polite" hidden></div></div>
+  <section class="s" id="seat" role="dialog" aria-modal="true" aria-label="Seat result" hidden>
+    <div id="panel" aria-live="polite" tabindex="-1"></div>
   </section>
 
   <section class="s summary">
@@ -95,7 +98,7 @@
       <div id="pathlist"></div>
     </section>
     <section class="s" id="key-races">
-      <div class="sh"><h2>Key races</h2><span>Closest margins</span></div>
+      <div class="sh"><h2>Key races</h2><span id="rsub">Closest margins</span></div>
       <div id="races"></div>
     </section>
   </div>
@@ -112,6 +115,14 @@
       <p class="note">The black line on each bar marks the party's 2019 vote share.</p>
     </section>
   </div>
+
+  <section class="s" id="history">
+    <div class="sh"><h2>Past elections</h2><span>National results, last four general elections</span></div>
+    <div class="hgrid" id="hist"></div>
+    <h3 class="subh">By-elections</h3>
+    <div class="byes" id="byes"></div>
+    <p class="note">Sources: Electoral Office of Dominica and published results. 2014 seat-by-seat votes are the preliminary count.</p>
+  </section>
 
   <section class="s" id="constituencies">
     <div class="sh"><h2>All 21 constituencies</h2><span id="tcount"></span></div>

@@ -116,4 +116,16 @@ The thresholds are in `js/util.js` (`RULES`) if you ever want to change them.
 
 ## Results desk box
 
-The "Update results" box is hidden from the public. To use it for a quick check, open the site with `?admin` at the end of the address, for example https://767decides.github.io/?admin. On election night, results come from the Google Sheet.
+The "Update results" box and the "Preview with demo numbers" button are hidden from the public. To use them, open the site with `?admin` at the end of the address, for example https://767decides.github.io/?admin. On election night, results come from the Google Sheet.
+
+## Links to one seat and sharing
+
+Every seat has its own link: the site address, `#`, then the seat's name in lower case with dashes, e.g. https://767decides.github.io/#portsmouth or https://767decides.github.io/#roseau-central (`#MAH` or `#seat-MAH` also work). Opening one goes straight to that seat. Each seat panel has "Share on WhatsApp" (a one-line factual summary plus the link) and "Copy link".
+
+## Polling day countdown
+
+Until the first votes come in, a countdown shows when polls open and close. The times are in `data/election.json` under `polls` (7 AM to 5 PM Dominica time). Change them there if the Electoral Office announces other hours.
+
+## Village search
+
+The search box (side bar on computers, above the seat panel on phones) finds a seat by constituency or by village, e.g. "Massacre" finds Mahaut. The villages are in `data/villages.json`, from the Electoral Office's boundary descriptions. Add other spellings or hamlets to a seat's list.

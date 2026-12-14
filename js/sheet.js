@@ -17,8 +17,16 @@ export function parseCSV(t) {
   return out.filter(r => r.some(x => x.trim()));
 }
 export const seen = {};
+/* An ordinary Sheet link (the one from Share, "Anyone with the link can view") is read live through Google's query
+   address, so edits show within seconds. A "Publish to web" CSV link still works, but Google can hold it back for minutes. */
+export function liveUrl(u) {
+  const m = u.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (!m || /\/d\/e\//.test(u) || /output=csv|\/pub\b/.test(u)) return u;
+  const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1];
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? '&gid=' + gid : ''}`;
+}
 export async function loadSheet() {
-  const url = String(window.SHEET_URL || '').trim(); if (!url) return;
+  const url = liveUrl(String(window.SHEET_URL || '').trim()); if (!url) return;
   try {
     const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
@@ -38,12 +46,13 @@ export async function loadSheet() {
         if (nm || v) votes[k] = v;
       }
       const st = norm(x.status), anyV = Object.values(votes).some(v => v > 0);
-      const status = st.includes('unopp') ? 'unopposed' : st.includes('proj') ? 'projected' : st.includes('likely') ? 'likely' : /close|tooclose/.test(st) ? 'close' : /declar|called|final|won/.test(st) ? 'declared' : (st.includes('count') || anyV) ? 'counting' : 'waiting';
+      const status = st.includes('unopp') ? 'unopposed' : st.includes('proj') ? 'projected' : st.includes('likely') ? 'likely' : /close|tooclose/.test(st) ? 'close' : /declar|called|final|won|done/.test(st) ? 'declared' : (st.includes('count') || anyV) ? 'counting' : 'waiting';
       let called = hhmm(x.called_time);
       if (status === 'declared' && !called) called = seen[b.id] || (seen[b.id] = hhmm(hm(new Date())));
       over[b.id] = {status, votes, rep: num(x.counted_percent), ...(num(x.registered_voters) > 0 ? {reg: num(x.registered_voters)} : {}), called, ...(Object.keys(cand).length ? {cand} : {}), ...(Object.keys(photo).length ? {photo} : {})};
     }
     S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: 'waiting', votes: {}, ...(over[b.id] || {})}));
+    S.sheetLoads = (S.sheetLoads || 0) + 1;
     S.sheetErr = ''; S.UPDATED = 'Updated ' + hm(new Date());
     if (document.activeElement !== ta) ta.value = dump();
   } catch (e) { S.sheetErr = hm(new Date()); }

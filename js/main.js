@@ -1,12 +1,13 @@
 /* Entry point: page controls, demo mode, and start-up. */
 import { S, loadData } from './state.js';
-import { esc, build, whenSeen, hold } from './util.js';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js';
 import { drawMap } from './map.js';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable } from './render.js';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js';
 import { loadSheet } from './sheet.js';
 
-// The results desk box only shows with ?admin in the address (e.g. https://767decides.github.io/?admin).
-if (new URLSearchParams(location.search).has('admin')) document.getElementById('update').hidden = false;
+// The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.github.io/?admin).
+const ADMIN = new URLSearchParams(location.search).has('admin');
+if (ADMIN) document.getElementById('update').hidden = false;
 
 function drawNotice() {
   const n = document.getElementById('notice'), sf = document.getElementById('sfoot'), fn = document.getElementById('fnote');
@@ -19,11 +20,12 @@ function drawNotice() {
     sf.textContent = 'Unofficial results, refreshed automatically.';
     fn.textContent = 'Results are unofficial and are updated as each constituency reports. Official results are published by the Electoral Office.';
   } else {
-    n.innerHTML = `<span><b>No results yet.</b> Candidates are the official Electoral Office nominations for ${S.electionDay}.</span><button class="ghost" id="mode">Preview with demo numbers</button>`;
+    n.innerHTML = `<span><b>No results yet.</b> Candidates are the official Electoral Office nominations for ${S.electionDay}.</span>${ADMIN ? '<button class="ghost" id="mode">Preview with demo numbers</button>' : ''}`;
     sf.textContent = 'No votes have been counted yet. 2019 and 2022 results are real.';
     fn.textContent = 'No votes have been counted yet.';
   }
   const b = document.getElementById('mode');
+  drawClock();
   if (b) b.addEventListener('click', () => { S.MODE = S.MODE === 'demo' ? 'start' : 'demo'; S.DATA = build(S.MODE === 'demo' ? S.demo : {}); S.UPDATED = S.MODE === 'demo' ? 'Demo, 9:40 PM' : 'Awaiting results'; ta.value = dump(); all(); });
 }
 
@@ -63,16 +65,62 @@ function roll(to, done) {
   rollEnd = stop;
   rolling = requestAnimationFrame(step);
 }
-export function show(id) { pick(id); glide(document.getElementById('panel')); }
+/* The seat result opens as a pop-up over the page. Back to map, the dimmed backdrop or Esc closes it. */
+const seatBox = document.getElementById('seat');
+let lastFocus = null;
+export function openSeat() {
+  if (seatBox.classList.contains('pop')) return;
+  lastFocus = document.activeElement;
+  seatBox.hidden = false; seatBox.classList.add('pop'); document.documentElement.classList.add('modal');
+  seatBox.scrollTop = 0;
+  requestAnimationFrame(() => document.getElementById('panel').focus({preventScroll: true}));
+}
+function closeSeat() {
+  if (!seatBox.classList.contains('pop')) return false;
+  seatBox.classList.add('out');
+  setTimeout(() => { seatBox.classList.remove('pop', 'out'); seatBox.hidden = true; document.documentElement.classList.remove('modal'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
+  if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll: true});
+  return true;
+}
+seatBox.addEventListener('click', e => { if (e.target === seatBox) backToMap(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && seatBox.classList.contains('pop')) backToMap(); });
+export function show(id) {
+  if (!seatBox.classList.contains('pop')) resetPanel(); // numbers count up every time the pop-up opens
+  pick(id); openSeat();
+  const c = S.DATA.find(x => x.id === id); if (c) history.replaceState(null, '', '#' + slug(c.name)); // the address now links to this seat
+}
+
+/* Polling day countdown: shown above the results until the first votes come in. */
+let clockPhase = '';
+function drawClock() {
+  const box = document.getElementById('clock'), k = pollClock(), any = S.DATA.some(c => c.status !== 'waiting' && c.status !== 'unopposed') || S.MODE === 'demo';
+  if (!box) return;
+  if (!k || any) { box.hidden = true; return; }
+  box.hidden = false; box.className = 'clock ' + k.phase; box.innerHTML = k.html;
+  if (clockPhase && clockPhase !== k.phase) drawScore(); // headline moves on when polls open and close
+  clockPhase = k.phase;
+}
+setInterval(drawClock, 1000);
 // Back to the map, with the seat just viewed briefly highlighted.
 export function backToMap() {
-  glide(document.getElementById('map-card'));
+  closeSeat();
+  const mc = document.getElementById('map-card').getBoundingClientRect();
+  if (mc.bottom < 80 || mc.top > innerHeight - 80) glide(document.getElementById('map-card')); // only roll if the map is off screen
+  history.replaceState(null, '', location.pathname + location.search);
   const cell = document.querySelectorAll(`#map .c[data-id="${S.sel}"]`);
   cell.forEach(g => { g.classList.remove('flash'); void g.getBoundingClientRect(); g.classList.add('flash'); setTimeout(() => g.classList.remove('flash'), 2200); });
 }
-document.getElementById('panel').addEventListener('click', e => { if (e.target.closest('[data-back]')) backToMap(); });
+document.getElementById('panel').addEventListener('click', async e => {
+  if (e.target.closest('[data-back]')) return backToMap();
+  const cp = e.target.closest('[data-copy]'); if (!cp) return;
+  const url = cp.dataset.copy, label = cp.querySelector('span');
+  try { await navigator.clipboard.writeText(url); label.textContent = 'Link copied'; }
+  catch { prompt('Copy this link:', url); return; }
+  cp.classList.add('done'); setTimeout(() => { label.textContent = 'Copy link'; cp.classList.remove('done'); }, 2000);
+});
 export function all() {
-  drawNotice(); drawScore(); drawKey(); drawMap(); drawPanel(); drawTable(); drawRaces(); drawFeed(); }
+  trackChanges(S.DATA, S.MODE, (S.sheetLoads || 0) > 1); // the first Sheet read only sets the starting point
+  drawNotice(); drawScore(); drawKey(); drawMap(); drawPanel(); drawTable(); drawRaces(); drawFeed(); drawHistory(); }
 
 document.getElementById('views').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
@@ -80,7 +128,7 @@ document.getElementById('views').addEventListener('click', e => {
   document.querySelectorAll('#views button').forEach(x => x.setAttribute('aria-pressed', x === b));
   drawKey(); drawMap();
 });
-for (const box of ['races', 'feed']) document.getElementById(box).addEventListener('click', e => {
+for (const box of ['races', 'feed', 'byes']) document.getElementById(box).addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return;
   show(b.dataset.id);
 });
@@ -145,12 +193,18 @@ links.forEach((l, n) => l.addEventListener('click', e => {
   glide(t, () => setTimeout(() => { navLock = 0; }, 150));
 }));
 spy();
-document.getElementById('side-q').addEventListener('input', e => {
-  const v = e.target.value.trim().toLowerCase();
-  document.getElementById('q').value = e.target.value; drawTable();
-  const hit = v && S.DATA.find(c => c.name.toLowerCase().includes(v));
-  if (hit) pick(hit.id);
-});
+/* Search by constituency or village: "Massacre" finds Mahaut. The side bar has one box; phones get one above the seat panel. */
+for (const [inp, out, jump] of [['side-q', 'find-hit', false], ['m-q', 'm-hit', true]]) {
+  const hint = document.getElementById(out);
+  document.getElementById(inp).addEventListener('input', e => {
+    const hit = findPlace(e.target.value);
+    if (!jump) { document.getElementById('q').value = hit ? hit.c.name : e.target.value; drawTable(); }
+    if (hit) pick(hit.c.id);
+    hint.hidden = !e.target.value.trim();
+    hint.innerHTML = hit ? `<button type="button" data-id="${esc(hit.c.id)}">${hit.village ? `${esc(hit.village)} is in <b>${esc(hit.c.name)}</b>` : `<b>${esc(hit.c.name)}</b>`}<span>See result →</span></button>` : 'No village or constituency found. Try another spelling.';
+  });
+  hint.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
+}
 document.getElementById('side-q').addEventListener('keydown', e => { if (e.key === 'Enter') show(S.sel); });
 
 /* A candidate photo that isn't there yet just leaves the initials showing */
@@ -171,6 +225,14 @@ if (String(window.SHEET_URL || '').trim()) {
   all(); loadSheet();
   setInterval(loadSheet, Math.max(15, +window.REFRESH_SECONDS || 45) * 1000);
 } else all();
+
+/* A link to one seat (e.g. …github.io/#portsmouth) opens that seat's result. */
+function openFromHash(first) {
+  const b = seatFromHash(); if (!b) return;
+  if (first) setTimeout(() => show(b.id), 300); else show(b.id);
+}
+openFromHash(true);
+addEventListener('hashchange', () => openFromHash(false));
 
 /* Tick and ballot-symbol draw-ins start when they reach the screen, wherever they were drawn (panel, hover card, lists). */
 const armDraw = n => { if (n.nodeType !== 1) return; [...(n.matches('.sym, svg.wtick') ? [n] : []), ...n.querySelectorAll('.sym, svg.wtick')].forEach(el => whenSeen(el, () => el.classList.add('go'))); };

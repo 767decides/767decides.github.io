@@ -211,7 +211,7 @@ svg.wtick path{stroke:#0b0c0d;stroke-dasharray:17;stroke-dashoffset:0;animation:
 @keyframes tickfill{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
 
 /* Map hover card */
-#tip{position:fixed;z-index:50;pointer-events:none;width:min(340px,calc(100vw - 16px));background:#15171c;color:#f1f1ef;border:1px solid #3a3d44;border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px}
+#tip{position:fixed;z-index:50;pointer-events:none;width:min(380px,calc(100vw - 16px));background:#15171c;color:#f1f1ef;border:1px solid #3a3d44;border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px}
 #tip[hidden]{display:none}
 #tip .tt-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}
 #tip .tt-head>div:first-child b{display:block;font-size:16px}
@@ -314,3 +314,112 @@ svg.wtick path{stroke:#0b0c0d;stroke-dasharray:17;stroke-dashoffset:0;animation:
   .flank .fsub{margin-top:10px;padding-top:8px}
 }
 [hidden]{display:none!important}
+
+/* Projected winner: the same tick, drawn as a green ring rather than a filled circle */
+.ok.projk svg.wtick circle{fill:none;stroke:currentColor;stroke-width:2;r:10.5}
+.ok.projk svg.wtick path{stroke:currentColor}
+.ok.projk svg.wtick.go path{animation:tickdraw .65s cubic-bezier(.65,0,.35,1) .15s both}
+.hn .ok svg,.hr .ok svg{width:1.35em;height:1.35em}
+.hn .ok,.hr .ok{margin-left:.35em}
+
+/* Recently updated seats */
+.fresh{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--seq);color:#111;font:700 11px/1.6 "Libre Franklin",sans-serif;letter-spacing:.02em;vertical-align:2px;white-space:nowrap}
+#tip .fresh{margin-left:6px;vertical-align:1px}
+td .fresh{margin-left:6px}
+#map .c.fresh path,#map .c.fresh rect{animation:freshpulse 1.6s ease-in-out infinite alternate}
+@keyframes freshpulse{from{stroke:var(--seq);stroke-width:1;stroke-opacity:1}to{stroke:var(--seq);stroke-width:4;stroke-opacity:1}}
+
+/* Votes gained in the latest update */
+.gain{display:inline-block;margin-left:8px;padding:1px 6px;border-radius:4px;background:rgba(76,207,134,.16);color:#4ccf86;font:700 14px/1.4 "Libre Franklin",sans-serif;letter-spacing:0;vertical-align:middle}
+:root.light .gain{color:#00843d;background:rgba(0,132,61,.1)}
+.gain.neg{color:#ff6b6b;background:rgba(255,107,107,.14)}
+.hbig .gain{font-size:15px;vertical-align:.9em}
+.h2h .hrow.nums .hbig:last-child{display:inline-flex;flex-direction:row-reverse;align-items:flex-start}
+#tip .gain{font-size:11px;margin:0 6px 0 0}
+#tip .tt-row>b{display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+#tip .tt-head small .fresh{margin-left:0}
+.hr .gain{font-size:12px;margin-left:6px}
+
+/* Village search hint */
+.findhit{margin:8px 0 4px;font-size:13px;color:var(--mute)}
+.findhit button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:500 14px "Libre Franklin",sans-serif;cursor:pointer;min-height:44px}
+.findhit button span{font-size:12px;font-weight:600;color:var(--mute)}
+.findhit button:hover{border-color:var(--mute)}
+
+/* Polling day countdown */
+.clock{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:12px 0 0;padding:12px 16px;border-radius:6px;border:1px solid var(--line);border-left:4px solid #fcd116;background:var(--soft);font-size:17px}
+.clock b{font-weight:700}
+.clock .cd{font-variant-numeric:tabular-nums;white-space:nowrap;color:#fcd116}
+html.light .clock .cd{color:#9a6b00}
+.clock.open{border-left-color:#1aa260}.clock.open .cd{color:#2fcf7a}html.light .clock.open .cd{color:#0b7a3e}
+.clock .cdn{font-size:14px;color:var(--mute)}
+@media (max-width:700px){.clock{font-size:15px;padding:10px 12px}}
+
+/* Seat panel footer: share buttons and back to map */
+.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.pfoot .backmap.bottom{margin:0 0 0 auto}
+.share{display:flex;flex-wrap:wrap;gap:8px}
+.sbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 14px "Libre Franklin",sans-serif;text-decoration:none;cursor:pointer}
+.sbtn:hover{border-color:var(--mute)}
+.sbtn.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.sbtn.wa:hover{background:#178a45}
+.sbtn.done{border-color:#1aa260;color:#2fcf7a}
+html.light .sbtn.done{color:#0b7a3e}
+.mfind{display:none;margin:0 0 14px}
+@media (max-width:700px){.mfind{display:block}.mfind .find{display:flex}}
+
+/* Past four elections: seat panel strip */
+.past{margin-top:16px}
+.past .hk{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.py{display:flex;flex-direction:column;gap:1px;font-size:13px;color:var(--mute);padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.py i{font-style:normal;font-weight:700;color:var(--ink);font-size:13px}
+.py b{font-size:17px}
+.py small{font-size:11px}
+@media (max-width:520px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Past elections section */
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.hgrid{grid-template-columns:1fr}}
+.yr{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.yh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.yh b{font:700 26px "Source Serif 4",serif}
+.yh span{font-size:13px;color:var(--mute)}
+.ysq{display:grid;grid-template-columns:repeat(21,1fr);gap:2px}
+.ysq i{aspect-ratio:1/1.6;border-radius:2px}
+.yseats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+.yshare{font-size:13px;color:var(--mute)}
+.yr .note{margin:0;font-size:12px}
+.hrest .hr small.y22{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+.pgrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.py.pbye{border-style:dashed}
+.subh{font:700 18px "Source Serif 4",serif;margin:22px 0 10px}
+.byes{display:grid;gap:0}
+.bye{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.6fr);gap:6px 16px;width:100%;text-align:left;background:none;color:var(--ink);font-weight:400;border-radius:0;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.bye:hover{background:var(--soft)}
+.bye .bh b{display:block;font-size:16px}.bye small,.bye .bv,.bye .br{color:var(--mute);font-size:13px}
+.bye .br{grid-column:1/-1}
+@media (max-width:700px){.bye{grid-template-columns:1fr}}
+
+/* Hover card: hint to click */
+#tip .tt-more{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+#tip .tt-more span{font-size:18px;line-height:1}
+
+/* Seat result pop-up */
+#seat{display:none}
+#seat.pop{display:block;position:fixed;inset:0;z-index:60;margin:0;padding:48px 16px 40px;overflow-y:auto;overscroll-behavior:contain;background:rgba(6,7,8,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:seatfade .25s ease-out both}
+html.light #seat.pop{background:rgba(20,22,25,.45)}
+#seat.pop #panel{max-width:880px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 26px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:seatpop .38s cubic-bezier(.22,1,.36,1) both;outline:none}
+#seat.pop .backmap.top{position:sticky;top:8px;z-index:2;margin-top:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#seat.out{animation:seatfade .22s ease-in reverse both}
+#seat.out #panel{animation:seatpop .22s ease-in reverse both}
+@keyframes seatfade{from{opacity:0}to{opacity:1}}
+@keyframes seatpop{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+html.modal,html.modal body{overflow:hidden}
+@media (max-width:700px){
+  #seat.pop{padding:0}
+  #seat.pop #panel{max-width:none;min-height:100%;border-radius:0;border:0;padding:12px 16px 28px}
+  #seat.pop .backmap.top{top:8px}
+  .mfind{margin:14px 0 0}
+}

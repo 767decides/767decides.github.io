@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
 import { S } from './state.js';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, cu, countUp, growBars, popSquares } from './util.js';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, cu, countUp, growBars, popSquares } from './util.js';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -26,6 +26,7 @@ export function drawScore() {
   for (const c of S.DATA) { for (const [k, v] of Object.entries(c.p22 || {})) { v22[k] = (v22[k] || 0) + v; all22 += v; } if (c.w22) s22[c.w22] = (s22[c.w22] || 0) + 1; }
   const t22 = k => v22[k] || s22[k] ? `2022: ${s22[k] || 0} seats · ${(all22 ? (v22[k] || 0) / all22 * 100 : 0).toFixed(1)}%` : k === 'UWP' ? '2022: Boycotted election' : '2022: Did not stand';
   const win = order.find(k => (seats[k] || 0) >= MAJ);
+  const projWin = !win && order.find(k => (seats[k] || 0) + (projs[k] || 0) >= MAJ);
   const pend = SEATS - counted;
   const gains = k => S.DATA.filter(c => { const r = res(c); return r.won && r.lead === k && chg(c, r).k === 'gain'; }).length;
   const flips = S.DATA.filter(c => { const r = res(c); return r.won && chg(c, r).k === 'gain'; }).length;
@@ -35,7 +36,8 @@ export function drawScore() {
   let hed;
   if (win && win === base) hed = gains(B) ? `${P(win).short} keeps its majority as ${P(B).short} gains ${wd(gains(B))} seat${gains(B) === 1 ? '' : 's'}` : `${P(win).short} keeps its majority`;
   else if (win) hed = `${P(win).short} wins a majority of seats`;
-  else if (!allVotes) hed = S.MODE === 'live' ? 'Polls have closed. Waiting for the first results' : `Dominica votes on ${S.electionDay}`;
+  else if (projWin) hed = `${P(projWin).short} projected to win a majority`;
+  else if (!allVotes) { const ph = (pollClock() || {}).phase; hed = ph === 'closed' ? 'Polls have closed. Waiting for the first results' : ph === 'open' ? 'Dominica is voting today' : `Dominica votes on ${S.electionDay}`; }
   else hed = `${P(A).short} leads with ${seats[A] || 0} seats, ${MAJ - (seats[A] || 0)} short of a majority`;
   document.getElementById('hed').textContent = hed;
   const nCand = S.DATA.reduce((t, c) => t + Object.keys(c.cand || {}).length, 0);
@@ -45,12 +47,14 @@ export function drawScore() {
     (flips ? `${cap(wd(flips))} seat${flips === 1 ? ' has' : 's have'} changed hands since ${BASE}, when the ${P(base).short} won ${s19[base]}. ` : '') +
     (pend ? `${cap(wd(pend))} seat${pend === 1 ? ' is' : 's are'} still to be declared.` : 'All seats have been declared.');
 
-  const midTxt = win ? `<b>${esc(P(win).short)} wins majority</b><br>${MAJ} seats needed` : `${MAJ} seats for majority`;
+  // Projected overall winner: a party whose declared plus projected seats reach a majority (same neutral rules as each seat)
+  const midTxt = win ? `<b>${esc(P(win).short)} wins majority</b><br>${MAJ} seats needed`
+    : projWin ? `<b style="color:${P(projWin).color}">${esc(P(projWin).short)} projected to win</b><br>${seats[projWin] || 0} won + ${projs[projWin]} projected · ${MAJ} needed` : `${MAJ} seats for majority`;
   const ch = k => { const d = pct(k) - pct19(k); return `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`; };
   const subOf = k => allVotes
     ? `${dl(k)} seats since ${BASE}<br>${cu(pct(k), 1, 'vp' + k)}% of the vote (${ch(k)})${projs[k] ? `<br>Projected in ${projs[k]}` : ''}${leads[k] ? `<br>Leading in ${leads[k]}` : ''}<small>${BASE}: ${s19[k] || 0} seats · ${pct19(k).toFixed(1)}%<br>${t22(k)}</small>`
     : `${BASE}: ${s19[k] || 0} seats<br>${pct19(k).toFixed(1)}% of the vote<small>${t22(k)}</small>`;
-  const flank = k => k ? `<span class="big" style="color:${P(k).color}">${cu(seats[k] || 0, 0, 'seat' + k)}</span><span class="pn" style="color:${P(k).color}">${esc(P(k).short)}${win === k ? ' <span class="ok">' + CHECK + '</span>' : ''}</span><span class="full">${esc(P(k).name)}</span><span class="fsub">${subOf(k)}</span>` : '';
+  const flank = k => k ? `<span class="big" style="color:${P(k).color}">${cu(seats[k] || 0, 0, 'seat' + k)}</span><span class="pn" style="color:${P(k).color}">${esc(P(k).short)}${win === k ? ' <span class="ok">' + CHECK + '</span>' : projWin === k ? ' <span class="ok projk">' + CHECK + '</span>' : ''}</span>${projWin === k ? '<span class="projb">Projected winner</span>' : ''}<span class="full">${esc(P(k).name)}</span><span class="fsub">${subOf(k)}</span>` : '';
   document.getElementById('flankL').innerHTML = flank(L);
   document.getElementById('flankR').innerHTML = flank(Rt);
   document.getElementById('others').innerHTML = others.map(k => `<span><i style="background:${P(k).bg}"></i><b>${esc(P(k).short)}</b> ${cu(seats[k] || 0, 0, 'os' + k)} seat${(seats[k] || 0) === 1 ? '' : 's'}${leads[k] || projs[k] ? ` · ahead in ${(leads[k] || 0) + (projs[k] || 0)}` : ''}${allVotes ? ` · ${cu(pct(k), 1, 'op' + k)}% of the vote` : ''}</span>`).join('');
@@ -111,7 +115,7 @@ export function drawPath(seats, leads, order, decl) {
     const s = seats[k] || 0, l = leads[k] || 0, need = Math.max(0, MAJ - s), left = SEATS - decl;
     const sq = Array.from({length: SEATS}, (_, n) => `<i class="${n === MAJ - 1 ? 'mj' : ''}" style="background:${n < s ? P(k).bg : n < s + l ? stripe(k) : 'var(--soft)'}"></i>`).join('');
     const open = S.DATA.filter(c => !done(c) && c.cand && c.cand[k]).length, nc = S.DATA.filter(c => c.cand && c.cand[k]).length;
-    const line = s >= MAJ ? `<span class="g">Majority won</span> with ${s} seats` : s + open < MAJ ? (nc < MAJ ? `Standing in ${nc} seat${nc === 1 ? '' : 's'}, so cannot win a majority alone` : `Can no longer reach ${MAJ}`) : `Needs ${need} of the ${open} seats it is contesting that are not yet declared` + (l ? `, leading in ${l}` : '');
+    const line = s >= MAJ ? `<span class="g">Majority won</span> with ${s} seats` : s + open < MAJ ? (nc < MAJ ? (k === 'IND' ? `Standing in only ${wd(nc)} seat${nc === 1 ? '' : 's'}, independents cannot win a majority on their own` : `Contesting only ${wd(nc)} seat${nc === 1 ? '' : 's'}, the party cannot win a majority on its own`) : `Can no longer reach ${MAJ}`) : `Needs ${need} of the ${open} seats it is contesting that are not yet declared` + (l ? `, leading in ${l}` : '');
     return `<div class="pp"><div class="pt"><b style="color:${P(k).color}">${esc(P(k).name)}</b><span>${s} won${l ? ` + ${l} leading` : ''}</span></div><div class="waf">${sq}</div><small>${line}</small></div>`;
   }).join('');
   document.querySelectorAll('#pathlist .waf').forEach((w, n) => { if (!sqPrev.has(n)) sqPrev.set(n, new Map()); popSquares([...w.children], sqPrev.get(n)); });
@@ -119,6 +123,8 @@ export function drawPath(seats, leads, order, decl) {
 
 export function drawRaces() {
   const list = S.DATA.map(c => ({c, r: res(c)})).filter(x => x.r.rows.length > 1 && x.r.tot).sort((a, b) => a.r.mp - b.r.mp).slice(0, 6);
+  document.getElementById('rsub').textContent = list.length ? 'Closest margins' : 'Closest seats in 2019';
+  if (!list.length) return drawRaces19();
   document.getElementById('races').innerHTML = list.map(({c, r}) => {
     const [a, b] = r.rows, two = a.v + b.v;
     return `<button class="race" data-id="${esc(c.id)}"><span class="rn"><span class="duo">${avatar(c, a.k, 'av2')}${avatar(c, b.k, 'av2')}</span><b>${esc(c.name)}</b><small>${stat(c)} · ${chg(c, r).t}</small></span>
@@ -126,6 +132,44 @@ export function drawRaces() {
       <span class="rm">${esc(P(a.k, c).short)} +${fmt(r.margin)}<small>${r.mp.toFixed(1)} pts</small></span></button>`;
   }).join('');
   growBars([...document.querySelectorAll('#races .rb > span[style*="width"]')], racePrev, e => e.closest('.race').dataset.id);
+}
+
+// Before any votes: the six seats that were closest in 2019, with who is standing there now. Facts only, no forecast.
+function drawRaces19() {
+  const list = S.DATA.filter(c => c.p19 && Object.keys(c.p19).length > 1 && c.status !== 'unopposed').map(c => {
+    const e = Object.entries(c.p19).sort((a, b) => b[1] - a[1]), t = e.reduce((a, x) => a + x[1], 0);
+    return {c, e, t, m: e[0][1] - e[1][1], mp: (e[0][1] - e[1][1]) / t * 100};
+  }).sort((a, b) => a.mp - b.mp).slice(0, 6);
+  document.getElementById('races').innerHTML = list.map(({c, e, t, m, mp}) => {
+    const [a, b] = e, ks = Object.keys(c.cand || {}).sort((x, y) => surname(c.cand[x]).localeCompare(surname(c.cand[y])));
+    const y14 = pastRes(c, '2014');
+    return `<button class="race" data-id="${esc(c.id)}"><span class="rn"><span class="duo">${ks.slice(0, 3).map(k => avatar(c, k, 'av2')).join('')}</span><b>${esc(c.name)}</b><small>${ks.length} candidate${ks.length === 1 ? '' : 's'} in 2026${y14.k ? ` · 2014: ${esc(pname(y14.k))} by ${fmt(y14.m)}` : ''}</small></span>
+      <span class="rb"><span style="width:${a[1] / (a[1] + b[1]) * 100}%;background:${P(a[0], c).bg}"></span><span style="flex:1;background:${P(b[0], c).bg};opacity:.5"></span></span>
+      <span class="rm">2019: ${esc(P(a[0], c).short)} +${fmt(m)}<small>${mp.toFixed(1)} pts</small></span></button>`;
+  }).join('');
+  growBars([...document.querySelectorAll('#races .rb > span[style*="width"]')], racePrev, e => '19' + e.closest('.race').dataset.id);
+}
+
+/* National results of the last four general elections. */
+export function drawHistory() {
+  const box = document.getElementById('hist'); if (!box || !S.history) return;
+  box.innerHTML = S.history.map(h => {
+    const order = Object.keys(h.seats).sort((a, b) => h.seats[b] - h.seats[a]);
+    const sq = order.flatMap(k => Array(h.seats[k]).fill(`<i style="background:${P(k).bg}"></i>`)).join('');
+    return `<div class="yr"><div class="yh"><b>${h.year}</b><span>${esc(h.date)}</span></div>
+      <div class="ysq">${sq}</div>
+      <div class="yseats">${order.map(k => `<span><b style="color:${P(k).color}">${esc(P(k).short)}</b> ${h.seats[k]} seat${h.seats[k] === 1 ? '' : 's'}</span>`).join('')}</div>
+      <div class="yshare">Vote share: ${Object.entries(h.share).map(([k, v]) => `${esc(S.parties[k] ? P(k).short : k)} ${v.toFixed(1)}%`).join(' · ')}</div>
+      <div class="yshare">Turnout ${h.turnout.toFixed(1)}%</div>${h.note ? `<p class="note">${esc(h.note)}</p>` : ''}</div>`;
+  }).join('');
+  const bx = document.getElementById('byes'); if (!bx) return;
+  bx.innerHTML = (S.byelections || []).map(b => {
+    const c = S.DATA.find(x => x.id === b.seat) || {name: b.seat}, v = [...(b.votes || [])].sort((x, y) => y.votes - x.votes), w = v[0] || b.winner, tot = v.reduce((a, x) => a + x.votes, 0);
+    return `<button class="bye" data-id="${esc(b.seat)}"><span class="bh"><b>${esc(c.name)}</b><small>${esc(b.date)}${b.prelim ? ' · preliminary count' : ''}</small></span>
+      <span class="bw"><b style="color:${P(w.party).color}">${esc(P(w.party).short)}</b> ${esc(w.name)}${v.length > 1 ? ` won by ${fmt(v[0].votes - v[1].votes)}` : ' won'}</span>
+      <span class="bv">${v.length ? v.map(x => `${esc(x.name)} (${esc(P(x.party).short)}) ${fmt(x.votes)} · ${(x.votes / tot * 100).toFixed(1)}%`).join('<br>') : 'Vote counts not found'}</span>
+      <span class="br">${b.cast && b.registered ? `<b class="bt">Turnout ${(b.cast / b.registered * 100).toFixed(1)}%</b> · ${fmt(b.cast)} of ${fmt(b.registered)} registered voters cast a ballot. ` : ''}${esc(b.reason)}.</span></button>`;
+  }).join('');
 }
 
 export function drawFeed() {
@@ -140,6 +184,7 @@ export function drawFeed() {
 
 let panelSeat = null;
 const panelPrev = new Map(), scorePrev = new Map(), barPrev = new Map(), racePrev = new Map(), sqPrev = new Map();
+export function resetPanel() { panelSeat = null; } // next draw counts up from 0 again
 export function drawPanel() {
   const c = S.DATA.find(x => x.id === S.sel);
   const el = document.getElementById('panel');
@@ -158,7 +203,7 @@ export function drawPanel() {
   const note = k => {
     const old = s19(k);
     const l22 = y22(c, k) ? `<small class="y22">${y22(c, k)}</small>` : '';
-    if (!r.tot) return (old == null ? 'Did not stand in 2019' : `${old.toFixed(1)}% in 2019${prev === k ? ' (won)' : ''}`) + l22;
+    if (!r.tot) return (rec(c, k, 'y19') || (old == null ? 'Did not stand in 2019' : `${old.toFixed(1)}% in 2019${prev === k ? ' (won)' : ''}`)) + l22;
     const now = pct(r.rows.find(x => x.k === k).v);
     if (old == null) return `<b>${cu(now, 1, 'pc' + k)}%</b> · new since 2019` + l22;
     const d = now - old;
@@ -166,15 +211,15 @@ export function drawPanel() {
   };
   const side = (x, right) => {
     const won = r.won && x.k === r.lead;
-    return `<div class="hs${right ? ' r' : ''}">${avatar(c, x.k, 'hav')}<div class="hn"><b>${nameOf(x.k)}${symBadge(c, x.k)}${won ? ` <span class="ok">${CHECK}</span>` : ''}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
+    return `<div class="hs${right ? ' r' : ''}">${avatar(c, x.k, 'hav')}<div class="hn"><b>${nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
   };
   let duel;
   if (r.unopp || r.rows.length === 1) {
     const x = r.rows[0];
-    duel = `<div class="h2h solo">${side(x)}<div class="hbig" style="color:${P(x.k, c).color}">${r.unopp ? 'Unopposed' : r.tot ? cu(x.v, 0, 'v' + x.k) : '–'}</div><div class="bar"><span style="width:100%;background:${P(x.k, c).bg}"></span></div><div class="sub"><span>${r.unopp ? 'No other candidate was nominated' : note(x.k)}</span></div></div>`;
+    duel = `<div class="h2h solo">${side(x)}<div class="hbig" style="color:${P(x.k, c).color}">${r.unopp ? 'Unopposed' : r.tot ? cu(x.v, 0, 'v' + x.k) : '–'}${gainTag(c, x.k)}</div><div class="bar"><span style="width:100%;background:${P(x.k, c).bg}"></span></div><div class="sub"><span>${r.unopp ? 'No other candidate was nominated' : note(x.k)}</span></div></div>`;
   } else {
     const [A, B] = r.rows, others = r.tot - A.v - B.v;
-    const big = x => `<span class="hbig" style="color:${r.tot ? P(x.k, c).color : 'var(--mute)'}">${r.tot ? cu(x.v, 0, 'v' + x.k) : '–'}</span>`;
+    const big = x => `<span class="hbig" style="color:${r.tot ? P(x.k, c).color : 'var(--mute)'}">${r.tot ? cu(x.v, 0, 'v' + x.k) : '–'}${gainTag(c, x.k)}</span>`;
     const bar = r.tot
       ? `<span style="width:${pct(A.v)}%;background:${P(A.k, c).bg}"></span>${others > 0 ? `<span style="flex:1;background:var(--hold)"></span>` : '<span style="flex:1"></span>'}<span style="width:${pct(B.v)}%;background:${P(B.k, c).bg}"></span>`
       : '';
@@ -186,22 +231,19 @@ export function drawPanel() {
     </div>`;
   }
   const rest = r.unopp ? [] : r.rows.slice(2);
-  const restHtml = rest.length ? `<div class="hrest"><div class="hk">Also standing</div>${rest.map(x => `<div class="hr">${avatar(c, x.k, 'av3')}<span>${nameOf(x.k)}${symBadge(c, x.k)}<small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></span><b>${r.tot ? `${cu(x.v, 0, 'v' + x.k)}<small>${cu(pct(x.v), 1, 'pc' + x.k)}%</small>` : ''}</b></div>`).join('')}</div>` : '';
-  const back = where => `<button class="backmap ${where}" type="button" data-back>↑ Back to map</button>`;
-  el.innerHTML = `${back('top')}<span class="chip">${stat(c)}</span>${ch.k === 'gain' && r.won ? '<em class="flip">Flip</em>' : ''}
+  const restHtml = rest.length ? `<div class="hrest"><div class="hk">Also standing</div>${rest.map(x => `<div class="hr">${avatar(c, x.k, 'av3')}<span>${nameOf(x.k)}${mark(c, x.k, r)}<small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small><small class="y22">${[rec(c, x.k, 'y19'), y22(c, x.k)].filter(Boolean).map(esc).join(' · ')}</small></span><b>${r.tot ? `${cu(x.v, 0, 'v' + x.k)}${gainTag(c, x.k)}<small>${cu(pct(x.v), 1, 'pc' + x.k)}%</small>` : ''}</b></div>`).join('')}</div>` : '';
+  const back = where => `<button class="backmap ${where}" type="button" data-back><span aria-hidden="true">←</span> Back to map</button>`;
+  el.innerHTML = `${back('top')}<span class="chip">${stat(c)}</span>${freshTag(c)}${ch.k === 'gain' && r.won ? '<em class="flip">Flip</em>' : ''}
     <h2>${esc(c.name)}</h2><div>${head}</div>
     ${duel}${restHtml}
     ${r.unopp ? '' : `<div class="rep"><span style="width:${pdone}%"></span></div><div class="note" style="margin:4px 0 0">${cu(pdone, 0, 'pd')}% of ballot boxes counted</div>`}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
-    <div class="hist">
-      <span><b>${prev ? `${esc(P(prev, c).short)} won by ${fmt(m19)} votes` : 'N/A'}</b>${BASE} result</span>
-      <span><b>${w ? `${Math.abs(w.v).toFixed(1)} to ${esc(P(w.k, c).short)}` : 'N/A'}</b>Swing since ${BASE}</span>
-      <span><b>${esc(res22(c))}</b>2022 result (UWP boycotted)</span>
-    </div>
+    <div class="past"><div class="hk">Past elections</div><div class="pgrid">${[...PAST.map(y => ({y, ...pastRes(c, y)})), ...byFor(c).reverse().map(q => ({...q, bye: true}))].sort((a, b) => a.y - b.y).map(q => `<span class="py${q.bye ? ' pbye' : ''}"><i>${q.y}${q.bye ? ' by-election' : ''}</i>${q.none ? '<b>N/A</b>' : `<b style="color:${P(q.k, c).color}">${esc(pname(q.k))}</b>${q.unopp ? 'Unopposed' : q.nov ? 'Won' : `Won by ${fmt(q.m)}`}`}${q.top && q.top.length > 1 ? `<small>${q.top.map(([k, v]) => `${esc(pname(k))} ${fmt(v)}`).join(' · ')}</small>` : ''}${q.y === '2022' && !q.bye ? '<small>UWP boycotted</small>' : ''}${q.bye && q.by.cast && q.by.registered ? `<small>Turnout ${(q.by.cast / q.by.registered * 100).toFixed(1)}%</small>` : ''}${q.bye && q.by.prelim ? '<small>Preliminary count</small>' : ''}</span>`).join('')}</div></div>
     <div class="hist" style="border-top:1px solid var(--line);padding-top:12px">
+      <span><b>${w ? `${Math.abs(w.v).toFixed(1)} to ${esc(P(w.k, c).short)}` : 'N/A'}</b>Swing since ${BASE}</span>
       <span><b>${cu(r.tot, 0, 'tot')}</b>Votes counted</span>
-      <span><b>${c.reg ? fmt(c.reg) : 'Not yet published'}</b>Registered voters</span>
-      <span><b>${c.reg && r.tot ? cu(r.tot / c.reg * 100, 1, 'to') + '%' : '–'}</b>Turnout so far</span>
-    </div>${back('bottom')}`;
+      ${c.reg ? `<span><b>${cu(c.reg, 0, 'reg')}</b>Registered voters</span>` : ''}
+      ${c.reg ? `<span><b>${r.tot ? cu(r.tot / c.reg * 100, 1, 'to') + '%' : '–'}</b>Turnout so far</span>` : ''}
+    </div><div class="pfoot">${shareBar(c)}${back('bottom')}</div>`;
   // A newly opened seat: numbers count up from 0 and bars grow. Same seat, new data: numbers roll from the old value.
   if (panelSeat !== c.id) { panelSeat = c.id; panelPrev.clear(); }
   countUp(el, panelPrev, true);
@@ -217,6 +259,6 @@ export function drawTable() {
   document.querySelector('#tbl tbody').innerHTML = list.map(c => {
     const r = res(c), ch = chg(c, r), w = swing(c);
     const who = r.lead ? `<span class="dot" style="background:${r.won ? P(r.lead, c).bg : stripe(r.lead, c)}"></span><b>${esc(P(r.lead, c).short)}</b>${r.won ? '' : r.proj || r.likely ? callBadge(r, r.lead) : r.close ? ' ' + CLOSE : ' leading'}` : 'No votes yet';
-    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b></td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${Math.abs(w.v).toFixed(1)} pt swing to ${esc(P(w.k, c).short)}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small></td><td>${stat(c)}</td></tr>`;
+    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${Math.abs(w.v).toFixed(1)} pt swing to ${esc(P(w.k, c).short)}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small></td><td>${stat(c)}</td></tr>`;
   }).join('') || '<tr><td colspan="5">No constituencies match.</td></tr>';
 }

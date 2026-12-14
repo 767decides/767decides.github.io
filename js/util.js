@@ -35,7 +35,9 @@ export const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none
 export const top19 = c => { const e = Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]); return e.length && e[0][1] > 0 ? e[0][0] : null; };
 /* 2022: share of the seat's vote for party k, or a note. UWP boycotted 2022; six seats were unopposed. */
 export const sh22 = (c, k) => { const p = c.p22; if (!p) return null; const t = Object.values(p).reduce((a, b) => a + b, 0); return t && p[k] ? p[k] / t * 100 : null; };
-export const y22 = (c, k) => k === 'UWP' && !(c.p22 && c.p22.UWP) ? 'Boycotted 2022 election' : k === 'IND' ? (c.w22 === 'IND' ? 'An independent won in 2022' : '') : c.u22 ? (c.w22 === k ? 'Won unopposed in 2022' : 'No contest in 2022') : sh22(c, k) != null ? `${sh22(c, k).toFixed(1)}% in 2022` : 'Did not stand in 2022';
+// A candidate's own record (constituencies.json "record") wins over the party-level line.
+export const rec = (c, k, y) => (c && c.record && c.record[k] && c.record[k][y]) || '';
+export const y22 = (c, k) => rec(c, k, 'y22') || (k === 'UWP' && !(c.p22 && c.p22.UWP) ? 'Boycotted 2022 election' : k === 'IND' ? 'Did not stand in 2022' : c.u22 ? (c.w22 === k ? 'Won unopposed in 2022' : 'No contest in 2022') : sh22(c, k) != null ? `${sh22(c, k).toFixed(1)}% in 2022` : 'Did not stand in 2022');
 export const res22 = c => { if (c.u22) return `${P(c.w22).short} unopposed`; const e = Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]); return e.length ? `${P(e[0][0]).short} won by ${fmt(e[0][1] - (e[1] ? e[1][1] : 0))} votes` : 'N/A'; };
 export const tint = (hex, t) => { const n = parseInt(String(hex).slice(1), 16); const ch = s => Math.round(((n >> s) & 255) + (255 - ((n >> s) & 255)) * t); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
 export const surname = n => String(n || '').replace(/[“"][^”"]*[”"]|\(.*?\)/g, ' ').trim().split(/\s+/).pop().toLowerCase();
@@ -212,3 +214,103 @@ export function popSquares(els, prev) {
     if (now !== was && e.animate && !now.includes('var(--soft)')) { const a = e.animate([{transform: 'scale(0)', opacity: 0}, {transform: 'scale(1)', opacity: 1}], {duration: 450, delay: 25 * n++, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards'}); a.pause(); whenSeen(e.parentElement, () => a.play()); }
   });
 }
+
+/* One icon beside a name (Jo): the ballot symbol, which becomes the winner tick once that candidate is declared
+   (filled green circle) or projected to win (green ring). */
+export const mark = (c, k, r) => r && r.lead === k && r.won ? ` <span class="ok">${CHECK}</span>`
+  : r && r.lead === k && r.proj ? ` <span class="ok projk">${CHECK.replace('aria-label="Winner"', 'aria-label="Projected winner"')}</span>`
+  : symBadge(c, k);
+
+/* "Just updated" (Jo): a seat whose numbers or status changed in the last 10 minutes gets a label and a pulsing outline.
+   The first load, and switching between demo and real numbers, mark nothing. */
+const sigs = {}, changedAt = {}, lastVotes = {}, gains = {}; let sigMode = null;
+export function trackChanges(data, mode, mark = true) {
+  const now = Date.now(), modeChanged = mode !== sigMode, prime = modeChanged || !mark; sigMode = mode;
+  data.forEach(c => {
+    const sg = JSON.stringify([c.status || 'waiting', Object.entries(c.votes || {}).filter(([, v]) => +v > 0).sort(), +c.rep || 0, c.called || '']);
+    if (!prime && sigs[c.id] !== undefined && sigs[c.id] !== sg) {
+      changedAt[c.id] = now;
+      // votes each candidate gained in this update (Jo: "+220")
+      const before = lastVotes[c.id] || {}, g = {};
+      for (const [k, v] of Object.entries(c.votes || {})) { const d = (+v || 0) - (+before[k] || 0); if (d) g[k] = d; }
+      gains[c.id] = g;
+    }
+    sigs[c.id] = sg; lastVotes[c.id] = {...(c.votes || {})};
+  });
+  if (modeChanged) [changedAt, gains].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+}
+export const freshAt = c => c && changedAt[c.id] && Date.now() - changedAt[c.id] < 10 * 60 * 1000 ? changedAt[c.id] : 0;
+export const freshTag = c => freshAt(c) ? `<span class="fresh">Updated ${hm(new Date(freshAt(c)))}</span>` : '';
+export const gainTag = (c, k) => { const d = freshAt(c) && gains[c.id] && gains[c.id][k]; return d ? `<small class="gain${d < 0 ? ' neg' : ''}">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}</small>` : ''; };
+
+/* ---------- Links, sharing and search ---------- */
+// Web address name for a seat: "Roseau Central" -> "roseau-central", "Soufrière" -> "soufriere".
+export const slug = n => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// The seat named in the address (#portsmouth, #roseau-central, #MAH or #seat-MAH), if any.
+export function seatFromHash(h = location.hash) {
+  let v = ''; try { v = decodeURIComponent(String(h).replace(/^#/, '')).toLowerCase(); } catch { return null; }
+  if (!v) return null;
+  v = v.replace(/^seat-/, '');
+  return S.seats.find(b => slug(b.name) === v || b.id.toLowerCase() === v || slug(b.name).replace(/-/g, '') === v.replace(/-/g, '')) || null;
+}
+export const siteUrl = () => { const l = document.querySelector('link[rel=canonical]'); return /^https?:/.test(location.protocol) && /github\.io$/.test(location.hostname) ? location.origin + location.pathname : (l ? l.href : location.href.split('#')[0]); };
+export const seatUrl = c => siteUrl() + '#' + slug(c.name);
+// One plain, factual line about a seat for sharing (no predictions).
+export function shareText(c) {
+  const r = res(c), who = k => c.cand && c.cand[k] ? `${c.cand[k].replace(/\s+/g, ' ')} (${P(k, c).short})` : P(k, c).short;
+  let t;
+  if (r.unopp) t = `${who(r.lead)} elected unopposed`;
+  else if (!r.tot) t = `Who is standing, and live results from ${S.electionDay}`;
+  else if (!r.lead) t = `Tied with ${+c.rep || 0}% of ballot boxes counted`;
+  else if (r.won) t = `${who(r.lead)} wins by ${fmt(r.margin)} votes`;
+  else t = `${who(r.lead)} ${r.proj ? 'projected to win' : r.likely ? 'likely to win' : 'leads'}${r.proj || r.likely ? ', ahead' : ''} by ${fmt(r.margin)} votes with ${+c.rep || 0}% of ballot boxes counted`;
+  return `${c.name}: ${t}.`;
+}
+export const WA_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>';
+export const LINK_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+export const shareBar = c => `<div class="share"><a class="sbtn wa" href="https://wa.me/?text=${encodeURIComponent(shareText(c) + '\n' + seatUrl(c))}" target="_blank" rel="noopener">${WA_ICON}Share on WhatsApp</a><button class="sbtn" type="button" data-copy="${esc(seatUrl(c))}">${LINK_ICON}<span>Copy link</span></button></div>`;
+// Search: a constituency by name or code, or by one of its villages. Returns {c, village} or null.
+export function findPlace(q) {
+  const v = norm(q); if (!v) return null;
+  const byName = S.DATA.find(c => norm(c.name).startsWith(v)) || S.DATA.find(c => norm(c.name).includes(v)) || (v.length <= 3 && S.DATA.find(c => c.id.toLowerCase() === v));
+  if (byName) return {c: byName, village: ''};
+  if (v.length < 3) return null;
+  const vs = Object.entries(S.villages || {}).filter(([k, l]) => Array.isArray(l)).flatMap(([k, l]) => l.map(n => [k, n]));
+  const hit = vs.find(([, n]) => norm(n).startsWith(v)) || vs.find(([, n]) => norm(n).includes(v));
+  const c = hit && S.DATA.find(x => x.id === hit[0]);
+  return c ? {c, village: hit[1]} : null;
+}
+
+/* ---------- Polling day clock ---------- */
+const at = iso => { const m = String(iso || '').match(/T(\d\d):(\d\d)/); if (!m) return ''; const h = +m[1]; return `${(h % 12) || 12}${+m[2] ? ':' + m[2] : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+export function span(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return `${d ? plural(d, 'day') + ' ' : ''}${d || h ? h + ' h ' : ''}${String(m).padStart(d || h ? 2 : 1, '0')} min ${String(x).padStart(2, '0')} s`;
+}
+// Where polling day stands: {phase: 'before'|'open'|'closed', html}. Null when the polling hours are not set.
+export function pollClock(now = Date.now()) {
+  const p = S.polls; if (!p || !p.open || !p.close) return null;
+  const o = Date.parse(p.open), c = Date.parse(p.close); if (isNaN(o) || isNaN(c)) return null;
+  if (now < o) return {phase: 'before', html: `<b>Polls open in <span class="cd">${span(o - now)}</span></b> <span class="cdn">${S.electionDay}, ${at(p.open)} to ${at(p.close)} Dominica time</span>`};
+  if (now < c) return {phase: 'open', html: `<b>Polls are open. They close in <span class="cd">${span(c - now)}</span></b> <span class="cdn">at ${at(p.close)} Dominica time</span>`};
+  return {phase: 'closed', html: `<b>Polls closed at ${at(p.close)}.</b> <span class="cdn">Waiting for the first results.</span>`};
+}
+
+/* ---------- Past elections ---------- */
+export const PAST = ['2009', '2014', '2019', '2022'];
+const OTHER = {DFP: 'Freedom Party', PDM: 'PDM', DPP: 'DPP'};
+export const pname = k => (S.parties[k] && S.parties[k].short) || OTHER[k] || k;
+// Winner and margin in a seat in a past year: {k, m, unopp, none}
+export function pastRes(c, y) {
+  if (y === '2022' && c.u22) return {k: c.w22, unopp: true};
+  const v = {'2009': c.p09, '2014': c.p14, '2019': c.p19, '2022': c.p22}[y];
+  const e = Object.entries(v || {}).sort((a, b) => b[1] - a[1]);
+  if (!e.length) return {none: true};
+  return {k: e[0][0], m: e[0][1] - (e[1] ? e[1][1] : 0), top: e.slice(0, 2)};
+}
+// By-elections held in a seat, newest first, as {y, k, m, top, by}
+export const byFor = c => (S.byelections || []).filter(b => b.seat === c.id).map(b => {
+  const v = [...(b.votes || [])].sort((x, y) => y.votes - x.votes);
+  return v.length ? {y: b.year, by: b, k: v[0].party, m: v[0].votes - (v[1] ? v[1].votes : 0), top: v.slice(0, 2).map(x => [x.party, x.votes])} : {y: b.year, by: b, k: b.winner && b.winner.party, nov: true};
+});
