@@ -5,7 +5,7 @@ import { drawMap } from './map.js';
 import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js';
 import { loadSheet, loadJson } from './sheet.js';
 
-// The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.github.io/?admin).
+// The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
 if (ADMIN) document.getElementById('update').hidden = false;
 

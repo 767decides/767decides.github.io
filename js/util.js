@@ -253,7 +253,7 @@ export function seatFromHash(h = location.hash) {
   v = v.replace(/^seat-/, '');
   return S.seats.find(b => slug(b.name) === v || b.id.toLowerCase() === v || slug(b.name).replace(/-/g, '') === v.replace(/-/g, '')) || null;
 }
-export const siteUrl = () => { const l = document.querySelector('link[rel=canonical]'); return /^https?:/.test(location.protocol) && /github\.io$/.test(location.hostname) ? location.origin + location.pathname : (l ? l.href : location.href.split('#')[0]); };
+export const siteUrl = () => { const l = document.querySelector('link[rel=canonical]'); return /^https?:/.test(location.protocol) && /(github\.io|767decides\.com)$/.test(location.hostname) ? location.origin + location.pathname : (l ? l.href : location.href.split('#')[0]); };
 export const seatUrl = c => siteUrl() + '#' + slug(c.name);
 // One plain, factual line about a seat for sharing (no predictions).
 export function shareText(c) {

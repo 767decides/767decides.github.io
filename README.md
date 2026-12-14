@@ -58,17 +58,21 @@ Use photos you have permission to use, such as official party campaign pictures.
 
 ## Putting it online (GitHub Pages, free)
 
-The site lives at **https://767decides.github.io/**. That address only works with a GitHub organisation (or account) named `767decides` and a repository named `767decides.github.io`.
+The site lives at **https://767decides.com/** (custom domain, bought at Porkbun). It is served by GitHub Pages from the repository `767decides/767decides.github.io`; the `CNAME` file holds the domain, and https://767decides.github.io/ forwards to it.
+
+DNS at the registrar: four A records for the bare domain (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a CNAME for `www` pointing to `767decides.github.io`.
+
+Setting it up from scratch:
 
 1. Signed in to your GitHub account, create a free organisation named **767decides**: your profile picture (top right), then **Your organizations**, then **New organization**, then the **Free** plan. (No account yet? Sign up at https://github.com/signup first.)
 2. In the new organisation, press **New repository** (or the **+** at the top right, with **767decides** chosen as the owner). Name it exactly **767decides.github.io**, choose **Public**, and press **Create repository**.
 3. On the new repository page, click **uploading an existing file** (or **Add file**, then **Upload files**). Unzip the project, open the `election-2026-dominica` folder, select everything inside it (including the `css`, `data`, `img` and `js` folders) and drag it all onto the page. Press **Commit changes**.
 4. Go to **Settings**, then **Pages**. Under "Build and deployment", choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and press **Save** if it isn't set already.
-5. Wait a minute or two, then open https://767decides.github.io/.
+5. Wait a minute or two, then open https://767decides.github.io/ (or the custom domain once its DNS is set).
 
 To update the site later, upload the changed files the same way. Files with the same name are replaced.
 
-The share picture and link previews point to `https://767decides.github.io/`. If the address changes, update the `canonical`, `og:` and `twitter:` lines at the top of `index.html`.
+The share picture and link previews point to `https://767decides.com/`. If the address changes, update the `canonical`, `og:` and `twitter:` lines at the top of `index.html`.
 
 The empty `.nojekyll` file tells GitHub to publish the files exactly as they are. Leave it in.
 
@@ -116,11 +120,11 @@ The thresholds are in `js/util.js` (`RULES`) if you ever want to change them.
 
 ## Results desk box
 
-The "Update results" box and the "Preview with demo numbers" button are hidden from the public. To use them, open the site with `?admin` at the end of the address, for example https://767decides.github.io/?admin. On election night, results come from the Google Sheet.
+The "Update results" box and the "Preview with demo numbers" button are hidden from the public. To use them, open the site with `?admin` at the end of the address, for example https://767decides.com/?admin. On election night, results come from the Google Sheet.
 
 ## Links to one seat and sharing
 
-Every seat has its own link: the site address, `#`, then the seat's name in lower case with dashes, e.g. https://767decides.github.io/#portsmouth or https://767decides.github.io/#roseau-central (`#MAH` or `#seat-MAH` also work). Opening one goes straight to that seat. Each seat panel has "Share on WhatsApp" (a one-line factual summary plus the link) and "Copy link".
+Every seat has its own link: the site address, `#`, then the seat's name in lower case with dashes, e.g. https://767decides.com/#portsmouth or https://767decides.com/#roseau-central (`#MAH` or `#seat-MAH` also work). Opening one goes straight to that seat. Each seat panel has "Share on WhatsApp" (a one-line factual summary plus the link) and "Copy link".
 
 ## Polling day countdown
 
