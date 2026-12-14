@@ -15,13 +15,16 @@ a{color:inherit}
 /* masthead */
 .mast{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
 .mast .in{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px max(2.4vw,16px)}
-.word{font:700 26px/1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em;text-decoration:none}
-.mast .sec{font-weight:600;font-size:15px;padding-left:18px;border-left:1px solid var(--line)}
+.word{display:inline-flex;align-items:center;gap:10px;font:800 26px/1 "Bricolage Grotesque","Libre Franklin",sans-serif;letter-spacing:-.025em;text-decoration:none;color:var(--ink)}
+.word .badge{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.word b{font-weight:800;color:#fcd116}
+:root.light .word b{color:#00843d}
+.mast .sec{font:600 15px "Libre Franklin",sans-serif;color:var(--mute);padding-left:18px;border-left:1px solid var(--line)}
 .mast .r{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
 .livep{display:inline-flex;align-items:center;gap:7px;background:var(--live);color:#fff;font-weight:800;font-size:13px;padding:3px 10px 3px 8px;border-radius:3px}
 .livep i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.flag{display:flex;height:4px}.flag i{flex:1}
+.flag{display:flex;height:5px}.flag i{flex:1}.flag i:nth-child(1){flex:6}.flag i:nth-child(5){flex:3}
 /* app */
 .app{display:grid;grid-template-columns:230px minmax(0,1fr)}
 aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:12px}
@@ -169,6 +172,8 @@ footer p{margin:0 0 6px;max-width:90ch}
   nav a{flex:none;font-size:14px;border-left:0;border-bottom:3px solid transparent;border-radius:0}
   nav a.on{box-shadow:none;border-bottom-color:var(--ink)}
   .mast .sec{display:none}
+  .word{font-size:21px;gap:8px;white-space:nowrap}
+  .word .badge{width:30px;height:30px}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
