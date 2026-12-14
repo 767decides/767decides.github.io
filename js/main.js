@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1214223332';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1214223332';
-import { drawMap } from './map.js?v=1214223332';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1214223332';
-import { loadSheet, loadJson } from './sheet.js?v=1214223332';
+import { S, loadData } from './state.js?v=1214223727';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1214223727';
+import { drawMap } from './map.js?v=1214223727';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1214223727';
+import { loadSheet, loadJson } from './sheet.js?v=1214223727';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -112,6 +112,7 @@ export function backToMap() {
 }
 document.getElementById('panel').addEventListener('click', async e => {
   if (e.target.closest('[data-back]')) return backToMap();
+  if (e.target.closest('[data-v26]')) { document.querySelector('#views button[data-v=winner]').click(); drawPanel(); return; }
   const cp = e.target.closest('[data-copy]'); if (!cp) return;
   const url = cp.dataset.copy, label = cp.querySelector('span');
   try { await navigator.clipboard.writeText(url); label.textContent = 'Link copied'; }

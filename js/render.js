@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1214223332';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares } from './util.js?v=1214223332';
+import { S } from './state.js?v=1214223727';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1214223727';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -221,6 +221,8 @@ export function drawPanel() {
   const c = S.DATA.find(x => x.id === S.sel);
   const el = document.getElementById('panel');
   if (!c) { el.innerHTML = '<p>Pick a constituency on the map.</p>'; return; }
+  const yv = /^y(\d{4})$/.exec(S.VIEW);
+  if (yv && c.past && c.past[yv[1]]) { el.innerHTML = pastPanel(c, yv[1]); growBars([...el.querySelectorAll('.pp-bar i')], new Map()); return; }
   const r = res(c), ch = chg(c, r), w = swing(c), prev = top19(c);
   const head = r.unopp ? `<b style="color:${P(r.lead, c).color}">${esc(P(r.lead, c).short)} wins unopposed</b> · ${ch.t}` : r.lead ? `<b style="color:${P(r.lead, c).color}">${esc(P(r.lead, c).short)} ${r.won ? 'wins' : r.proj ? 'projected to win' : r.likely ? 'likely to win' : 'leads'}</b>${r.proj || r.likely ? ` · leads by ${cu(r.margin, 0, 'mg')} votes${ch.k === 'gain' ? ' · would be a gain' : ''}${r.auto ? ' · <span class="autonote">Projection based on votes still to count</span>' : ''}` : ` by ${cu(r.margin, 0, 'mg')} votes · ${ch.t}`}${r.close ? ' · ' + CLOSE : ''}` : 'No votes reported yet';
   const pdone = done(c) ? 100 : isCount(c) ? Math.max(0, Math.min(100, +c.rep || 0)) : 0;
@@ -294,4 +296,33 @@ export function drawTable() {
     const who = r.lead ? `<span class="dot" style="background:${r.won ? P(r.lead, c).bg : stripe(r.lead, c)}"></span><b>${esc(P(r.lead, c).short)}</b>${r.won ? '' : r.proj || r.likely ? callBadge(r, r.lead) : r.close ? ' ' + CLOSE : ' leading'}` : 'No votes yet';
     return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${Math.abs(w.v).toFixed(1)} pt swing to ${esc(P(w.k, c).short)}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small>${['2014', '2009'].map(y => { const q = pastRes(c, y); return q.k ? `<br><small style="color:var(--mute)">${y}: ${esc(pname(q.k))} won by ${fmt(q.m)} votes</small>` : ''; }).join('')}</td><td>${stat(c)}</td></tr>`;
   }).join('') || '<tr><td colspan="5">No constituencies match.</td></tr>';
+}
+
+/* A past year's result in a seat (Jo: "Who won in" tabs, with faces). Candidates and votes: constituencies.json "past".
+   A face is the 2026 photo when the same person stands again, or img/past/<name-slug>.jpg listed in election.json "pastPhotos". */
+const OTHERN = {DFP: 'Dominica Freedom Party', PDM: "People's Democratic Movement", DPP: 'Dominica Progressive Party'};
+const normName = n => String(n || '').toLowerCase().replace(/[“"][^”"]*[”"]|\(.*?\)|\b(dr|hon)\.?\s/g, ' ').replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(w => w.length > 1);
+const sameName = (a, b) => { const x = normName(a), y = normName(b); return x.length && y.length && x[0] === y[0] && x[x.length - 1] === y[y.length - 1]; };
+function pastFace(name, k, cls) {
+  let src = '';
+  for (const s of S.DATA) for (const [pk, n] of Object.entries(s.cand || {})) if (!src && sameName(n, name)) src = (s.photo && s.photo[pk]) || `img/candidates/${s.id}-${pk}.jpg?v=4`;
+  if (!src && (S.pastPhotos || []).includes(slug(name))) src = `img/past/${slug(name)}.jpg`;
+  const p = P(k);
+  return `<span class="${cls}" style="background:${p.bg || p.color}">${esc(initials(name).toUpperCase())}${src ? `<img class="cphoto" src="${esc(src)}" alt="" loading="lazy">` : ''}</span>`;
+}
+function pastPanel(c, y) {
+  const d = c.past[y], rows = d.c, tot = rows.reduce((a, x) => a + (x[2] || 0), 0);
+  const back = where => `<button class="backmap ${where}" type="button" data-back><span aria-hidden="true">←</span> Back to map</button>`;
+  const pn = k => S.parties[k] ? P(k).name : OTHERN[k] || k, ps = k => S.parties[k] ? P(k).short : pname(k);
+  const w = rows[0], ru = rows[1], m = ru ? w[2] - ru[2] : 0;
+  const head = d.unopp ? `<b style="color:${P(w[1]).color}">${esc(ps(w[1]))} won unopposed</b>` : `<b style="color:${P(w[1]).color}">${esc(ps(w[1]))} won</b> by ${fmt(m)} votes`;
+  const big = (x, win) => `<div class="pp-c${win ? ' win' : ''}">${pastFace(x[0], x[1], 'hav')}<div class="hn"><b>${esc(x[0])}${win ? ' <span class="pp-w">Won</span>' : ''}</b><small style="color:${P(x[1]).color}">${esc(pn(x[1]))}</small>
+    ${x[2] != null ? `<span class="pp-v">${fmt(x[2])} votes · ${(x[2] / tot * 100).toFixed(1)}%</span><span class="pp-bar"><i class="grow" style="width:${(x[2] / tot * 100).toFixed(1)}%;background:${P(x[1]).color}"></i></span>` : ''}</div></div>`;
+  const rest = rows.slice(2);
+  const note = y === '2022' && !c.u22 ? '<p class="note">The UWP boycotted the 2022 election.</p>' : y === '2022' ? '<p class="note">Elected unopposed: no vote was held in this seat in 2022. The UWP boycotted the election.</p>' : y === '2014' ? '<p class="note">2014 votes are the preliminary count.</p>' : '';
+  return `${back('top')}<span class="chip pp-chip">${y} result</span>
+    <h2 class="ptitle">${esc(c.name)}</h2><p class="phead">${head}${tot && !d.unopp ? ` · ${fmt(tot)} votes cast` : ''}</p>
+    <div class="pp">${big(w, true)}${ru ? big(ru) : ''}${rest.map(x => big(x)).join('')}</div>${note}
+    <p class="pp-now"><button type="button" class="pp-26" data-v26>See the 2026 race in ${esc(c.name)} →</button></p>
+    <div class="pfoot">${back('bottom')}</div>`;
 }

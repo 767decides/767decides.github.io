@@ -21,6 +21,65 @@
   "p09": {
    "DLP": 969,
    "PDM": 162
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Reginald Austrie",
+      "DLP",
+      969
+     ],
+     [
+      "William Riviere",
+      "PDM",
+      162
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Reginald Austrie",
+      "DLP",
+      1028
+     ],
+     [
+      "Stewart Burton",
+      "UWP",
+      192
+     ],
+     [
+      "Jerome Lavershire",
+      "IND",
+      19
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Reginald Austrie",
+      "DLP",
+      948
+     ],
+     [
+      "Marcus Romain",
+      "UWP",
+      336
+     ]
+    ]
+   },
+   "2022": {
+    "unopp": true,
+    "c": [
+     [
+      "Roland Royer",
+      "DLP",
+      null
+     ]
+    ]
+   }
   }
  },
  {
@@ -49,6 +108,84 @@
    "DFP": 91,
    "IND": 79,
    "PDM": 13
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Ian Douglas",
+      "DLP",
+      1251
+     ],
+     [
+      "Murphy Wallace",
+      "DFP",
+      91
+     ],
+     [
+      "Errol Moir Hill",
+      "IND",
+      61
+     ],
+     [
+      "Albert Severin",
+      "IND",
+      18
+     ],
+     [
+      "Julian Brewster",
+      "PDM",
+      13
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Ian Douglas",
+      "DLP",
+      1351
+     ],
+     [
+      "Jefferson James",
+      "UWP",
+      319
+     ],
+     [
+      "Cabral Douglas",
+      "IND",
+      19
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Ian Douglas",
+      "DLP",
+      1253
+     ],
+     [
+      "Jefferson James",
+      "UWP",
+      369
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Fenella Wenham",
+      "DLP",
+      916
+     ],
+     [
+      "Magdalene Vidal",
+      "IND",
+      115
+     ]
+    ]
+   }
   }
  },
  {
@@ -72,6 +209,60 @@
   "p09": {
    "DLP": 1157,
    "UWP": 151
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Matthew Walter",
+      "DLP",
+      1157
+     ],
+     [
+      "John Bruno",
+      "UWP",
+      151
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Roselyn Paul",
+      "DLP",
+      1212
+     ],
+     [
+      "Eunica Anthony Victor",
+      "UWP",
+      296
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Roselyn Paul",
+      "DLP",
+      1138
+     ],
+     [
+      "Davis George",
+      "UWP",
+      202
+     ]
+    ]
+   },
+   "2022": {
+    "unopp": true,
+    "c": [
+     [
+      "Lakeyia Joseph",
+      "DLP",
+      null
+     ]
+    ]
+   }
   }
  },
  {
@@ -95,6 +286,60 @@
   "p09": {
    "DLP": 1041,
    "UWP": 148
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Roosevelt Skerrit",
+      "DLP",
+      1041
+     ],
+     [
+      "Maynard Joseph",
+      "UWP",
+      148
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Roosevelt Skerrit",
+      "DLP",
+      1087
+     ],
+     [
+      "Alexander Birmingham",
+      "UWP",
+      185
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Roosevelt Skerrit",
+      "DLP",
+      1095
+     ],
+     [
+      "Clement Marcellin",
+      "UWP",
+      229
+     ]
+    ]
+   },
+   "2022": {
+    "unopp": true,
+    "c": [
+     [
+      "Roosevelt Skerrit",
+      "DLP",
+      null
+     ]
+    ]
+   }
   }
  },
  {
@@ -120,6 +365,64 @@
   "p09": {
    "DLP": 809,
    "UWP": 734
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Gloria Shillingford",
+      "DLP",
+      809
+     ],
+     [
+      "Ezekiel Bazil",
+      "UWP",
+      734
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Ezekiel Bazil",
+      "UWP",
+      933
+     ],
+     [
+      "Athenia Benjamin",
+      "DLP",
+      801
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Fidel Grant",
+      "DLP",
+      859
+     ],
+     [
+      "Ezekiel Bazil",
+      "UWP",
+      759
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Fidel Grant",
+      "DLP",
+      717
+     ],
+     [
+      "Clint Rolle",
+      "IND",
+      293
+     ]
+    ]
+   }
   }
  },
  {
@@ -146,6 +449,69 @@
   "p09": {
    "UWP": 835,
    "DLP": 228
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Edison James",
+      "UWP",
+      835
+     ],
+     [
+      "Dayton Baptiste",
+      "DLP",
+      228
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Lennox Linton",
+      "UWP",
+      935
+     ],
+     [
+      "Martin Christmas",
+      "DLP",
+      299
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Lennox Linton",
+      "UWP",
+      882
+     ],
+     [
+      "Gregory Riviere",
+      "DLP",
+      269
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Anthony Charles",
+      "IND",
+      491
+     ],
+     [
+      "Gregory Riviere",
+      "DLP",
+      328
+     ],
+     [
+      "Carlos Charles",
+      "TUD",
+      6
+     ]
+    ]
+   }
   }
  },
  {
@@ -177,6 +543,69 @@
    "UPP": {
     "y19": "Ran for the UWP in Roseau South in 2019: 1,938 votes"
    }
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Ashton Graneau",
+      "DLP",
+      1013
+     ],
+     [
+      "Claudius Sanford",
+      "UWP",
+      684
+     ],
+     [
+      "Christabelle Auguiste",
+      "IND",
+      4
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Casius Darroux",
+      "DLP",
+      1146
+     ],
+     [
+      "Claudius Sanford",
+      "UWP",
+      729
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Cozier Frederick",
+      "DLP",
+      1081
+     ],
+     [
+      "Anette Sanford",
+      "UWP",
+      816
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Cozier Frederick",
+      "DLP",
+      1019
+     ],
+     [
+      "Muta Laville-Matthew",
+      "IND",
+      393
+     ]
+    ]
+   }
   }
  },
  {
@@ -205,6 +634,69 @@
    "DLP": 841,
    "UWP": 686,
    "IND": 7
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Johnson Drigo",
+      "DLP",
+      841
+     ],
+     [
+      "Bernard Wiltshire",
+      "UWP",
+      686
+     ],
+     [
+      "Jacqueline Laurent Theodore",
+      "IND",
+      7
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Johnson Drigo",
+      "DLP",
+      932
+     ],
+     [
+      "Isaac Baptiste",
+      "UWP",
+      778
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Octavia Alfred",
+      "DLP",
+      842
+     ],
+     [
+      "Ernie Jno Finn",
+      "UWP",
+      808
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Octavia Alfred",
+      "DLP",
+      787
+     ],
+     [
+      "Independent candidate",
+      "IND",
+      138
+     ]
+    ]
+   }
   }
  },
  {
@@ -231,6 +723,69 @@
    "DLP": 528,
    "UWP": 523,
    "DFP": 20
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Ivor Stephenson",
+      "DLP",
+      528
+     ],
+     [
+      "Abraham Browne",
+      "UWP",
+      523
+     ],
+     [
+      "Benjamin Pascal",
+      "DFP",
+      20
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Ivor Stephenson",
+      "DLP",
+      617
+     ],
+     [
+      "Thomson Fontaine",
+      "UWP",
+      605
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Gretta Roberts",
+      "DLP",
+      601
+     ],
+     [
+      "Pharo Cuffy",
+      "UWP",
+      541
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Gretta Roberts",
+      "DLP",
+      571
+     ],
+     [
+      "Kertney Matthew",
+      "IND",
+      174
+     ]
+    ]
+   }
   }
  },
  {
@@ -256,6 +811,64 @@
   "p09": {
    "DLP": 724,
    "UWP": 722
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Petter Saint-Jean",
+      "DLP",
+      724
+     ],
+     [
+      "Ron Green",
+      "UWP",
+      722
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Petter Saint-Jean",
+      "DLP",
+      846
+     ],
+     [
+      "Ronald Green",
+      "UWP",
+      692
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Kent Edwards",
+      "DLP",
+      742
+     ],
+     [
+      "Francisca Joseph",
+      "UWP",
+      665
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Cassandra Williams",
+      "DLP",
+      690
+     ],
+     [
+      "Jason Fontaine",
+      "TUD",
+      39
+     ]
+    ]
+   }
   }
  },
  {
@@ -279,6 +892,60 @@
   "p09": {
    "DLP": 1243,
    "IND": 268
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Kenneth Darroux",
+      "DLP",
+      1243
+     ],
+     [
+      "Samuel Raphael",
+      "IND",
+      268
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Kenneth Darroux",
+      "DLP",
+      1183
+     ],
+     [
+      "Urban Baron",
+      "UWP",
+      510
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Kenneth Darroux",
+      "DLP",
+      1192
+     ],
+     [
+      "Rosana Emmanuel",
+      "UWP",
+      501
+     ]
+    ]
+   },
+   "2022": {
+    "unopp": true,
+    "c": [
+     [
+      "Jullan Defoe",
+      "DLP",
+      null
+     ]
+    ]
+   }
   }
  },
  {
@@ -312,6 +979,79 @@
    "IND": {
     "y22": "Ran in the 2021 Grand Bay by-election: 161 votes"
    }
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Justina Charles",
+      "DLP",
+      1350
+     ],
+     [
+      "Leanthia Pacquette Lewis",
+      "UWP",
+      119
+     ],
+     [
+      "Harian Martin Henry",
+      "DFP",
+      19
+     ],
+     [
+      "Lyndon Peters",
+      "DPP",
+      9
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Justina Charles",
+      "DLP",
+      1426
+     ],
+     [
+      "James Alexander",
+      "UWP",
+      366
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Edward Registe",
+      "DLP",
+      1532
+     ],
+     [
+      "Nept Pacquette",
+      "UWP",
+      211
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Vince Henderson",
+      "DLP",
+      1141
+     ],
+     [
+      "Lyndon Peters",
+      "TUD",
+      18
+     ],
+     [
+      "Henry Morris Shillingford",
+      "IND",
+      9
+     ]
+    ]
+   }
   }
  },
  {
@@ -338,6 +1078,69 @@
    "DLP": 1214,
    "UWP": 777,
    "DFP": 53
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Sam Martin",
+      "DLP",
+      1214
+     ],
+     [
+      "Glen Etienne",
+      "UWP",
+      777
+     ],
+     [
+      "Felita Paul Thomas",
+      "DFP",
+      53
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Ian Pinard",
+      "DLP",
+      1331
+     ],
+     [
+      "Higgs Adams",
+      "UWP",
+      825
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Denise Charles",
+      "DLP",
+      1352
+     ],
+     [
+      "Samuel Christian",
+      "UWP",
+      602
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Denise Charles",
+      "DLP",
+      1257
+     ],
+     [
+      "Tahira Blanchard",
+      "IND",
+      79
+     ]
+    ]
+   }
   }
  },
  {
@@ -364,6 +1167,74 @@
    "DLP": 2049,
    "UWP": 1130,
    "DFP": 176
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Ambrose George",
+      "DLP",
+      2049
+     ],
+     [
+      "Bobby Frederick",
+      "UWP",
+      1130
+     ],
+     [
+      "Oliver St. John",
+      "DFP",
+      176
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Joshua Francis",
+      "UWP",
+      2179
+     ],
+     [
+      "Ambrose George",
+      "DLP",
+      1936
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Chekira Lockhart",
+      "DLP",
+      2194
+     ],
+     [
+      "Joshua Francis",
+      "UWP",
+      1938
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Chekira Lockhart",
+      "DLP",
+      1751
+     ],
+     [
+      "Wayne Norde",
+      "IND",
+      313
+     ],
+     [
+      "Davidson Julien",
+      "IND",
+      84
+     ]
+    ]
+   }
   }
  },
  {
@@ -392,6 +1263,79 @@
    "DLP": 836,
    "DFP": 109,
    "DPP": 2
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Norris Prevost",
+      "UWP",
+      839
+     ],
+     [
+      "Alvin Bernard",
+      "DLP",
+      836
+     ],
+     [
+      "Judith Pestaina",
+      "DFP",
+      109
+     ],
+     [
+      "Leonard Baptiste",
+      "DPP",
+      2
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Joseph Isaac",
+      "UWP",
+      966
+     ],
+     [
+      "Alvin Bernard",
+      "DLP",
+      921
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Melissa Skerrit",
+      "DLP",
+      1063
+     ],
+     [
+      "Glenroy Cuffy",
+      "UWP",
+      870
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Melissa Skerrit",
+      "DLP",
+      1037
+     ],
+     [
+      "Karshma Richards",
+      "IND",
+      49
+     ],
+     [
+      "Jason Jno Baptiste",
+      "TUD",
+      40
+     ]
+    ]
+   }
   }
  },
  {
@@ -428,6 +1372,79 @@
    "DLP": {
     "y22": "Won the 2026 by-election with 59.3%"
    }
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Julius Timothy",
+      "DLP",
+      1655
+     ],
+     [
+      "Daniel Lugay",
+      "UWP",
+      1538
+     ],
+     [
+      "Henry Dyer",
+      "DFP",
+      95
+     ],
+     [
+      "Michael Wright",
+      "DPP",
+      3
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Daniel Lugay",
+      "UWP",
+      2275
+     ],
+     [
+      "Julius Timothy",
+      "DLP",
+      1636
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Daniel Lugay",
+      "UWP",
+      2134
+     ],
+     [
+      "Joseph Isaac",
+      "DLP",
+      1638
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Miriam Blanchard",
+      "DLP",
+      1476
+     ],
+     [
+      "Sherman H. Boston “Donty”",
+      "IND",
+      115
+     ],
+     [
+      "Tyrone Nicholas",
+      "IND",
+      92
+     ]
+    ]
+   }
   }
  },
  {
@@ -452,6 +1469,65 @@
    "DLP": 936,
    "UWP": 658,
    "DFP": 20
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "John Collin McIntyre",
+      "DLP",
+      936
+     ],
+     [
+      "Norris Charles",
+      "UWP",
+      658
+     ],
+     [
+      "Michael Astaphan",
+      "DFP",
+      20
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "John Collin McIntyre",
+      "DLP",
+      944
+     ],
+     [
+      "Ronald Charles",
+      "UWP",
+      842
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Irving McIntyre",
+      "DLP",
+      1118
+     ],
+     [
+      "Ronald Charles",
+      "UWP",
+      768
+     ]
+    ]
+   },
+   "2022": {
+    "unopp": true,
+    "c": [
+     [
+      "Irving McIntyre",
+      "DLP",
+      null
+     ]
+    ]
+   }
   }
  },
  {
@@ -484,6 +1560,69 @@
    "DLP": 2136,
    "UWP": 1457,
    "DFP": 56
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Rayburn Blackmoore",
+      "DLP",
+      2136
+     ],
+     [
+      "Ronald Isidore",
+      "UWP",
+      1457
+     ],
+     [
+      "Johnson Boston",
+      "DFP",
+      56
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Rayburn Blackmoore",
+      "DLP",
+      2209
+     ],
+     [
+      "Felix Thomas",
+      "UWP",
+      1812
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Rayburn Blackmoore",
+      "DLP",
+      2191
+     ],
+     [
+      "Felix Thomas",
+      "UWP",
+      1865
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Cassanni Laville",
+      "DLP",
+      2050
+     ],
+     [
+      "Dunstan Peters",
+      "IND",
+      79
+     ]
+    ]
+   }
   }
  },
  {
@@ -512,6 +1651,84 @@
    "UWP": 788,
    "DPP": 5,
    "PDM": 5
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Kelver Darroux",
+      "DLP",
+      1138
+     ],
+     [
+      "Henry Abraham",
+      "UWP",
+      788
+     ],
+     [
+      "Marcella Boatswain",
+      "DPP",
+      5
+     ],
+     [
+      "Roland Mitchel",
+      "PDM",
+      5
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Kelver Darroux",
+      "DLP",
+      1190
+     ],
+     [
+      "Monell Williams",
+      "UWP",
+      938
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Adis King",
+      "DLP",
+      1324
+     ],
+     [
+      "Monell Williams",
+      "UWP",
+      877
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Darron Lloyd",
+      "DLP",
+      1014
+     ],
+     [
+      "Clivian Rolle",
+      "TUD",
+      50
+     ],
+     [
+      "Ferdinand Germain",
+      "IND",
+      33
+     ],
+     [
+      "Tiyani Behanzin",
+      "IND",
+      28
+     ]
+    ]
+   }
   }
  },
  {
@@ -544,6 +1761,69 @@
    "IND": {
     "y22": "Won Salisbury as an independent in 2022"
    }
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Hector John",
+      "UWP",
+      817
+     ],
+     [
+      "Julien Royer",
+      "DLP",
+      512
+     ],
+     [
+      "Nettisha Walsh",
+      "DFP",
+      16
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Hector John",
+      "UWP",
+      881
+     ],
+     [
+      "Nicholls Esprit",
+      "DLP",
+      577
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Hector John",
+      "UWP",
+      866
+     ],
+     [
+      "Nicholls Esprit",
+      "DLP",
+      534
+     ]
+    ]
+   },
+   "2022": {
+    "c": [
+     [
+      "Jesma Paul",
+      "IND",
+      617
+     ],
+     [
+      "Lynsia Frank",
+      "DLP",
+      460
+     ]
+    ]
+   }
   }
  },
  {
@@ -568,6 +1848,65 @@
    "DLP": 632,
    "DFP": 211,
    "DPP": 3
+  },
+  "past": {
+   "2009": {
+    "c": [
+     [
+      "Ronald Toulon",
+      "DLP",
+      632
+     ],
+     [
+      "Herbert Sabaroche",
+      "DFP",
+      211
+     ],
+     [
+      "Delroy Sebastian",
+      "DPP",
+      3
+     ]
+    ]
+   },
+   "2014": {
+    "c": [
+     [
+      "Catherine Daniel",
+      "DLP",
+      706
+     ],
+     [
+      "Nicholas George",
+      "UWP",
+      222
+     ]
+    ]
+   },
+   "2019": {
+    "c": [
+     [
+      "Catherine Daniel",
+      "DLP",
+      677
+     ],
+     [
+      "Nicholas George",
+      "UWP",
+      185
+     ]
+    ]
+   },
+   "2022": {
+    "unopp": true,
+    "c": [
+     [
+      "Daren Pinard",
+      "DLP",
+      null
+     ]
+    ]
+   }
   }
  }
 ]

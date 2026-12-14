@@ -1,181 +1,182 @@
 {
-  "name": "House of Assembly General Elections 2026",
-  "electionDay": "Wednesday 16 December",
-  "seats": 21,
-  "majority": 11,
-  "baselineYear": "2019",
-  "sources": {
-    "candidates": "Electoral Office of Dominica, Candidates nominated (pages 1-4)",
-    "results2019": "https://en.wikipedia.org/wiki/2019_Dominican_general_election",
-    "results2022": "https://en.wikipedia.org/wiki/2022_Dominican_general_election",
-    "results2022votes": "https://electoraloffice.gov.dm/news/house-of-assembly-general-election-2022",
-    "results2009": "https://en.wikipedia.org/wiki/2009_Dominican_general_election",
-    "results2014": "https://en.wikipedia.org/wiki/2014_Dominican_general_election (national); per-seat votes are the preliminary count reported by Nation News, 10 Dec 2014",
-    "byelections": "Electoral Office of Dominica; Wikipedia list of by-elections in Dominica; 2026 Roseau North preliminary count as reported 8 Sep 2026"
+ "name": "House of Assembly General Elections 2026",
+ "electionDay": "Wednesday 16 December",
+ "seats": 21,
+ "majority": 11,
+ "baselineYear": "2019",
+ "sources": {
+  "candidates": "Electoral Office of Dominica, Candidates nominated (pages 1-4)",
+  "results2019": "https://en.wikipedia.org/wiki/2019_Dominican_general_election",
+  "results2022": "https://en.wikipedia.org/wiki/2022_Dominican_general_election",
+  "results2022votes": "https://electoraloffice.gov.dm/news/house-of-assembly-general-election-2022",
+  "results2009": "https://en.wikipedia.org/wiki/2009_Dominican_general_election",
+  "results2014": "https://en.wikipedia.org/wiki/2014_Dominican_general_election (national); per-seat votes are the preliminary count reported by Nation News, 10 Dec 2014",
+  "byelections": "Electoral Office of Dominica; Wikipedia list of by-elections in Dominica; 2026 Roseau North preliminary count as reported 8 Sep 2026"
+ },
+ "registered": {
+  "total": 36923,
+  "asOf": "17 Nov 2026",
+  "note": "New Register of Electors as at the morning of 17 November 2026, announced by the Prime Minister on 18 November 2026. Per-constituency 2026 figures not yet published; add them in data/constituencies.json (reg) or the Sheet's registered_voters column.",
+  "source": "https://www.riotimesonline.com/dominica-voter-register-pending-applications-election-2026/"
+ },
+ "polls": {
+  "open": "2026-12-16T07:00:00-04:00",
+  "close": "2026-12-16T17:00:00-04:00",
+  "note": "Polling stations are open 7 AM to 5 PM Dominica time (10 hours, as in 2022). Change these if the Electoral Office announces different hours."
+ },
+ "history": [
+  {
+   "year": "2009",
+   "date": "18 December 2009",
+   "seats": {
+    "DLP": 18,
+    "UWP": 3
+   },
+   "share": {
+    "DLP": 61.1,
+    "UWP": 35.0,
+    "Others": 3.9
+   },
+   "turnout": 55.1,
+   "note": "Others: Dominica Freedom Party 2.4%, independents and two small parties."
   },
-  "registered": {
-    "total": 36923,
-    "asOf": "17 Nov 2026",
-    "note": "New Register of Electors as at the morning of 17 November 2026, announced by the Prime Minister on 18 November 2026. Per-constituency 2026 figures not yet published; add them in data/constituencies.json (reg) or the Sheet's registered_voters column.",
-    "source": "https://www.riotimesonline.com/dominica-voter-register-pending-applications-election-2026/"
+  {
+   "year": "2014",
+   "date": "8 December 2014",
+   "seats": {
+    "DLP": 15,
+    "UWP": 6
+   },
+   "share": {
+    "DLP": 57.0,
+    "UWP": 42.9,
+    "Others": 0.1
+   },
+   "turnout": 57.0
   },
-  "polls": {
-    "open": "2026-12-16T07:00:00-04:00",
-    "close": "2026-12-16T17:00:00-04:00",
-    "note": "Polling stations are open 7 AM to 5 PM Dominica time (10 hours, as in 2022). Change these if the Electoral Office announces different hours."
+  {
+   "year": "2019",
+   "date": "6 December 2019",
+   "seats": {
+    "DLP": 18,
+    "UWP": 3
+   },
+   "share": {
+    "DLP": 59.0,
+    "UWP": 41.0
+   },
+   "turnout": 54.6
   },
-  "history": [
+  {
+   "year": "2022",
+   "date": "6 December 2022",
+   "seats": {
+    "DLP": 19,
+    "IND": 2
+   },
+   "share": {
+    "DLP": 82.4,
+    "IND": 16.8,
+    "TUD": 0.8
+   },
+   "turnout": 31.6,
+   "note": "The UWP boycotted. Six DLP candidates were elected unopposed."
+  }
+ ],
+ "byelections": [
+  {
+   "date": "7 September 2026",
+   "year": "2026",
+   "seat": "RNO",
+   "reason": "Miriam Blanchard (DLP) resigned for health reasons",
+   "prelim": true,
+   "turnout": 34.7,
+   "votes": [
     {
-      "year": "2009",
-      "date": "18 December 2009",
-      "seats": {
-        "DLP": 18,
-        "UWP": 3
-      },
-      "share": {
-        "DLP": 61.1,
-        "UWP": 35.0,
-        "Others": 3.9
-      },
-      "turnout": 55.1,
-      "note": "Others: Dominica Freedom Party 2.4%, independents and two small parties."
+     "name": "Ashma McDougall",
+     "party": "DLP",
+     "votes": 1506
     },
     {
-      "year": "2014",
-      "date": "8 December 2014",
-      "seats": {
-        "DLP": 15,
-        "UWP": 6
-      },
-      "share": {
-        "DLP": 57.0,
-        "UWP": 42.9,
-        "Others": 0.1
-      },
-      "turnout": 57.0
+     "name": "Daniel Lugay",
+     "party": "UWP",
+     "votes": 983
     },
     {
-      "year": "2019",
-      "date": "6 December 2019",
-      "seats": {
-        "DLP": 18,
-        "UWP": 3
-      },
-      "share": {
-        "DLP": 59.0,
-        "UWP": 41.0
-      },
-      "turnout": 54.6
-    },
-    {
-      "year": "2022",
-      "date": "6 December 2022",
-      "seats": {
-        "DLP": 19,
-        "IND": 2
-      },
-      "share": {
-        "DLP": 82.4,
-        "IND": 16.8,
-        "TUD": 0.8
-      },
-      "turnout": 31.6,
-      "note": "The UWP boycotted. Six DLP candidates were elected unopposed."
+     "name": "Sherman “Donty” Boston",
+     "party": "IND",
+     "votes": 50
     }
-  ],
-  "byelections": [
+   ],
+   "cast": 2595,
+   "registered": 7489,
+   "spoilt": 15,
+   "rejected": 41
+  },
+  {
+   "date": "25 November 2021",
+   "year": "2021",
+   "seat": "GBY",
+   "reason": "Death of Edward Registe (DLP). The UWP did not take part",
+   "votes": [
     {
-      "date": "7 September 2026",
-      "year": "2026",
-      "seat": "RNO",
-      "reason": "Miriam Blanchard (DLP) resigned for health reasons",
-      "prelim": true,
-      "turnout": 34.7,
-      "votes": [
-        {
-          "name": "Ashma McDougall",
-          "party": "DLP",
-          "votes": 1506
-        },
-        {
-          "name": "Daniel Lugay",
-          "party": "UWP",
-          "votes": 983
-        },
-        {
-          "name": "Sherman “Donty” Boston",
-          "party": "IND",
-          "votes": 50
-        }
-      ],
-      "cast": 2595,
-      "registered": 7489,
-      "spoilt": 15,
-      "rejected": 41
+     "name": "Vince Henderson",
+     "party": "DLP",
+     "votes": 1230
     },
     {
-      "date": "25 November 2021",
-      "year": "2021",
-      "seat": "GBY",
-      "reason": "Death of Edward Registe (DLP). The UWP did not take part",
-      "votes": [
-        {
-          "name": "Vince Henderson",
-          "party": "DLP",
-          "votes": 1230
-        },
-        {
-          "name": "Julius “Handbag” Gabriel",
-          "party": "IND",
-          "votes": 161
-        },
-        {
-          "name": "Clarenton B. Andrew",
-          "party": "IND",
-          "votes": 3
-        }
-      ]
+     "name": "Julius “Handbag” Gabriel",
+     "party": "IND",
+     "votes": 161
     },
     {
-      "date": "7 June 2016",
-      "year": "2016",
-      "seat": "SOU",
-      "reason": "Ian Pinard (DLP) resigned",
-      "turnout": 56.4,
-      "votes": [
-        {
-          "name": "Denise Charles",
-          "party": "DLP",
-          "votes": 1345
-        },
-        {
-          "name": "Hidges Adams",
-          "party": "UWP",
-          "votes": 562
-        }
-      ],
-      "cast": 1935,
-      "registered": 3431
-    },
-    {
-      "date": "9 July 2010",
-      "year": "2010",
-      "seat": "MAR",
-      "reason": "Seat declared vacant during the UWP's boycott of Parliament",
-      "winner": {
-        "name": "Edison James",
-        "party": "UWP"
-      }
-    },
-    {
-      "date": "9 July 2010",
-      "year": "2010",
-      "seat": "SAL",
-      "reason": "Seat declared vacant during the UWP's boycott of Parliament",
-      "winner": {
-        "name": "Hector John",
-        "party": "UWP"
-      }
+     "name": "Clarenton B. Andrew",
+     "party": "IND",
+     "votes": 3
     }
-  ]
+   ]
+  },
+  {
+   "date": "7 June 2016",
+   "year": "2016",
+   "seat": "SOU",
+   "reason": "Ian Pinard (DLP) resigned",
+   "turnout": 56.4,
+   "votes": [
+    {
+     "name": "Denise Charles",
+     "party": "DLP",
+     "votes": 1345
+    },
+    {
+     "name": "Hidges Adams",
+     "party": "UWP",
+     "votes": 562
+    }
+   ],
+   "cast": 1935,
+   "registered": 3431
+  },
+  {
+   "date": "9 July 2010",
+   "year": "2010",
+   "seat": "MAR",
+   "reason": "Seat declared vacant during the UWP's boycott of Parliament",
+   "winner": {
+    "name": "Edison James",
+    "party": "UWP"
+   }
+  },
+  {
+   "date": "9 July 2010",
+   "year": "2010",
+   "seat": "SAL",
+   "reason": "Seat declared vacant during the UWP's boycott of Parliament",
+   "winner": {
+    "name": "Hector John",
+    "party": "UWP"
+   }
+  }
+ ],
+ "pastPhotos": []
 }
