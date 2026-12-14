@@ -536,9 +536,11 @@ html.light .maphint .hand{color:#00843d}
 #views button[data-v^="y"][aria-pressed=true]{border-color:#fcd116}
 @media(max-width:420px){#views .ylab{font-size:10px;letter-spacing:.03em;padding:0 4px 0 0}#views button[data-v^="y"]{margin:0 1px;padding:0 6px;font-size:13.5px}}
 #views{-webkit-mask-image:none;mask-image:none}
-/* "DOMINICA" in the flag's colours (Jo): solid green letters, underlined by the flag's yellow, black and white bands */
-.word b,:root.light .word b{color:#1fb25a;-webkit-text-fill-color:currentColor;background:none;padding:0 0 5px;background-image:linear-gradient(180deg,#fcd116 0 33%,#111 33% 66%,#fff 66%);background-size:100% 4px;background-position:0 100%;background-repeat:no-repeat}
-:root.light .word b{color:#00843d;background-image:linear-gradient(180deg,#fcd116 0 33%,#111 33% 66%,#fff 66%);box-shadow:none}
+/* "DOMINICA" in the flag's colours (Jo): DO green, MI red, NI yellow, CA white (black in light mode) */
+.word b,:root.light .word b{color:inherit;-webkit-text-fill-color:currentColor;background:none;padding:0}
+.word b i{font-style:normal}
+.word .d1{color:#1fb25a}.word .d2{color:#e8252f}.word .d3{color:#fcd116}.word .d4{color:#fff}
+:root.light .word .d1{color:#00843d}:root.light .word .d2{color:#d41c30}:root.light .word .d3{color:#c9a400}:root.light .word .d4{color:#111}
 
 .vdesc{max-width:560px;margin:4px auto 8px;text-align:center;font:500 13.5px/1.45 "Libre Franklin",sans-serif;color:var(--mute);min-height:2.9em}
 @media(max-width:560px){.vdesc{font-size:13px;padding:0 10px}}
