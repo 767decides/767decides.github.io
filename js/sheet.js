@@ -17,6 +17,7 @@ export function parseCSV(t) {
   return out.filter(r => r.some(x => x.trim()));
 }
 export const seen = {};
+let lastCsv = '';
 /* An ordinary Sheet link (the one from Share, "Anyone with the link can view") is read live through Google's query
    address, so edits show within seconds. A "Publish to web" CSV link still works, but Google can hold it back for minutes. */
 export function liveUrl(u) {
@@ -30,7 +31,10 @@ export async function loadSheet() {
   try {
     const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
-    const rows = parseCSV(await r.text());
+    const csv = await r.text();
+    if (csv === lastCsv && !S.sheetErr) return; // nothing changed: skip redrawing
+    lastCsv = csv;
+    const rows = parseCSV(csv);
     const head = rows.shift().map(h => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
     const recs = rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
     const over = {};

@@ -408,7 +408,7 @@ html.light .sbtn.done{color:#0b7a3e}
 
 /* Seat result pop-up */
 #seat{display:none}
-#seat.pop{display:block;position:fixed;inset:0;z-index:60;margin:0;padding:48px 16px 40px;overflow-y:auto;overscroll-behavior:contain;background:rgba(6,7,8,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:seatfade .25s ease-out both}
+#seat.pop{display:block;position:fixed;inset:0;z-index:60;margin:0;padding:48px 16px 40px;overflow-y:auto;overscroll-behavior:contain;background:rgba(6,7,8,.8);animation:seatfade .25s ease-out both}
 html.light #seat.pop{background:rgba(20,22,25,.45)}
 #seat.pop #panel{max-width:880px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 26px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:seatpop .38s cubic-bezier(.22,1,.36,1) both;outline:none}
 #seat.pop .backmap.top{position:sticky;top:8px;z-index:2;margin-top:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
