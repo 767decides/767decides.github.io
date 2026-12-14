@@ -113,3 +113,7 @@ What you type in the Sheet's `status` column always wins over the automatic call
 | `declared` | Final result with the winner tick |
 
 The thresholds are in `js/util.js` (`RULES`) if you ever want to change them.
+
+## Results desk box
+
+The "Update results" box is hidden from the public. To use it for a quick check, open the site with `?admin` at the end of the address, for example https://767decides.github.io/?admin. On election night, results come from the Google Sheet.

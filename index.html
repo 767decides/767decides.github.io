@@ -50,7 +50,6 @@
     <a href="#latest">Latest calls</a>
     <a href="#parties">Parties</a>
     <a href="#constituencies">All 21 seats</a>
-    <a href="#update">Update results</a>
   </nav>
   <div class="sfoot" id="sfoot"></div>
 </aside>
@@ -132,7 +131,8 @@
     </table>
   </section>
 
-  <section class="s" id="update">
+  <!-- Results desk: hidden from the public. Open the page with ?admin at the end of the address to see it. -->
+  <section class="s" id="update" hidden>
     <div class="sh"><h2>Update results</h2><span>For the results desk</span></div>
     <p class="note" style="margin:0 0 12px;font-size:14px">This box is for quick checks on this page only. On election night, type results into your Google Sheet instead. Edit the numbers below and press Apply to redraw the page. Each seat has a status ("waiting", "counting", "declared" or "unopposed"), registered voters and votes per party, plus "called" (24-hour time) once declared or "rep" (% of ballot boxes counted) while counting. Leave p19 and w22 as they are: they hold the real 2019 votes and 2022 winner. </p>
     <textarea id="json" spellcheck="false" aria-label="Results data"></textarea>

@@ -5,6 +5,9 @@ import { drawMap } from './map.js';
 import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable } from './render.js';
 import { loadSheet } from './sheet.js';
 
+// The results desk box only shows with ?admin in the address (e.g. https://767decides.github.io/?admin).
+if (new URLSearchParams(location.search).has('admin')) document.getElementById('update').hidden = false;
+
 function drawNotice() {
   const n = document.getElementById('notice'), sf = document.getElementById('sfoot'), fn = document.getElementById('fnote');
   if (S.MODE === 'demo') {
