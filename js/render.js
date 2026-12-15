@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215052830';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052830';
+import { S } from './state.js?v=1215052929';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052929';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -199,7 +199,7 @@ function drawLastUp(evs, byId, who) {
   if (sig === luSig) return; luSig = sig;
   const one = e => { const c = byId[e.id], col = P(e.k, c).color, tot = (c.votes || {})[e.k] || 0;
     el.href = '#' + slug(c.name);
-    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'Breaking'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
+    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'Breaking'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small>${tot > e.d ? `<span class="lut">now has <b>${fmt(tot)}</b></span>` : ''}<small class="lus">${esc(c.name)}</small>`;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
   el.hidden = false; let i = 0; one(pick[0]); clearInterval(luTimer);
   if (pick.length > 1) luTimer = setInterval(() => { i = (i + 1) % pick.length; one(pick[i]); }, 4500);
