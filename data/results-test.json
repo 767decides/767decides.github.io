@@ -3,8 +3,8 @@
  "seats": {
   "MAH": {
    "votes": {
-    "DLP": 200,
-    "IND": 600
+    "DLP": 900,
+    "IND": 2400
    },
    "status": "counting",
    "rep": 80.0
@@ -34,7 +34,19 @@
    "id": "MAH",
    "k": "IND",
    "d": 400
+  },
+  {
+   "t": "01:14",
+   "id": "MAH",
+   "k": "DLP",
+   "d": 700
+  },
+  {
+   "t": "01:14",
+   "id": "MAH",
+   "k": "IND",
+   "d": 1800
   }
  ],
- "updated": "1:09 AM"
+ "updated": "1:14 AM"
 }
