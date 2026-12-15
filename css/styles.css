@@ -629,3 +629,9 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .word .e1,.word .e2,.word .e3,.word .e4{color:#fff}
 :root.light .word .e1,:root.light .word .e2,:root.light .word .e3,:root.light .word .e4{color:#111}
 .word .idot::after{display:none}
+/* Overall call banner (Jo, 15 Dec) */
+.govb{margin:0 0 14px;padding:14px 18px;border-radius:12px;background:var(--gc);color:#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;box-shadow:0 0 0 2px rgba(255,255,255,.15),0 8px 30px color-mix(in srgb,var(--gc) 45%,transparent)}
+.govb b{font:800 clamp(20px,3vw,30px)/1.15 "Libre Franklin",sans-serif}
+.govb span{font-size:14px;opacity:.9}
+.govb.pop{animation:govin .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes govin{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
