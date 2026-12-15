@@ -862,3 +862,6 @@ a.gmap{text-decoration:none}
 html.light .ticker.t2 .tlab{background:#1f2a24}
 .ticker.t2 .trk{padding:6px 0}
 .ticker .tlab{min-width:122px;box-sizing:border-box}@media(max-width:620px){.ticker .tlab{min-width:104px}}
+/* Off-screen effects are paused (js/perf.js) */
+.offs,.offs *{animation-play-state:paused!important}
+@media(max-width:620px){.ticker.t2 .tlab{font-size:10.5px;letter-spacing:.03em;padding-right:9px}}
