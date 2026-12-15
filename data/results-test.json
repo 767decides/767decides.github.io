@@ -24,6 +24,23 @@
    },
    "rep": 80.0,
    "status": "projected"
+  },
+  "SAL": {
+   "votes": {
+    "DLP": 427,
+    "UWP": 693,
+    "IND": 60
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "PXB": {
+   "votes": {
+    "DLP": 910,
+    "UWP": 162
+   },
+   "rep": 80.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -96,7 +113,47 @@
    "t": "01:19",
    "id": "VCS",
    "s": "projected"
+  },
+  {
+   "t": "01:22",
+   "id": "SAL",
+   "k": "DLP",
+   "d": 427
+  },
+  {
+   "t": "01:22",
+   "id": "SAL",
+   "k": "UWP",
+   "d": 693
+  },
+  {
+   "t": "01:22",
+   "id": "SAL",
+   "k": "IND",
+   "d": 60
+  },
+  {
+   "t": "01:22",
+   "id": "SAL",
+   "s": "projected"
+  },
+  {
+   "t": "01:22",
+   "id": "PXB",
+   "k": "DLP",
+   "d": 910
+  },
+  {
+   "t": "01:22",
+   "id": "PXB",
+   "k": "UWP",
+   "d": 162
+  },
+  {
+   "t": "01:22",
+   "id": "PXB",
+   "s": "projected"
   }
  ],
- "updated": "1:19 AM"
+ "updated": "1:22 AM"
 }
