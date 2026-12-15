@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215005830';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215005830';
+import { S } from './state.js?v=1215010105';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215010105';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -109,7 +109,7 @@ export function drawKey() {
   const sw = (bg, t) => `<span><i style="background:${bg}"></i>${t}</span>`;
   const parties = Object.keys(S.parties).filter(k => S.DATA.some(c => (c.votes && c.votes[k]) || (c.cand && c.cand[k]))).map(k => sw(P(k).color, esc(P(k).short))).join('');
   const notes = {
-    winner: parties + sw(tint('#777777', .45), 'Projected (lighter shade)') + sw('linear-gradient(90deg,rgba(119,119,119,.2),rgba(119,119,119,.8))', 'Still counting: deeper colour, bigger lead'),
+    winner: parties + sw(tint('#777777', .45), 'Projected (lighter shade)') + sw('linear-gradient(90deg,#c8102e 0 57%,#1f5fbf 57% 100%)', 'Still counting: split by share of the vote'),
     flips: parties + sw('var(--hold)', `Same party as ${BASE}`),
     margin: 'Pale is a close race, solid is a big win, in the colour of the party ahead.',
     swing: `Colour shows which party gained ground since ${BASE} (DLP vs UWP votes only). Solid means 12 points or more.`,

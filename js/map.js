@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215005830';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215005830';
-import { show } from './main.js?v=1215005830';
+import { S } from './state.js?v=1215010105';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215010105';
+import { show } from './main.js?v=1215010105';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -47,6 +47,31 @@ export function drawMap() {
   const YR = /^y\d{4}$/.test(S.VIEW) ? S.VIEW.slice(1) : '';
   const om = document.getElementById('oldmap'); // Jo: say clearly that this is an old election
   if (om) { om.hidden = !YR; if (YR && om.dataset.y !== YR) { om.dataset.y = YR; om.innerHTML = `<span>⚠ Old map: you're looking at the <b>${YR}</b> results, not 2026</span><button type="button" data-v="winner">Back to 2026</button>`; } if (!YR) om.dataset.y = ''; }
+  /* counting seats on the Live Map (Jo): split red and blue in proportion to the votes, DLP from the left, UWP from the right */
+  const SIDE = ['DLP', 'UWP'];
+  const splitFor = (id, c, obb) => {
+    const gid = `split-${id}${obb ? '-o' : ''}`;
+    if (!defs.select('#' + gid).empty()) return `url(#${gid})`;
+    const v = c.votes || {}, tot = Object.values(v).reduce((a, b) => a + (+b || 0), 0);
+    const ks = Object.keys(v).filter(k => +v[k] > 0).sort((a, b) => (a === 'DLP' ? -1 : b === 'DLP' ? 1 : a === 'UWP' ? 1 : b === 'UWP' ? -1 : v[b] - v[a]));
+    const gr = defs.append('linearGradient').attr('id', gid);
+    if (obb) gr.attr('x1', 0).attr('x2', 1).attr('y1', 0).attr('y2', 0);
+    else {
+      // the visible land of the seat: sample its cells and keep points that are on the island
+      const coast = defs.select('#isl path').node(); let x0 = Infinity, x1 = -Infinity;
+      owner.forEach((o, i) => { if (o !== id) return; const pg = vor.cellPolygon(i); if (!pg) return;
+        const xs = pg.map(q => q[0]), ys = pg.map(q => q[1]);
+        for (let x = Math.min(...xs); x <= Math.max(...xs); x += 2) for (let y = Math.min(...ys); y <= Math.max(...ys); y += 2) {
+          if (x >= x0 && x <= x1) continue;
+          if (d3.polygonContains(pg, [x, y]) && coast.isPointInFill(new DOMPoint(x, y))) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+        } });
+      if (!isFinite(x0)) { x0 = 0; x1 = 1; }
+      gr.attr('gradientUnits', 'userSpaceOnUse').attr('x1', x0).attr('x2', x1).attr('y1', 0).attr('y2', 0);
+    }
+    let at = 0;
+    for (const k of ks) { const col = S.parties[k] ? P(k).color : '#888'; gr.append('stop').attr('offset', at).attr('stop-color', col); at += +v[k] / tot; gr.append('stop').attr('offset', Math.min(at, 1)).attr('stop-color', col); }
+    return `url(#${gid})`;
+  };
   const fillOf = id => {
     const c = byId[id]; if (!c) return NONE;
     if (YR) { const q = pastRes(c, YR); return q.k && S.parties[q.k] ? P(q.k).color : NONE; } // past winners, solid
@@ -59,7 +84,7 @@ export function drawMap() {
     }
     const base = r.won ? P(r.lead).color : r.proj ? tint(P(r.lead).color, .45) : `url(#lead-${r.lead})`;
     if (S.VIEW === 'flips') return chg(c, r).k === 'gain' ? base : 'var(--hold)';
-    if (S.VIEW === 'winner' && !r.won && !r.proj) return P(r.lead).color;
+    if (S.VIEW === 'winner' && !r.won && !r.proj) return splitFor(id, c);
     if (S.VIEW === 'margin') return P(r.lead).color;
     if (S.VIEW === 'turnout') return 'var(--seq)';
     if (S.VIEW === 'swing') { const w = swing(c); return w ? P(w.k).color : NONE; }
@@ -70,7 +95,7 @@ export function drawMap() {
     if (YR) return 1;
     const r = res(c);
     if (S.VIEW === 'margin') return .22 + .78 * Math.min(r.mp / 30, 1);
-    if (S.VIEW === 'winner' && !r.won && !r.proj && r.lead) return .12 + .58 * Math.min((r.mp || 0) / 50, 1); // counting (Jo): deeper the further ahead
+    if (S.VIEW === 'winner' && !r.won && !r.proj && r.lead) return .8; // counting: red/blue split, a little muted until won
     if (S.VIEW === 'turnout') return c.reg ? .12 + .88 * Math.max(0, Math.min((r.tot / c.reg - .4) / .3, 1)) : .1;
     if (S.VIEW === 'swing') { const w = swing(c); return w ? .15 + .85 * Math.min(Math.abs(w.v) / 12, 1) : 1; }
     return 1;
@@ -130,7 +155,7 @@ export function drawMap() {
     const target = pj(S.geo.seeds[id][0]);
     const py = target[1] - 34 + n * 34, px = minX - padL + 8;
     const c = byId[id] || {}; const r = res(c);
-    const fill = fillOf(id), solid = solidOf(id);
+    const f0 = fillOf(id), fill = String(f0).startsWith('url(#split-') ? splitFor(id, c, true) : f0, solid = solidOf(id);
     svg.append('line').attr('x1', px + 56).attr('y1', py).attr('x2', target[0]).attr('y2', target[1]).attr('stroke', 'var(--mute)').attr('stroke-width', 1);
     svg.append('circle').attr('cx', target[0]).attr('cy', target[1]).attr('r', 2.5).attr('fill', 'var(--ink)');
     const g = svg.append('g').attr('class', 'c pill').attr('data-id', id).attr('tabindex', 0).attr('role', 'button').attr('aria-label', c.name || id);
