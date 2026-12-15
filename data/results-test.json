@@ -57,6 +57,54 @@
    },
    "rep": 80.0,
    "status": "projected"
+  },
+  "POR": {
+   "votes": {
+    "DLP": 1002,
+    "UWP": 295
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "PSV": {
+   "votes": {
+    "DLP": 954,
+    "UPP": 401
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "RVA": {
+   "votes": {
+    "DLP": 894,
+    "UWP": 614
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "STJ": {
+   "votes": {
+    "DLP": 1059,
+    "UWP": 702
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "COL": {
+   "votes": {
+    "DLP": 542,
+    "UWP": 148
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "LPL": {
+   "votes": {
+    "DLP": 700,
+    "UWP": 400
+   },
+   "rep": 80.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -203,7 +251,109 @@
    "t": "01:36",
    "id": "GBY",
    "s": "projected"
+  },
+  {
+   "t": "01:44",
+   "id": "POR",
+   "k": "DLP",
+   "d": 1002
+  },
+  {
+   "t": "01:44",
+   "id": "POR",
+   "k": "UWP",
+   "d": 295
+  },
+  {
+   "t": "01:44",
+   "id": "POR",
+   "s": "projected"
+  },
+  {
+   "t": "01:44",
+   "id": "PSV",
+   "k": "DLP",
+   "d": 954
+  },
+  {
+   "t": "01:44",
+   "id": "PSV",
+   "k": "UPP",
+   "d": 401
+  },
+  {
+   "t": "01:44",
+   "id": "PSV",
+   "s": "projected"
+  },
+  {
+   "t": "01:44",
+   "id": "RVA",
+   "k": "DLP",
+   "d": 894
+  },
+  {
+   "t": "01:44",
+   "id": "RVA",
+   "k": "UWP",
+   "d": 614
+  },
+  {
+   "t": "01:44",
+   "id": "RVA",
+   "s": "projected"
+  },
+  {
+   "t": "01:44",
+   "id": "STJ",
+   "k": "DLP",
+   "d": 1059
+  },
+  {
+   "t": "01:44",
+   "id": "STJ",
+   "k": "UWP",
+   "d": 702
+  },
+  {
+   "t": "01:44",
+   "id": "STJ",
+   "s": "projected"
+  },
+  {
+   "t": "01:44",
+   "id": "COL",
+   "k": "DLP",
+   "d": 542
+  },
+  {
+   "t": "01:44",
+   "id": "COL",
+   "k": "UWP",
+   "d": 148
+  },
+  {
+   "t": "01:44",
+   "id": "COL",
+   "s": "projected"
+  },
+  {
+   "t": "01:44",
+   "id": "LPL",
+   "k": "DLP",
+   "d": 700
+  },
+  {
+   "t": "01:44",
+   "id": "LPL",
+   "k": "UWP",
+   "d": 400
+  },
+  {
+   "t": "01:44",
+   "id": "LPL",
+   "s": "projected"
   }
  ],
- "updated": "1:36 AM"
+ "updated": "1:44 AM"
 }
