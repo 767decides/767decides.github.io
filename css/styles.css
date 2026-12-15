@@ -760,3 +760,9 @@ a.gmap{text-decoration:none}
 @media(max-width:620px){.seatb .gnr .gname.sbn{flex:0 1 auto}}
 @media(max-width:620px){.seatb .gnw{flex:1 1 0;min-width:0}.seatb .sbav{width:60px;height:60px}.seatb .gmap{order:3}.seatb .gnr{gap:10px}}
 @media(max-width:620px){.seatb .gmap{flex:0 0 auto;margin-left:70px}.seatb .gtop{row-gap:10px}.seatb .gtop::after{content:"";order:2;flex-basis:100%}.seatb .gname.sbn{font-size:26px}.seatb .gchk{width:38px}}
+/* ballot paper: party symbol + box (Jo, 15 Dec) */
+.gchk.gbal{width:clamp(104px,13vw,150px)}
+.gbal .gpap{fill:#f4f1e8;stroke:none!important;animation:none!important;filter:drop-shadow(0 4px 14px rgba(0,0,0,.4))}
+.gbal .gsym{fill:none;stroke:#111!important;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:none!important;transform:none;animation:gchk .6s ease-out .1s forwards!important}
+.gbal .gsep{stroke:#c9c4b5;stroke-width:1.5}
+@media(max-width:620px){.seatb .gchk.gbal{width:84px}}

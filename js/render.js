@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215062101';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215062101';
+import { S } from './state.js?v=1215062720';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215062720';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -68,7 +68,7 @@ export function drawScore() {
     if (gb) { gb.hidden = !gk;
       if (gk) { const key = `${gk}:${win ? 'w' : 'p'}`; if (gb.dataset.k !== key) { gb.dataset.k = key; gb.style.setProperty('--gc', P(gk).color);
         gb.classList.toggle('gproj', !win); const pn = `<span class="gsh">${esc(P(gk).short)}</span>`;
-        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b><svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg></span><small class="gpf">(${esc(P(gk).name)})</small></span><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div><div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}</span></div>`;
+        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b>${ballot(null, gk)}</span><small class="gpf">(${esc(P(gk).name)})</small></span><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div><div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}</span></div>`;
         gb.classList.remove('pop'); void gb.offsetWidth; gb.classList.add('pop'); } }
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);
@@ -407,6 +407,9 @@ function callAlerts(who, evs = []) {
 }
 let seatQ = [], seatI = 0, seatTimer = 0;
 const BALLOT = '<svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg>';
+// Jo: like a real ballot paper, the party's symbol with the box beside it: X marked, then it turns into the tick
+const ballot = (c, k) => { const d = SYMS[symOf(c, k)]; if (!d) return BALLOT;
+  return `<svg class="gchk gbal" viewBox="0 0 124 60" aria-hidden="true"><rect class="gpap" x="1" y="1" width="122" height="58" rx="6"/><g transform="translate(7,6) scale(2)"><path class="gsym" pathLength="1" d="${d}"/></g><line class="gsep" x1="60" y1="8" x2="60" y2="52"/><g transform="translate(62,0)"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></g></svg>`; };
 function drawSeatB(who) {
   const el = document.getElementById('seatb'); if (!el) return;
   clearTimeout(seatTimer);
@@ -416,7 +419,7 @@ function drawSeatB(who) {
   const {c, r, st} = seatQ[seatI], k = r.won || r.proj, p = P(k, c), dec = st === 'declared', n = seatQ.length;
   const nm = `<span class="gsh">${who(c, k)}</span>`;
   el.hidden = false; el.style.setProperty('--gc', p.color); el.classList.toggle('gproj', !dec);
-  el.innerHTML = `<div class="gtop">${avatar(c, k, 'hav sbav')}<span class="gnw"><span class="gnr"><b class="gname sbn">${dec ? fwName(nm) : nm}</b>${BALLOT}</span><small class="gpf">(${esc(p.name)})</small></span><a class="gmap" href="#${slug(c.name)}">See the seat <span aria-hidden="true">›</span></a></div><div class="gline">${dec ? 'Wins' : 'Projected winner in'} ${esc(c.name)}</div><div class="gfoot"><span class="gtag">767 Decides ${dec ? 'result' : 'projection'}</span>${dec ? '' : '<span class="gsub">Unofficial</span>'}${n > 1 ? `<span class="sbc">${seatI + 1} of ${n}</span>` : ''}</div><i class="sbt" style="animation-duration:${Math.max(1, (seatQ[seatI].until - now) / 1000)}s"></i>`;
+  el.innerHTML = `<div class="gtop">${avatar(c, k, 'hav sbav')}<span class="gnw"><span class="gnr"><b class="gname sbn">${dec ? fwName(nm) : nm}</b>${ballot(c, k)}</span><small class="gpf">(${esc(p.name)})</small></span><a class="gmap" href="#${slug(c.name)}">See the seat <span aria-hidden="true">›</span></a></div><div class="gline">${dec ? 'Wins' : 'Projected winner in'} ${esc(c.name)}</div><div class="gfoot"><span class="gtag">767 Decides ${dec ? 'result' : 'projection'}</span>${dec ? '' : '<span class="gsub">Unofficial</span>'}${n > 1 ? `<span class="sbc">${seatI + 1} of ${n}</span>` : ''}</div><i class="sbt" style="animation-duration:${Math.max(1, (seatQ[seatI].until - now) / 1000)}s"></i>`;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   const next = Math.min(n > 1 ? 6000 : Infinity, seatQ[seatI].until - now);
   seatTimer = setTimeout(() => { seatI++; drawSeatB(who); }, Math.max(500, next));

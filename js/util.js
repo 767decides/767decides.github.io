@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1215062101';
+import { S } from './state.js?v=1215062720';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -110,7 +110,7 @@ export const avatar = (c, k, cls = 'pav') => {
 
 /* Ballot symbols. Set per party in parties.json ("sym") or per candidate in constituencies.json ("sym": {"IND": "house"}).
    The symbol draws itself once, then settles white inside a circle of the candidate's colours. No symbol set: no badge. */
-const SYMS = {
+export const SYMS = {
   shoe: 'M3 8v9h18v-1.5c0-1.5-1-2.5-2.5-2.8L14 11.8 11.5 8.5c-.5-.6-1.2-.6-1.7-.1-1.2 1.2-3.3 1.2-4.5 0C4.8 7.9 4 7.6 3 8zM3 15h18M10.6 10.6l1.6-.8M12 12.3l1.6-.7',
   saw: 'M3.5 7.5h4.5v7H3.5zM5.5 9.5h.5M8 8.5l12.5 3v3.5H8M9 15l1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6 1 1.6 1-1.6',
   bottle: 'M10.2 3h3.6v3.8c0 .7.3 1.3.8 1.8l.6.6c.5.5.8 1.2.8 1.9V20c0 .6-.4 1-1 1H8c-.6 0-1-.4-1-1v-8.9c0-.7.3-1.4.8-1.9l.6-.6c.5-.5.8-1.1.8-1.8zM7 13.5h10M7 17.5h10',
