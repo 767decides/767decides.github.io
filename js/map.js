@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215004630';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215004630';
-import { show } from './main.js?v=1215004630';
+import { S } from './state.js?v=1215005307';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215005307';
+import { show } from './main.js?v=1215005307';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -185,7 +185,7 @@ function showTip(id, x, y) {
       const pc = r.tot ? x.v / r.tot * 100 : 0, col = P(x.k, c).color, cbg = P(x.k, c).bg;
       const nm = c.cand && c.cand[x.k] ? c.cand[x.k] : P(x.k).short + ' candidate';
       const won = r.won && x.k === r.lead;
-      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${won ? fwName(esc(nm)) : esc(nm)}${mark(c, x.k, r)} <small>${esc(P(x.k).short)}</small>${callBadge(r, x.k)}</span><b>${gainTag(c, x.k)}${r.tot ? `${fmt(x.v)} <small class="tt-pc">· ${pc.toFixed(1)}%</small>` : ''}</b></div>`;
+      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${won ? fwName(esc(nm)) : esc(nm)}${mark(c, x.k, r)} <small>${esc(P(x.k).short)}</small>${callBadge(r, x.k)}</span><b>${gainTag(c, x.k)}${r.tot ? `${pc.toFixed(1)}%` : ''}</b></div>`;
     }).join('');
     const t19 = Object.values(c.p19 || {}).reduce((a, b) => a + b, 0);
     const past = `<div class="tt-foot">2019: ${Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / t19 * 100).toFixed(1)}%`).join(', ')}<br>2022: ${c.u22 ? `${esc(P(c.w22).short)} unopposed` : Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / Object.values(c.p22).reduce((a, b) => a + b, 0) * 100).toFixed(1)}%`).join(', ')} (UWP boycotted)<br>${['2014', '2009'].map(y => `${y}: ${sharesIn(c, y).slice(0, 3).map(([k, , p]) => `${esc(pname(k))} ${p.toFixed(1)}%`).join(', ')}`).join('<br>')}</div>`;
