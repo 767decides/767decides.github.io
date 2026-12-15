@@ -10,7 +10,8 @@
   },
   "MAH": {
    "votes": {
-    "DLP": 100
+    "DLP": 100,
+    "IND": 300
    },
    "status": "counting"
   }
@@ -33,7 +34,13 @@
    "id": "MAH",
    "k": "DLP",
    "d": 100
+  },
+  {
+   "t": "21:06",
+   "id": "MAH",
+   "k": "IND",
+   "d": 300
   }
  ],
- "updated": "9:05 PM"
+ "updated": "9:06 PM"
 }
