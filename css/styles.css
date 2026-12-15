@@ -625,3 +625,7 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
   #theme .tic{display:inline}#theme .tlb{display:none}
   #upd.wait{display:none}
 }
+/* Jo, 15 Dec: no red or yellow in the wordmark (they read as party colours). "Election 2026" is plain white (ink in light mode); the i dots are no longer coloured. */
+.word .e1,.word .e2,.word .e3,.word .e4{color:#fff}
+:root.light .word .e1,:root.light .word .e2,:root.light .word .e3,:root.light .word .e4{color:#111}
+.word .idot::after{display:none}
