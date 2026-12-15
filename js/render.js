@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215003541';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215003541';
+import { S } from './state.js?v=1215003654';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215003654';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -105,7 +105,7 @@ export function drawKey() {
     winner: parties + sw(tint('#777777', .45), 'Projected (lighter shade)') + sw('repeating-linear-gradient(45deg,#777 0 3px,#ccc 3px 7px)', 'Leading, still counting'),
     flips: parties + sw('var(--hold)', `Same party as ${BASE}`),
     margin: 'Pale is a close race, solid is a big win, in the colour of the party ahead.',
-    swing: `Two-party swing since ${BASE}: colour shows which way the seat moved, solid is 12 points or more.`,
+    swing: `Colour shows which party gained ground since ${BASE} (DLP vs UWP votes only). Solid means 12 points or more.`,
     turnout: 'Turnout so far, from 40% (pale) to 70% (solid).',
     ...Object.fromEntries(['2022', '2019', '2014', '2009'].map(y => [`y${y}`, `Who won each seat in ${y}. ` + ['DLP', 'UWP', 'IND'].map(k => sw(P(k).color, esc(P(k).short))).join('') + (y === '2022' ? ' The UWP boycotted; six seats were unopposed.' : '')]))
   };
@@ -275,7 +275,7 @@ export function drawPanel() {
     ${r.unopp ? '' : isCount(c) && !pdone ? `<div class="note" style="margin:4px 0 0">Counting · ${fmt(r.tot)} votes so far</div>` : `<div class="rep"><span style="width:${pdone}%"></span></div><div class="note" style="margin:4px 0 0">${cu(pdone, 0, 'pd')}% of ballot boxes counted</div>`}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
     <div class="past"><div class="hk">Past elections</div><div class="pgrid">${[...PAST.map(y => ({y, ...pastRes(c, y)})), ...byFor(c).reverse().map(q => ({...q, bye: true}))].sort((a, b) => a.y - b.y).map(q => `<span class="py${q.bye ? ' pbye' : ''}"><i>${q.y}${q.bye ? ' by-election' : ''}</i>${q.none ? '<b>N/A</b>' : `<b style="color:${P(q.k, c).color}">${esc(pname(q.k))}</b>${q.unopp ? 'Unopposed' : q.nov ? 'Won' : `Won by ${fmt(q.m)}`}`}${q.top && q.top.length > 1 ? `<small>${q.top.map(([k, v]) => `${esc(pname(k))} ${fmt(v)}`).join(' · ')}</small>` : ''}${q.y === '2022' && !q.bye ? '<small>UWP boycotted</small>' : ''}${q.bye && q.by.cast && q.by.registered ? `<small>Turnout ${(q.by.cast / q.by.registered * 100).toFixed(1)}%</small>` : ''}${q.bye && q.by.prelim ? '<small>Preliminary count</small>' : ''}</span>`).join('')}</div></div>
     <div class="hist" style="border-top:1px solid var(--line);padding-top:12px">
-      <span><b>${w ? `${Math.abs(w.v).toFixed(1)} to ${esc(P(w.k, c).short)}` : 'N/A'}</b>Swing since ${BASE}</span>
+      <span class="swx"><b>${w ? `<span style="color:${P(w.k, c).color}">${esc(P(w.k, c).short)}</span> up ${Math.abs(w.v).toFixed(1)} points` : 'N/A'}</b>Change since ${BASE}${w ? `<small>${swingWhy(c, w)}</small>` : '<small>Shown once both DLP and UWP have votes</small>'}</span>
       <span><b>${cu(r.tot, 0, 'tot')}</b>Votes counted</span>
       ${c.reg ? `<span><b>${cu(c.reg, 0, 'reg')}</b>Registered voters</span>` : ''}
       ${c.reg ? `<span><b>${r.tot ? cu(r.tot / c.reg * 100, 1, 'to') + '%' : '–'}</b>Turnout so far</span>` : ''}
@@ -295,7 +295,7 @@ export function drawTable() {
   document.querySelector('#tbl tbody').innerHTML = list.map(c => {
     const r = res(c), ch = chg(c, r), w = swing(c);
     const who = r.lead ? `<span class="dot" style="background:${r.won ? P(r.lead, c).bg : stripe(r.lead, c)}"></span><b>${esc(P(r.lead, c).short)}</b>${r.won ? '' : r.proj || r.likely ? callBadge(r, r.lead) : r.close ? ' ' + CLOSE : ' leading'}` : 'No votes yet';
-    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${Math.abs(w.v).toFixed(1)} pt swing to ${esc(P(w.k, c).short)}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small>${['2014', '2009'].map(y => { const q = pastRes(c, y); return q.k ? `<br><small style="color:var(--mute)">${y}: ${esc(pname(q.k))} won by ${fmt(q.m)} votes</small>` : ''; }).join('')}</td><td>${stat(c)}</td></tr>`;
+    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${esc(P(w.k, c).short)} up ${Math.abs(w.v).toFixed(1)} pts since ${BASE}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small>${['2014', '2009'].map(y => { const q = pastRes(c, y); return q.k ? `<br><small style="color:var(--mute)">${y}: ${esc(pname(q.k))} won by ${fmt(q.m)} votes</small>` : ''; }).join('')}</td><td>${stat(c)}</td></tr>`;
   }).join('') || '<tr><td colspan="5">No constituencies match.</td></tr>';
 }
 
@@ -353,4 +353,11 @@ function callAlerts(who) {
     el.querySelector('.cxx').onclick = kill; el.querySelector('.cxl').addEventListener('click', kill);
     setTimeout(kill, 90000);
   }
+}
+
+// Swing in plain words (Jo): "UWP had 22.8% of the DLP and UWP vote in 2019 and has 42.5% now"
+function swingWhy(c, w) {
+  const p = c.p19 || {}, v = c.votes || {}, k = w.k;
+  const then = p[k] / ((p.DLP || 0) + (p.UWP || 0)) * 100, now = v[k] / ((v.DLP || 0) + (v.UWP || 0)) * 100;
+  return `${esc(P(k, c).short)} had ${then.toFixed(1)}% of the DLP and UWP vote here in ${BASE}, and has ${now.toFixed(1)}% so far.`;
 }

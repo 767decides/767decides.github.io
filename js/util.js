@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1215003541';
+import { S } from './state.js?v=1215003654';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -20,7 +20,7 @@ export const build = over => S.seats.map(b => ({status: 'waiting', ...JSON.parse
 export const done = c => c.status === 'declared' || c.status === 'unopposed';
 export const COUNTING = ['counting', 'projected', 'likely', 'close'];
 export const isCount = c => COUNTING.includes(c.status);
-export const stat = c => c.status === 'unopposed' ? 'Elected unopposed' : c.status === 'declared' ? (c.called ? `Called ${tm(c.called)}` : 'Declared') : isCount(c) ? `${+c.rep || 0}% counted` : 'Waiting for results';
+export const stat = c => c.status === 'unopposed' ? 'Elected unopposed' : c.status === 'declared' ? (c.called ? `Called ${tm(c.called)}` : 'Declared') : isCount(c) ? (+c.rep > 0 ? `${+c.rep}% counted` : "Counting") : 'Waiting for results';
 /* Automatic projection while counting. Neutral, published rules (see README):
    Projected  - the leader's margin is bigger than every vote still to count could close:
                  registered voters minus votes counted (when registered voters are known), or
