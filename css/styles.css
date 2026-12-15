@@ -612,3 +612,16 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 #views .yrow{flex-wrap:wrap;justify-content:center;row-gap:4px}#views .yrow>*{flex:none}
 .tt-pc{font-weight:500;color:var(--mute)}
 .hist .swx small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--mute);max-width:280px}
+
+/* QA 15 Dec: on phones the two candidates' history sits side by side, "Waiting for results" above them */
+@media(max-width:620px){
+  .h2h .sub{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .h2h .sub .wait{grid-column:1/-1;order:-1;text-align:center}
+  .h2h .sub>span:last-child{text-align:right}
+}
+/* QA 15 Dec: phones keep the masthead controls on one row (icon-only theme button, no "Awaiting results" text) */
+.themebtn .tic{display:none}
+@media(max-width:520px){
+  #theme .tic{display:inline}#theme .tlb{display:none}
+  #upd.wait{display:none}
+}

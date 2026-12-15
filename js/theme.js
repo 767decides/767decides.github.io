@@ -6,7 +6,7 @@
   if (saved === 'light') root.classList.add('light');
   const label = b => {
     const light = root.classList.contains('light');
-    b.textContent = light ? 'Dark mode' : 'Light mode';
+    b.innerHTML = light ? '<span class="tic">☾</span><span class="tlb"> Dark mode</span>' : '<span class="tic">☀</span><span class="tlb"> Light mode</span>'; b.title = light ? 'Dark mode' : 'Light mode'; b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(light));
   };
   document.addEventListener('DOMContentLoaded', () => {

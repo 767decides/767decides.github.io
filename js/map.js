@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215011047';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215011047';
-import { show } from './main.js?v=1215011047';
+import { S } from './state.js?v=1215030701';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215030701';
+import { show } from './main.js?v=1215030701';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -149,7 +149,7 @@ export function drawMap() {
     const pl = plaid(id);
     lab.append('text').attr('x', x).attr('y', y).text(id)
       .attr('fill', pl ? '#111' : solid ? '#fff' : 'var(--ink)')
-      .attr('stroke', pl ? 'rgba(255,255,255,.85)' : solid ? 'none' : 'var(--bg)').attr('stroke-width', pl ? 3 : solid ? 0 : 3).attr('paint-order', 'stroke');
+      .attr('stroke', pl ? 'rgba(255,255,255,.85)' : solid ? 'rgba(0,0,0,.6)' : 'var(--bg)').attr('stroke-width', 3).attr('paint-order', 'stroke');
   }
   /* pills for the three tiny Roseau seats */
   S.geo.pills.forEach((id, n) => {
