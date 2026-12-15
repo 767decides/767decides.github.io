@@ -608,3 +608,4 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 @keyframes cxtime{from{width:100%}to{width:0}}
 @media(max-width:560px){.calls{top:auto;bottom:12px}.cxn{font-size:22px}}
 #views .ylab{white-space:nowrap}
+.testbar{position:sticky;top:0;z-index:90;background:repeating-linear-gradient(45deg,#fcd116 0 14px,#111 14px 28px);color:#fff;text-align:center;font:900 14px "Libre Franklin",sans-serif;letter-spacing:.05em;padding:6px 10px;text-shadow:0 0 4px #000,0 0 2px #000}

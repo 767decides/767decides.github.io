@@ -1,7 +1,7 @@
 /* Reads live results from the Google Sheet (published as CSV) set in config.js. */
-import { S } from './state.js?v=1215002537';
-import { hm, norm, num, hhmm } from './util.js?v=1215002537';
-import { all, ta, dump } from './main.js?v=1215002537';
+import { S } from './state.js?v=1215002655';
+import { hm, norm, num, hhmm } from './util.js?v=1215002655';
+import { all, ta, dump } from './main.js?v=1215002655';
 
 export function parseCSV(t) {
   const out = []; let row = [], f = '', q = false;
@@ -65,10 +65,13 @@ export async function loadSheet() {
 
 /* Results pushed to data/results.json (the results desk's backup to the Sheet). Used when config.js has no Sheet link. */
 let lastJson = '';
+// Test runs (Jo): 767decides.com/?test reads data/results-test.json, so practice numbers never reach the public page
+export const TEST = new URLSearchParams(location.search).has('test');
+if (TEST) document.addEventListener('DOMContentLoaded', () => { const b = document.createElement('div'); b.className = 'testbar'; b.textContent = 'TEST RUN: practice numbers, not real results. The public page is not affected.'; document.body.prepend(b); });
 const STAT = ['waiting', 'counting', 'projected', 'likely', 'close', 'declared', 'unopposed'];
 export async function loadJson() {
   try {
-    const r = await fetch('data/results.json?t=' + Date.now(), {cache: 'no-store'});
+    const r = await fetch((TEST ? 'data/results-test.json' : 'data/results.json') + '?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
     const txt = await r.text();
     if (txt === lastJson) return; // nothing new: leave the page as it is
