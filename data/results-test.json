@@ -48,6 +48,14 @@
    },
    "rep": 87.0,
    "status": "projected"
+  },
+  "RCE": {
+   "votes": {
+    "DLP": 1320,
+    "UWP": 890
+   },
+   "rep": 86.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -147,7 +155,24 @@
    "t": "15:56",
    "id": "SAL",
    "s": "projected"
+  },
+  {
+   "t": "15:58",
+   "id": "RCE",
+   "k": "DLP",
+   "d": 1320
+  },
+  {
+   "t": "15:58",
+   "id": "RCE",
+   "k": "UWP",
+   "d": 890
+  },
+  {
+   "t": "15:58",
+   "id": "RCE",
+   "s": "projected"
   }
  ],
- "updated": "3:56 PM"
+ "updated": "3:58 PM"
 }
