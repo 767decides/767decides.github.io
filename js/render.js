@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215054332';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215054332';
+import { S } from './state.js?v=1215055148';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215055148';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -67,7 +67,8 @@ export function drawScore() {
   { const gb = document.getElementById('govb'), gk = win || projWin;
     if (gb) { gb.hidden = !gk;
       if (gk) { const key = `${gk}:${win ? 'w' : 'p'}`; if (gb.dataset.k !== key) { gb.dataset.k = key; gb.style.setProperty('--gc', P(gk).color);
-        gb.innerHTML = `<b>${esc(P(gk).short)} ${win ? 'wins a majority and will form the government' : 'projected to form the government'}</b><span>${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}</span>`;
+        gb.classList.toggle('gproj', !win); const pn = `<span class="gsh">${esc(P(gk).short)}</span>`;
+        gb.innerHTML = `<span class="gtag">${win ? 'Result' : 'Projection'}${win ? '' : '<i class="grip"></i><i class="grip"></i><i class="grip"></i>'}</span><b class="gbt">${win ? fwName(pn) : pn} ${win ? 'wins a majority and will form the government' : 'projected to form the government'}</b><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed for a majority · Unofficial`}</span>`;
         gb.classList.remove('pop'); void gb.offsetWidth; gb.classList.add('pop'); } }
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);
@@ -228,9 +229,11 @@ export function drawFeed() {
     calls.forEach(e => holdSeen.add(e.t + e.id + e.s));
     if (!holdInit) { if (S.sheetLoads || S.MODE === 'demo') holdInit = true; else holdSeen.clear(); }
     else if (fresh.length) {
-      const one = e => { const c = byId[e.id], k = res(c).lead, p = P(k, c); return `<span class="thw" style="--pc:${p.color}"><b>${esc(c.name)}</b> ${e.s === 'declared' ? 'declared winner' : 'projected winner'}: <em>${who(c, k)} (${esc(p.short)})</em></span>`; };
+      const one = e => { const c = byId[e.id], k = res(c).lead, p = P(k, c); return {col: p.color, html: `<span class="thw" style="--pc:${p.color}"><b>${esc(c.name)}</b> ${e.s === 'declared' ? 'declared winner' : 'projected winner'}: <em>${who(c, k)} (${esc(p.short)})</em></span>`}; };
       const k0 = res(byId[fresh[0].id]).lead;
-      hold = {until: Date.now() + 60000, col: fresh.length === 1 ? P(k0, byId[fresh[0].id]).color : '', html: `<span class="thk">${fresh.every(e => e.s === 'declared') ? 'Declared' : fresh.length > 1 ? 'Projected winners' : 'Projected winner'}</span>${fresh.map(one).join('<i class="tsep"></i>')}`};
+      const cols = [...new Set(fresh.map(e => P(res(byId[e.id]).lead, byId[e.id]).color))], n = fresh.length;
+      hold = {until: Date.now() + 60000, col: cols.length === 1 ? cols[0] : '', tag: fresh.every(e => e.s === 'declared') ? (n > 1 ? `${n} winners declared` : 'Declared winner') : n > 1 ? `${n} projected winners` : 'Projected winner', items: fresh.map(one)};
+      hold.html = hold.tag + hold.items.map(x => x.html).join('');
       clearTimeout(holdTimer); holdTimer = setTimeout(() => { hold = null; const t = document.getElementById('ticker'); t && tickHold(t); }, 60000);
     } }
   const sig = evs.length ? evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|') : 'facts';
@@ -244,11 +247,16 @@ let hold = null, holdTimer = 0, holdInit = false; const holdSeen = new Set();
 function tickHold(tk) {
   const vp = tk.querySelector('.tvp'); if (!vp) return;
   let el = vp.querySelector('.thold');
-  if (!hold || Date.now() > hold.until) { if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 500); } tk.classList.remove('held'); return; }
+  if (!hold || Date.now() > hold.until) { if (el) { clearInterval(el._rot); el.classList.add('out'); setTimeout(() => el.remove(), 500); } tk.classList.remove('held'); return; }
   tk.classList.add('held');
   if (!el) { el = document.createElement('div'); el.className = 'thold'; vp.appendChild(el); }
-  if (el.dataset.h !== hold.html) { el.dataset.h = hold.html; el.innerHTML = `<div class="thin">${hold.html}</div><i class="thbar" style="animation-duration:${Math.max(1, (hold.until - Date.now()) / 1000)}s"></i>`; }
-  el.style.setProperty('--hc', hold.col || '#fff');
+  // one winner at a time (Jo's bug: eight at once overlapped), rotating every 4s through the hold
+  if (el.dataset.h !== hold.html) { el.dataset.h = hold.html; clearInterval(el._rot);
+    const its = hold.items, many = its.length > 1;
+    el.innerHTML = `<div class="thin"><span class="thk">${esc(hold.tag)}</span><span class="thslot"></span>${many ? '<span class="thn"></span>' : ''}</div><i class="thbar" style="animation-duration:${Math.max(1, (hold.until - Date.now()) / 1000)}s"></i>`;
+    const slot = el.querySelector('.thslot'), num = el.querySelector('.thn'); let i = 0;
+    const show = () => { slot.innerHTML = its[i].html; el.style.setProperty('--hc', its[i].col); slot.firstChild.classList.add('thsw'); if (num) num.textContent = `${i + 1} of ${its.length}`; i = (i + 1) % its.length; };
+    show(); if (many) el._rot = setInterval(() => { if (!el.isConnected) return clearInterval(el._rot); show(); }, 4000); }
 }
 let panelSeat = null;
 const panelPrev = new Map(), scorePrev = new Map(), barPrev = new Map(), racePrev = new Map(), sqPrev = new Map();
