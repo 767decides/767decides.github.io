@@ -1,7 +1,7 @@
 /* Reads live results from the Google Sheet (published as CSV) set in config.js. */
-import { S } from './state.js?v=1215202257';
-import { hm, norm, num, hhmm } from './util.js?v=1215202257';
-import { all, ta, dump } from './main.js?v=1215202257';
+import { S } from './state.js?v=1215202746';
+import { hm, norm, num, hhmm } from './util.js?v=1215202746';
+import { all, ta, dump } from './main.js?v=1215202746';
 
 export function parseCSV(t) {
   const out = []; let row = [], f = '', q = false;
@@ -26,13 +26,17 @@ export function liveUrl(u) {
   const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1];
   return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? '&gid=' + gid : ''}`;
 }
+/* Backup Sheet (Jo, 15 Dec): the page reads the Sheet and data/results.json. Once the Sheet has any numbers or a
+   called seat it runs the page; while it is blank, results.json does. ?test reads TEST_SHEET_URL instead of SHEET_URL. */
+export const sheetLink = () => String((new URLSearchParams(location.search).has('test') ? window.TEST_SHEET_URL : window.SHEET_URL) || '').trim();
+let sheetOn = false;
 export async function loadSheet() {
-  const url = liveUrl(String(window.SHEET_URL || '').trim()); if (!url) return;
+  const url = liveUrl(sheetLink()); if (!url) return loadJson();
   try {
     const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
     const csv = await r.text();
-    if (csv === lastCsv && !S.sheetErr) return; // nothing changed: skip redrawing
+    if (csv === lastCsv && !S.sheetErr) return sheetOn ? undefined : loadJson(); // nothing changed
     lastCsv = csv;
     const rows = parseCSV(csv);
     const head = rows.shift().map(h => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
@@ -55,11 +59,15 @@ export async function loadSheet() {
       if (status === 'declared' && !called) called = seen[b.id] || (seen[b.id] = hhmm(hm(new Date())));
       over[b.id] = {status, votes, rep: num(x.counted_percent), ...(num(x.registered_voters) > 0 ? {reg: num(x.registered_voters)} : {}), called, ...(Object.keys(cand).length ? {cand} : {}), ...(Object.keys(photo).length ? {photo} : {})};
     }
+    const used = Object.values(over).some(o => Object.values(o.votes).some(v => v > 0) || !['waiting', 'unopposed', 'counting'].includes(o.status));
+    if (!used) { if (sheetOn) { sheetOn = false; lastJson = ''; } return loadJson(); }
+    if (!sheetOn) { sheetOn = true; S.FEED = null; }
+    lastJson = '';
     S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: b.status || 'waiting', votes: {}, ...(over[b.id] || {})}));
-    S.sheetLoads = (S.sheetLoads || 0) + 1;
+    S.MODE = 'live'; S.sheetLoads = (S.sheetLoads || 0) + 1;
     S.sheetErr = ''; S.UPDATED = 'Updated ' + hm(new Date());
     if (document.activeElement !== ta) ta.value = dump();
-  } catch (e) { S.sheetErr = hm(new Date()); }
+  } catch (e) { S.sheetErr = hm(new Date()); if (!sheetOn) return loadJson(); }
   all();
 }
 
@@ -86,7 +94,7 @@ export async function loadJson() {
       over[b.id] = {status, votes, rep: status === 'declared' ? 100 : num(x.rep), ...(num(x.reg) > 0 ? {reg: num(x.reg)} : {}), called: hhmm(x.called || '')};
     }
     const any = Object.keys(over).length > 0;
-    if (any) {
+    if (any || S.MODE === 'live') {
       S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: b.status || 'waiting', votes: {}, ...(over[b.id] || {})}));
       S.MODE = 'live'; S.sheetLoads = (S.sheetLoads || 0) + 1; S.FEED = Array.isArray(j.feed) ? j.feed : null;
       S.UPDATED = j.updated ? 'Updated ' + j.updated : 'Updated ' + hm(new Date());

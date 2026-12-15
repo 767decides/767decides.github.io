@@ -1,10 +1,10 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1215202257';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1215202257';
-import { drawMap } from './map.js?v=1215202257';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215202257';
-import { loadSheet, loadJson } from './sheet.js?v=1215202257';
-import { pauseOffscreen } from './perf.js?v=1215202257';
+import { S, loadData } from './state.js?v=1215202746';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1215202746';
+import { drawMap } from './map.js?v=1215202746';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215202746';
+import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1215202746';
+import { pauseOffscreen } from './perf.js?v=1215202746';
 pauseOffscreen();
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
@@ -240,7 +240,7 @@ try {
 }
 S.DATA = build({});
 ta.value = dump();
-if (String(window.SHEET_URL || '').trim()) {
+if (sheetLink()) {
   S.MODE = 'live'; S.UPDATED = 'Connecting to results…';
   all(); loadSheet();
   setInterval(loadSheet, Math.max(15, +window.REFRESH_SECONDS || 45) * 1000);

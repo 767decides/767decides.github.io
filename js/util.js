@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1215202257';
+import { S } from './state.js?v=1215202746';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);

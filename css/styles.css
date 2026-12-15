@@ -865,3 +865,6 @@ html.light .ticker.t2 .tlab{background:#1f2a24}
 /* Off-screen effects are paused (js/perf.js) */
 .offs,.offs *{animation-play-state:paused!important}
 @media(max-width:620px){.ticker.t2 .tlab{font-size:10.5px;letter-spacing:.03em;padding-right:9px}}
+/* Fireworks play three bursts (about 10s), then stop (js/perf.js hides them) */
+.fw *,.fwg *{animation-iteration-count:3!important}
+.fwdone{display:none!important}

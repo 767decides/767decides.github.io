@@ -12,8 +12,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1215202257';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215202257';
+import { S } from './state.js?v=1215202746';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215202746';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -274,7 +274,7 @@ export function drawFeed() {
   const sg = l => l.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|');
   paint(tk, vEv.length ? sg(vEv) : 'facts', S.MODE === 'demo' ? 'Demo feed' : 'Votes in', items);
   const tk2 = document.getElementById('ticker2');
-  if (tk2) { if (cEv.length) paint(tk2, sg(cEv), 'Projections &amp; winners', roll(cEv)); else { tk2.hidden = true; tk2.dataset.sig = ''; } }
+  if (tk2) { if (cEv.length) paint(tk2, sg(cEv), 'Projections', roll(cEv)); else { tk2.hidden = true; tk2.dataset.sig = ''; } }
   tickHold(tk2 && cEv.length ? tk2 : tk);
 }
 
