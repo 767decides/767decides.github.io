@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215053334';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215053334';
+import { S } from './state.js?v=1215053835';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215053835';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -217,7 +217,7 @@ export function drawFeed() {
     return {c, k: e.k, html: `<b class="fg" style="color:${P(e.k, c).color}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small class="fp">${esc(P(e.k, c).short)} · ${esc(c.name)}</small>`}; };
   const rows = evs.slice(0, 14).map(e => { const l = line(e); return `<button class="ev${l.tick ? ' call' : ''}" data-id="${esc(e.id)}"><span class="et">${tm(e.t)}</span>${avatar(l.c, l.k, 'av3')}<span class="ex">${l.html}</span></button>`; }).join('');
   const fd = document.getElementById('feed'); if (fd) fd.innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
-  drawLastUp(evs, byId, who); callAlerts(who);
+  drawLastUp(evs, byId, who); callAlerts(who, evs);
   // Ticker under the masthead: the newest dozen, scrolling
   const tk = document.getElementById('ticker'); if (!tk) return;
   // Before the first update the crawl carries plain facts about the night (Jo: the live feed sits on top as a news crawl)
@@ -366,16 +366,29 @@ function pastPanel(c, y) {
 /* Loud call alerts (Jo): when a seat is projected or declared, a big banner drops in and stays for 90 seconds.
    The first read of the page only sets the starting point, so visitors aren't hit with old calls. */
 const callSeen = new Map(); let callInit = false;
-function callAlerts(who) {
+// Each call pops up once per visitor (Jo): remembered in this browser, so a refresh doesn't repeat it
+const SEENK = 'calls-seen' + (new URLSearchParams(location.search).has('test') ? '-test' : '');
+const seenCalls = (() => { try { return new Set(JSON.parse(localStorage.getItem(SEENK) || '[]')); } catch { return new Set(); } })();
+const markSeen = keys => { keys.forEach(k => seenCalls.add(k)); try { localStorage.setItem(SEENK, JSON.stringify([...seenCalls].slice(-200))); } catch {} };
+function callAlerts(who, evs = []) {
   const box = document.getElementById('calls'); if (!box) return;
-  const fresh = [];
+  let fresh = [];
   for (const c of S.DATA) {
     const r = res(c); if (r.unopp) continue;
     const st = r.won ? 'declared' : r.proj ? 'projected' : '';
     const was = callSeen.get(c.id) || ''; callSeen.set(c.id, st);
     if (callInit && st && st !== was) fresh.push({c, r, st});
   }
-  if (!callInit) { if (S.sheetLoads || S.MODE === 'demo') callInit = true; else callSeen.clear(); return; } // baseline = first real data read, not the empty page
+  if (!callInit) {
+    if (!(S.sheetLoads || S.MODE === 'demo')) { callSeen.clear(); return; } // wait for the first real data read
+    callInit = true;
+    // Opening or refreshing the page (Jo): show calls from the last 10 minutes that this visitor hasn't seen yet
+    const dm = new Date(Date.now() - 4 * 3600e3), nowM = dm.getUTCHours() * 60 + dm.getUTCMinutes();
+    const recent = new Set(evs.filter(e => e.s && /^\d{1,2}:\d{2}$/.test(e.t || '')).filter(e => { const [h, m] = e.t.split(':').map(Number); return (nowM - (h * 60 + m) + 1440) % 1440 <= 10; }).map(e => e.id));
+    for (const c of S.DATA) { const r = res(c); if (r.unopp || !recent.has(c.id)) continue; const st = r.won ? 'declared' : r.proj ? 'projected' : ''; if (st) fresh.push({c, r, st}); }
+  }
+  fresh = fresh.filter(f => !seenCalls.has(f.c.id + ':' + f.st)); markSeen(fresh.map(f => f.c.id + ':' + f.st));
+  if (!fresh.length) return;
   // Several calls in one update (Jo): one combined card instead of a stack that covers the page
   if (fresh.length > 1) {
     const el = document.createElement('div'), nd = fresh.filter(f => f.st === 'declared').length, np = fresh.length - nd;
