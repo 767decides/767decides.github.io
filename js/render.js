@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215052247';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052247';
+import { S } from './state.js?v=1215052706';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052706';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -223,12 +223,33 @@ export function drawFeed() {
   // Before the first update the crawl carries plain facts about the night (Jo: the live feed sits on top as a news crawl)
   const facts = ['Polls open Wednesday 16 December, 7 AM to 5 PM Dominica time', '21 seats · 11 for a majority', `${S.DATA.reduce((a, c) => a + Object.keys(c.cand || {}).length, 0)} candidates nominated`, 'Vote updates will scroll here as soon as counting starts', 'Tap any seat on the map for its full result'];
   const items = !evs.length ? facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>') : evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti${e.t === evs[0].t ? ' tbrk' : ''}" href="#${slug(l.c.name)}">${e.t === evs[0].t ? '<span class="tnew">Breaking</span>' : ''}<span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
+  // Jo: a new projected or declared winner holds the crawl for a minute, flashy, then it rolls on
+  { const calls = evs.filter(e => e.s), fresh = calls.filter(e => !holdSeen.has(e.t + e.id + e.s));
+    calls.forEach(e => holdSeen.add(e.t + e.id + e.s));
+    if (!holdInit) { if (S.sheetLoads || S.MODE === 'demo') holdInit = true; else holdSeen.clear(); }
+    else if (fresh.length) {
+      const one = e => { const c = byId[e.id], k = res(c).lead, p = P(k, c); return `<span class="thw" style="--pc:${p.color}"><b>${esc(c.name)}</b> ${e.s === 'declared' ? 'declared winner' : 'projected winner'}: <em>${who(c, k)} (${esc(p.short)})</em></span>`; };
+      const k0 = res(byId[fresh[0].id]).lead;
+      hold = {until: Date.now() + 60000, col: fresh.length === 1 ? P(k0, byId[fresh[0].id]).color : '', html: `<span class="thk">${fresh.every(e => e.s === 'declared') ? 'Declared' : fresh.length > 1 ? 'Projected winners' : 'Projected winner'}</span>${fresh.map(one).join('<i class="tsep"></i>')}`};
+      clearTimeout(holdTimer); holdTimer = setTimeout(() => { hold = null; const t = document.getElementById('ticker'); t && tickHold(t); }, 60000);
+    } }
   const sig = evs.length ? evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|') : 'facts';
-  if (tk.dataset.sig === sig) return; tk.dataset.sig = sig; tk.hidden = false;
+  if (tk.dataset.sig === sig) { tickHold(tk); return; } tk.dataset.sig = sig; tk.hidden = false;
   tk.innerHTML = `<span class="tlab">${S.MODE === 'demo' ? 'Demo feed' : 'Live feed'}</span><div class="tvp"><div class="trk">${items}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${items}<i class="tsep"></i></span></div></div>`;
+  tickHold(tk);
   const trk = tk.querySelector('.trk'); requestAnimationFrame(() => { const w = trk.scrollWidth / 2; trk.style.setProperty('--tw', `-${w}px`); trk.style.animationDuration = `${Math.max(20, w / 60)}s`; });
 }
 
+let hold = null, holdTimer = 0, holdInit = false; const holdSeen = new Set();
+function tickHold(tk) {
+  const vp = tk.querySelector('.tvp'); if (!vp) return;
+  let el = vp.querySelector('.thold');
+  if (!hold || Date.now() > hold.until) { if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 500); } tk.classList.remove('held'); return; }
+  tk.classList.add('held');
+  if (!el) { el = document.createElement('div'); el.className = 'thold'; vp.appendChild(el); }
+  if (el.dataset.h !== hold.html) { el.dataset.h = hold.html; el.innerHTML = `<div class="thin">${hold.html}</div><i class="thbar" style="animation-duration:${Math.max(1, (hold.until - Date.now()) / 1000)}s"></i>`; }
+  el.style.setProperty('--hc', hold.col || '#fff');
+}
 let panelSeat = null;
 const panelPrev = new Map(), scorePrev = new Map(), barPrev = new Map(), racePrev = new Map(), sqPrev = new Map();
 export function resetPanel() { panelSeat = null; } // next draw counts up from 0 again
