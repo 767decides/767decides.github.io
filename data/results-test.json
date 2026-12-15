@@ -1,6 +1,53 @@
 {
  "note": "TEST RUN data, shown only with ?test",
- "seats": {},
- "feed": [],
- "updated": "2:36 AM"
+ "seats": {
+  "MAH": {
+   "votes": {
+    "DLP": 1500,
+    "IND": 1500
+   },
+   "rep": 60.0,
+   "status": "counting"
+  },
+  "VCS": {
+   "votes": {
+    "DLP": 876,
+    "UWP": 183
+   },
+   "rep": 80.0,
+   "status": "projected"
+  }
+ },
+ "feed": [
+  {
+   "t": "13:09",
+   "id": "MAH",
+   "k": "DLP",
+   "d": 1500
+  },
+  {
+   "t": "13:09",
+   "id": "MAH",
+   "k": "IND",
+   "d": 1500
+  },
+  {
+   "t": "13:09",
+   "id": "VCS",
+   "k": "DLP",
+   "d": 876
+  },
+  {
+   "t": "13:09",
+   "id": "VCS",
+   "k": "UWP",
+   "d": 183
+  },
+  {
+   "t": "13:09",
+   "id": "VCS",
+   "s": "projected"
+  }
+ ],
+ "updated": "1:09 PM"
 }
