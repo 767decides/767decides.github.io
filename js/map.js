@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215063634';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215063634';
-import { show } from './main.js?v=1215063634';
+import { S } from './state.js?v=1215171333';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215171333';
+import { show } from './main.js?v=1215171333';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -76,6 +76,7 @@ export function drawMap() {
     const c = byId[id]; if (!c) return NONE;
     if (YR) { const q = pastRes(c, YR); return q.k && S.parties[q.k] ? P(q.k).color : NONE; } // past winners, solid
     const r = res(c);
+    if (r.tie && S.VIEW === 'winner') return splitFor(id, c); // tied: an even split, nobody's colour
     if (!r.lead) return NONE;
     const pp = P(r.lead, c);
     if (S.VIEW === 'winner' && !r.won && !r.proj) return splitFor(id, c);
@@ -96,7 +97,7 @@ export function drawMap() {
     if (YR) return 1;
     const r = res(c);
     if (S.VIEW === 'margin') return .22 + .78 * Math.min(r.mp / 30, 1);
-    if (S.VIEW === 'winner' && !r.won && !r.proj && r.lead) return .8; // counting: red/blue split, a little muted until won
+    if (S.VIEW === 'winner' && !r.won && !r.proj && (r.lead || r.tie)) return .8; // counting: red/blue split, a little muted until won
     if (S.VIEW === 'turnout') return c.reg ? .12 + .88 * Math.max(0, Math.min((r.tot / c.reg - .4) / .3, 1)) : .1;
     if (S.VIEW === 'swing') { const w = swing(c); return w ? .15 + .85 * Math.min(Math.abs(w.v) / 12, 1) : 1; }
     return 1;

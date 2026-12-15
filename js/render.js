@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215063634';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215063634';
+import { S } from './state.js?v=1215171333';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215171333';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -269,7 +269,7 @@ export function drawPanel() {
   const yv = /^y(\d{4})$/.exec(S.VIEW);
   if (yv && c.past && c.past[yv[1]]) { el.innerHTML = pastPanel(c, yv[1]); growBars([...el.querySelectorAll('.pp-bar i')], new Map()); return; }
   const r = res(c), ch = chg(c, r), w = swing(c), prev = top19(c);
-  const head = r.unopp ? `<b style="color:${P(r.lead, c).color}">${esc(P(r.lead, c).short)} wins unopposed</b> · ${ch.t}` : r.lead ? `<b style="color:${P(r.lead, c).color}">${esc(P(r.lead, c).short)} ${r.won ? 'wins' : r.proj ? 'projected to win' : r.likely ? 'likely to win' : 'leads'}</b>${r.proj || r.likely ? ` · leads by ${cu(r.margin, 0, 'mg')} votes${ch.k === 'gain' ? ' · would be a gain' : ''}${r.auto ? ' · <span class="autonote">Projection based on votes still to count</span>' : ''}` : ` by ${cu(r.margin, 0, 'mg')} votes · ${ch.t}`}${r.close ? ' · ' + CLOSE : ''}` : 'No votes reported yet';
+  const head = r.unopp ? `<b style="color:${P(r.lead, c).color}">${esc(P(r.lead, c).short)} wins unopposed</b> · ${ch.t}` : r.lead ? `<b style="color:${P(r.lead, c).color}">${esc(P(r.lead, c).short)} ${r.won ? 'wins' : r.proj ? 'projected to win' : r.likely ? 'likely to win' : 'leads'}</b>${r.proj || r.likely ? ` · leads by ${cu(r.margin, 0, 'mg')} votes${ch.k === 'gain' ? ' · would be a gain' : ''}${r.auto ? ' · <span class="autonote">Projection based on votes still to count</span>' : ''}` : ` by ${cu(r.margin, 0, 'mg')} votes · ${ch.t}`}${r.close ? ' · ' + CLOSE : ''}` : r.tie ? `<b>Tied</b> at ${cu(r.rows[0].v, 0, 'mg')} votes each · ${CLOSE}` : 'No votes reported yet';
   const pdone = done(c) ? 100 : isCount(c) ? Math.max(0, Math.min(100, +c.rep || 0)) : 0;
   const p = c.p19 || {}, t19 = Object.values(p).reduce((a, b) => a + b, 0);
   const m19 = prev && t19 ? Object.values(p).sort((a, b) => b - a).reduce((a, b, i) => i === 0 ? b : i === 1 ? a - b : a, 0) : 0;
@@ -338,7 +338,7 @@ export function drawTable() {
   document.getElementById('tcount').textContent = `${list.length} shown`;
   document.querySelector('#tbl tbody').innerHTML = list.map(c => {
     const r = res(c), ch = chg(c, r), w = swing(c);
-    const who = r.lead ? `<span class="dot" style="background:${r.won ? P(r.lead, c).bg : stripe(r.lead, c)}"></span><b>${esc(P(r.lead, c).short)}</b>${r.won ? '' : r.proj || r.likely ? callBadge(r, r.lead) : r.close ? ' ' + CLOSE : ' leading'}` : 'No votes yet';
+    const who = r.lead ? `<span class="dot" style="background:${r.won ? P(r.lead, c).bg : stripe(r.lead, c)}"></span><b>${esc(P(r.lead, c).short)}</b>${r.won ? '' : r.proj || r.likely ? callBadge(r, r.lead) : r.close ? ' ' + CLOSE : ' leading'}` : r.tie ? `<b>Tied</b> ${CLOSE}` : 'No votes yet';
     return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${esc(P(w.k, c).short)} up ${Math.abs(w.v).toFixed(1)} pts since ${BASE}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small>${['2014', '2009'].map(y => { const q = pastRes(c, y); return q.k ? `<br><small style="color:var(--mute)">${y}: ${esc(pname(q.k))} won by ${fmt(q.m)} votes</small>` : ''; }).join('')}</td><td>${stat(c)}</td></tr>`;
   }).join('') || '<tr><td colspan="5">No constituencies match.</td></tr>';
 }

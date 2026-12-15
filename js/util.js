@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1215063634';
+import { S } from './state.js?v=1215171333';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -65,7 +65,9 @@ export function res(c) {
   const rows = keys.map(k => ({k, v: +(c.votes || {})[k] || 0})).sort((a, b) => b.v - a.v);
   const tot = rows.reduce((s, r) => s + r.v, 0);
   if (c.status === 'unopposed' && rows.length) return {rows, tot, lead: rows[0].k, margin: 0, mp: 100, won: rows[0].k, unopp: true};
-  const lead = rows[0] && rows[0].v > 0 ? rows[0].k : null;
+  // A tie is not a lead (Jo): when the top two are level, nobody leads, holds or gains, and no call is made.
+  const tie = rows.length > 1 && rows[0].v > 0 && rows[0].v === rows[1].v;
+  const lead = rows[0] && rows[0].v > 0 && !tie ? rows[0].k : null;
   const margin = rows.length > 1 ? rows[0].v - rows[1].v : (rows[0]?.v || 0);
   const mp = tot ? margin / tot * 100 : 0, pcIn = Math.max(0, Math.min(100, +c.rep || 0));
   // Sanity check (Jo): the boxes-counted figure can't run far ahead of the votes. Expect at least 80% of the usual
@@ -84,7 +86,7 @@ export function res(c) {
     else if (pc >= RULES.likelyBoxes && mp >= RULES.likelyLead) call = 'likely';
     auto = !!call;
   }
-  return {rows, tot, lead, margin, mp, won: c.status === 'declared' && lead, proj: call === 'projected' && lead, likely: call === 'likely' && lead, close: call === 'close', auto};
+  return {rows, tot, lead, margin, mp, won: c.status === 'declared' && lead, proj: call === 'projected' && lead, likely: call === 'likely' && lead, close: call === 'close' || tie, tie, auto};
 }
 export const hm = d => d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
 export const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -289,6 +291,7 @@ export function shareText(c) {
   let t;
   if (r.unopp) t = `${who(r.lead)} elected unopposed`;
   else if (!r.tot) t = `Who is standing, and live results from ${S.electionDay}`;
+  else if (r.tie) t = `Tied at ${fmt(r.rows[0].v)} votes each with ${+c.rep || 0}% of ballot boxes counted`;
   else if (!r.lead) t = `Tied with ${+c.rep || 0}% of ballot boxes counted`;
   else if (r.won) t = `${who(r.lead)} wins by ${fmt(r.margin)} votes`;
   else t = `${who(r.lead)} ${r.proj ? 'projected to win' : r.likely ? 'likely to win' : 'leads'}${r.proj || r.likely ? ', ahead' : ''} by ${fmt(r.margin)} votes with ${+c.rep || 0}% of ballot boxes counted`;
