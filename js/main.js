@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1215001956';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215001956';
-import { drawMap } from './map.js?v=1215001956';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215001956';
-import { loadSheet, loadJson } from './sheet.js?v=1215001956';
+import { S, loadData } from './state.js?v=1215002141';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215002141';
+import { drawMap } from './map.js?v=1215002141';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215002141';
+import { loadSheet, loadJson } from './sheet.js?v=1215002141';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -144,7 +144,7 @@ function vdesc() {
   el.textContent = y ? `Who won in ${y[1]}: each seat in the colour of the party that won it that year. Click a seat to see the candidates and their votes.` : (VDESC[S.VIEW] || '');
 }
 vdesc();
-for (const box of ['races', 'feed', 'byes']) document.getElementById(box).addEventListener('click', e => {
+for (const box of ['races', 'feed', 'byes']) document.getElementById(box)?.addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return;
   show(b.dataset.id);
 });

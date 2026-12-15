@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215001956';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215001956';
+import { S } from './state.js?v=1215002141';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215002141';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -202,15 +202,16 @@ export function drawFeed() {
     if (e.s) { const r = res(c), k = r.lead; return {c, k, html: `<b>${esc(c.name)}</b> ${e.s === 'declared' ? 'declared' : 'projected'}: <span style="color:${P(k, c).color}">${who(c, k)} (${esc(P(k, c).short)})</span>${e.s === 'declared' ? ' wins' : ''}`, tick: true}; }
     return {c, k: e.k, html: `<b class="fg" style="color:${P(e.k, c).color}">+${fmt(e.d)}</b> for ${who(c, e.k)} <small class="fp">${esc(P(e.k, c).short)} · ${esc(c.name)}</small>`}; };
   const rows = evs.slice(0, 14).map(e => { const l = line(e); return `<button class="ev${l.tick ? ' call' : ''}" data-id="${esc(e.id)}"><span class="et">${tm(e.t)}</span>${avatar(l.c, l.k, 'av3')}<span class="ex">${l.html}</span></button>`; }).join('');
-  document.getElementById('feed').innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
+  const fd = document.getElementById('feed'); if (fd) fd.innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
   drawLastUp(evs, byId, who);
   // Ticker under the masthead: the newest dozen, scrolling
   const tk = document.getElementById('ticker'); if (!tk) return;
-  if (!evs.length) { tk.hidden = true; tk.innerHTML = ''; return; }
-  const items = evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti" href="#${slug(l.c.name)}"><span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
-  const sig = evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|');
+  // Before the first update the crawl carries plain facts about the night (Jo: the live feed sits on top as a news crawl)
+  const facts = ['Polls open Wednesday 16 December, 7 AM to 5 PM Dominica time', '21 seats · 11 for a majority', `${S.DATA.reduce((a, c) => a + Object.keys(c.cand || {}).length, 0)} candidates nominated`, 'Vote updates will scroll here as soon as counting starts', 'Tap any seat on the map for its full result'];
+  const items = !evs.length ? facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>') : evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti" href="#${slug(l.c.name)}"><span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
+  const sig = evs.length ? evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|') : 'facts';
   if (tk.dataset.sig === sig) return; tk.dataset.sig = sig; tk.hidden = false;
-  tk.innerHTML = `<span class="tlab">${S.MODE === 'demo' ? 'Demo feed' : 'Live'}</span><div class="tvp"><div class="trk">${items}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${items}<i class="tsep"></i></span></div></div>`;
+  tk.innerHTML = `<span class="tlab">${S.MODE === 'demo' ? 'Demo feed' : 'Live feed'}</span><div class="tvp"><div class="trk">${items}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${items}<i class="tsep"></i></span></div></div>`;
   const trk = tk.querySelector('.trk'); requestAnimationFrame(() => { const w = trk.scrollWidth / 2; trk.style.setProperty('--tw', `-${w}px`); trk.style.animationDuration = `${Math.max(20, w / 60)}s`; });
 }
 
