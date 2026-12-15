@@ -574,3 +574,10 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .pp-now{margin:14px 0 4px}
 .pp-26{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14px "Libre Franklin",sans-serif;cursor:pointer}
 .pp-26:hover{border-color:var(--ink)}
+/* Dominica wordmark (Jo): an outline round the letters, the first i dotted yellow, the second red */
+.word b{-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:0 0 1px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff}
+:root.light .word b{text-shadow:0 0 1px #0d3b24,1px 1px 0 #0d3b24,-1px -1px 0 #0d3b24,1px -1px 0 #0d3b24,-1px 1px 0 #0d3b24,0 2px 0 #0d3b24,0 -2px 0 #0d3b24,2px 0 0 #0d3b24,-2px 0 0 #0d3b24}
+.word .idot{position:relative;display:inline-block}
+.word .idot::after{content:"";position:absolute;width:.3em;height:.3em;border-radius:50%;left:var(--dx,.22em);top:var(--dy,.13em);box-shadow:0 0 0 1.5px #fff}
+:root.light .word .idot::after{box-shadow:0 0 0 1.5px #0d3b24}
+.word .idot.iy::after{background:#fcd116}.word .idot.ir::after{background:#e8252f}
