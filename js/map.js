@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215010105';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215010105';
-import { show } from './main.js?v=1215010105';
+import { S } from './state.js?v=1215010642';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215010642';
+import { show } from './main.js?v=1215010642';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -69,7 +69,7 @@ export function drawMap() {
       gr.attr('gradientUnits', 'userSpaceOnUse').attr('x1', x0).attr('x2', x1).attr('y1', 0).attr('y2', 0);
     }
     let at = 0;
-    for (const k of ks) { const col = S.parties[k] ? P(k).color : '#888'; gr.append('stop').attr('offset', at).attr('stop-color', col); at += +v[k] / tot; gr.append('stop').attr('offset', Math.min(at, 1)).attr('stop-color', col); }
+    for (const k of ks) { const col = S.parties[k] ? P(k, c).color : '#888'; gr.append('stop').attr('offset', at).style('stop-color', col); at += +v[k] / tot; gr.append('stop').attr('offset', Math.min(at, 1)).style('stop-color', col); }
     return `url(#${gid})`;
   };
   const fillOf = id => {
@@ -78,6 +78,7 @@ export function drawMap() {
     const r = res(c);
     if (!r.lead) return NONE;
     const pp = P(r.lead, c);
+    if (S.VIEW === 'winner' && !r.won && !r.proj) return splitFor(id, c);
     if (pp.pat && ['winner', 'flips', 'margin'].includes(S.VIEW)) {
       const own = r.won || S.VIEW === 'margin' ? `url(#${pp.pat})` : `url(#${pp.pat}-lead)`;
       return S.VIEW === 'flips' && chg(c, r).k !== 'gain' ? 'var(--hold)' : own;
