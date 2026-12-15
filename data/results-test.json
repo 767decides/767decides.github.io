@@ -15,8 +15,9 @@
     "DLP": 876,
     "UWP": 183
    },
-   "rep": 80.0,
-   "status": "projected"
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
   },
   "RNO": {
    "votes": {
@@ -39,8 +40,9 @@
     "DLP": 1640,
     "UWP": 820
    },
-   "rep": 90.0,
-   "status": "projected"
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
   },
   "SAL": {
    "votes": {
@@ -55,16 +57,72 @@
     "DLP": 1320,
     "UWP": 890
    },
-   "rep": 86.0,
-   "status": "projected"
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
   },
   "GBY": {
    "votes": {
     "DLP": 1480,
     "UWP": 610
    },
-   "rep": 88.0,
-   "status": "projected"
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
+  },
+  "PXB": {
+   "votes": {
+    "DLP": 1650,
+    "UWP": 540
+   },
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
+  },
+  "COL": {
+   "votes": {
+    "DLP": 1420,
+    "UWP": 780
+   },
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
+  },
+  "SOU": {
+   "votes": {
+    "DLP": 1310,
+    "UWP": 690
+   },
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
+  },
+  "STJ": {
+   "votes": {
+    "DLP": 1580,
+    "UWP": 960
+   },
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
+  },
+  "LPL": {
+   "votes": {
+    "DLP": 1240,
+    "UWP": 1010
+   },
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
+  },
+  "PSV": {
+   "votes": {
+    "DLP": 1190,
+    "UWP": 420
+   },
+   "rep": 100,
+   "status": "declared",
+   "called": "16:08"
   }
  },
  "feed": [
@@ -215,7 +273,129 @@
    "t": "16:04",
    "id": "MAH",
    "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "VCS",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "POR",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "RCE",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "GBY",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "PXB",
+   "k": "DLP",
+   "d": 1650
+  },
+  {
+   "t": "16:08",
+   "id": "PXB",
+   "k": "UWP",
+   "d": 540
+  },
+  {
+   "t": "16:08",
+   "id": "PXB",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "COL",
+   "k": "DLP",
+   "d": 1420
+  },
+  {
+   "t": "16:08",
+   "id": "COL",
+   "k": "UWP",
+   "d": 780
+  },
+  {
+   "t": "16:08",
+   "id": "COL",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "SOU",
+   "k": "DLP",
+   "d": 1310
+  },
+  {
+   "t": "16:08",
+   "id": "SOU",
+   "k": "UWP",
+   "d": 690
+  },
+  {
+   "t": "16:08",
+   "id": "SOU",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "STJ",
+   "k": "DLP",
+   "d": 1580
+  },
+  {
+   "t": "16:08",
+   "id": "STJ",
+   "k": "UWP",
+   "d": 960
+  },
+  {
+   "t": "16:08",
+   "id": "STJ",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "LPL",
+   "k": "DLP",
+   "d": 1240
+  },
+  {
+   "t": "16:08",
+   "id": "LPL",
+   "k": "UWP",
+   "d": 1010
+  },
+  {
+   "t": "16:08",
+   "id": "LPL",
+   "s": "declared"
+  },
+  {
+   "t": "16:08",
+   "id": "PSV",
+   "k": "DLP",
+   "d": 1190
+  },
+  {
+   "t": "16:08",
+   "id": "PSV",
+   "k": "UWP",
+   "d": 420
+  },
+  {
+   "t": "16:08",
+   "id": "PSV",
+   "s": "declared"
   }
  ],
- "updated": "4:04 PM"
+ "updated": "4:08 PM"
 }
