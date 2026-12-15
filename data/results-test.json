@@ -1,6 +1,27 @@
 {
  "note": "TEST RUN data, shown only with ?test",
- "seats": {},
- "feed": [],
- "updated": "1:02 AM"
+ "seats": {
+  "MAH": {
+   "votes": {
+    "DLP": 200,
+    "IND": 100
+   },
+   "status": "counting"
+  }
+ },
+ "feed": [
+  {
+   "t": "01:04",
+   "id": "MAH",
+   "k": "DLP",
+   "d": 200
+  },
+  {
+   "t": "01:04",
+   "id": "MAH",
+   "k": "IND",
+   "d": 100
+  }
+ ],
+ "updated": "1:04 AM"
 }
