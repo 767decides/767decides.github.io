@@ -673,3 +673,6 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 @keyframes thshine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
 @keyframes thbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media(max-width:620px){.thk{display:none}.thin{white-space:normal;font-size:13px;line-height:1.15;padding:0 10px}}
+/* Jo, 15 Dec: big seat numbers include projected seats, split underneath */
+.wp{display:block;margin:2px 0 4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
+.wp b{font-size:15px}

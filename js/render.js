@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215052706';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052706';
+import { S } from './state.js?v=1215052830';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052830';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -60,9 +60,9 @@ export function drawScore() {
     const why = [g.length ? 'gained ' + g.join(', ') : '', l.length ? 'lost ' + l.join(', ') : ''].filter(Boolean).join('; ');
     return `${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'} seat${Math.abs(d) === 1 ? '' : 's'} since ${BASE} (${esc(why)})<br>`; };
   const subOf = k => allVotes
-    ? `${moved(k)}${cu(pct(k), 1, 'vp' + k)}% of the vote (${ch(k)})${projs[k] ? `<br>Projected in ${projs[k]}` : ''}${leads[k] ? `<br>Leading in ${leads[k]}` : ''}<small>${BASE}: ${s19[k] || 0} seats · ${pct19(k).toFixed(1)}%<br>${t22(k)}<br>${tOld(k)}</small>`
+    ? `${moved(k)}${cu(pct(k), 1, 'vp' + k)}% of the vote (${ch(k)})${leads[k] ? `<br>Leading in ${leads[k]}` : ''}<small>${BASE}: ${s19[k] || 0} seats · ${pct19(k).toFixed(1)}%<br>${t22(k)}<br>${tOld(k)}</small>`
     : `${BASE}: ${s19[k] || 0} seats<br>${pct19(k).toFixed(1)}% of the vote<small>${t22(k)}<br>${tOld(k)}</small>`;
-  const flank = k => k ? `<span class="big" style="color:${P(k).color}">${cu(seats[k] || 0, 0, 'seat' + k)}</span><span class="pn" style="color:${P(k).color}">${win === k ? fwName(esc(P(k).short)) : esc(P(k).short)}${win === k ? ' <span class="ok">' + CHECK + '</span>' : projWin === k ? ' <span class="ok projk">' + CHECK + '</span>' : ''}</span>${projWin === k ? '<span class="projb">Projected winner</span>' : ''}<span class="full">${esc(P(k).name)}</span><span class="fsub">${subOf(k)}</span>` : '';
+  const flank = k => k ? `<span class="big" style="color:${P(k).color}">${cu((seats[k] || 0) + (projs[k] || 0), 0, 'seat' + k)}</span>${projs[k] ? `<span class="wp"><b>${seats[k] || 0}</b> won · <b>${projs[k]}</b> projected</span>` : ''}<span class="pn" style="color:${P(k).color}">${win === k ? fwName(esc(P(k).short)) : esc(P(k).short)}${win === k ? ' <span class="ok">' + CHECK + '</span>' : projWin === k ? ' <span class="ok projk">' + CHECK + '</span>' : ''}</span>${projWin === k ? '<span class="projb">Projected winner</span>' : ''}<span class="full">${esc(P(k).name)}</span><span class="fsub">${subOf(k)}</span>` : '';
   // Overall call (Jo): built only from counted results, same neutral rules as each seat
   { const gb = document.getElementById('govb'), gk = win || projWin;
     if (gb) { gb.hidden = !gk;
@@ -72,7 +72,7 @@ export function drawScore() {
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);
   document.getElementById('flankR').innerHTML = flank(Rt);
-  document.getElementById('others').innerHTML = others.map(k => `<span><i style="background:${P(k).bg}"></i><b>${esc(P(k).short)}</b> ${cu(seats[k] || 0, 0, 'os' + k)} seat${(seats[k] || 0) === 1 ? '' : 's'}${leads[k] || projs[k] ? ` · ahead in ${(leads[k] || 0) + (projs[k] || 0)}` : ''}${allVotes ? ` · ${cu(pct(k), 1, 'op' + k)}% of the vote` : ''}</span>`).join('');
+  document.getElementById('others').innerHTML = others.map(k => `<span><i style="background:${P(k).bg}"></i><b>${esc(P(k).short)}</b> ${cu((seats[k] || 0) + (projs[k] || 0), 0, 'os' + k)} seat${(seats[k] || 0) + (projs[k] || 0) === 1 ? '' : 's'}${projs[k] ? ` (${seats[k] || 0} won · ${projs[k]} projected)` : ''}${leads[k] ? ` · ahead in ${leads[k]}` : ''}${allVotes ? ` · ${cu(pct(k), 1, 'op' + k)}% of the vote` : ''}</span>`).join('');
   document.getElementById('mk').innerHTML = `<div style="left:${(MAJ - .5) / SEATS * 100}%">${midTxt}</div>`;
 
   // won: solid; projected: lighter solid; leading: stripes
