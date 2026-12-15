@@ -642,3 +642,15 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 :root.light .ti.tbrk{background:rgba(0,0,0,.07);box-shadow:inset 0 0 0 1.5px #111;color:#111}
 .lastup{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .lastup .lul{color:var(--ink)}
+/* Jo, 15 Dec: plain close X inside the card, and one combined card for several calls at once */
+.cxx{top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;font-size:20px;line-height:36px;padding:0;color:var(--mute);border-radius:8px;z-index:2}
+.cxx:hover{color:var(--ink);background:var(--soft)}
+.callx.multi{border-color:var(--ink)}
+.cxm{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:min(46vh,360px);overflow:auto}
+.cxr{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;border-left:4px solid var(--pc);background:var(--soft);color:var(--ink);text-decoration:none}
+.cxr .hav{width:44px;height:44px;flex:none}
+.cxr span{display:flex;flex-direction:column;line-height:1.2}
+.cxr small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.cxr b{font:700 17px "Source Serif 4",serif}.cxr em{font-style:normal;font-size:13px}
+.cxr i{font-style:normal;font-size:13px;color:var(--mute)}
+.callx.multi .cxk{color:var(--bg)}

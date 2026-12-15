@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1215050818';
+import { S } from './state.js?v=1215051414';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -67,7 +67,12 @@ export function res(c) {
   if (c.status === 'unopposed' && rows.length) return {rows, tot, lead: rows[0].k, margin: 0, mp: 100, won: rows[0].k, unopp: true};
   const lead = rows[0] && rows[0].v > 0 ? rows[0].k : null;
   const margin = rows.length > 1 ? rows[0].v - rows[1].v : (rows[0]?.v || 0);
-  const mp = tot ? margin / tot * 100 : 0, pc = Math.max(0, Math.min(100, +c.rep || 0));
+  const mp = tot ? margin / tot * 100 : 0, pcIn = Math.max(0, Math.min(100, +c.rep || 0));
+  // Sanity check (Jo): the boxes-counted figure can't run far ahead of the votes. Expect at least 80% of the usual
+  // turnout (average of the 2014 and 2019 totals); with fewer votes than that, treat the count as that far along.
+  const past = [c.p19, c.p14].map(o => o ? Object.values(o).reduce((a, b) => a + (+b || 0), 0) : 0).filter(Boolean);
+  const expect = past.length ? .8 * past.reduce((a, b) => a + b, 0) / past.length : 0;
+  const pc = expect && c.status === 'counting' ? Math.min(pcIn, tot / expect * 100) : pcIn;
   let call = c.status === 'projected' ? 'projected' : c.status === 'likely' ? 'likely' : c.status === 'close' ? 'close' : '';
   let auto = false;
   if (c.status === 'counting' && lead && tot) {

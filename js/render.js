@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215050818';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215050818';
+import { S } from './state.js?v=1215051414';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215051414';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -355,6 +355,19 @@ function callAlerts(who) {
     if (callInit && st && st !== was) fresh.push({c, r, st});
   }
   if (!callInit) { if (S.sheetLoads || S.MODE === 'demo') callInit = true; else callSeen.clear(); return; } // baseline = first real data read, not the empty page
+  // Several calls in one update (Jo): one combined card instead of a stack that covers the page
+  if (fresh.length > 1) {
+    const el = document.createElement('div'), nd = fresh.filter(f => f.st === 'declared').length, np = fresh.length - nd;
+    const kind = nd && np ? 'calls' : nd ? 'seats declared' : 'projections';
+    el.className = 'callx multi'; el.style.setProperty('--pc', 'var(--ink)'); el.setAttribute('role', 'alert');
+    el.innerHTML = `<button class="cxx" type="button" aria-label="Close">✕</button><span class="cxk">${fresh.length} new ${kind}</span><div class="cxm">` +
+      fresh.map(({c, r, st}) => { const k = r.won || r.proj, p = P(k, c); return `<a class="cxr" href="#${slug(c.name)}" style="--pc:${p.color}">${avatar(c, k, 'hav')}<span><small>${esc(c.name)}</small><b>${who(c, k)} <em style="color:${p.color}">(${esc(p.short)})</em></b><i>${st === 'declared' ? 'Wins the seat' : 'Projected to win'}</i></span></a>`; }).join('') +
+      `</div><i class="cxt"></i>`;
+    box.prepend(el); while (box.children.length > 2) box.lastElementChild.remove();
+    const kill = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
+    el.querySelector('.cxx').onclick = kill; el.querySelectorAll('.cxr').forEach(a => a.addEventListener('click', kill));
+    setTimeout(kill, 90000); return;
+  }
   for (const {c, r, st} of fresh) {
     const k = r.won || r.proj, p = P(k, c), el = document.createElement('div');
     el.className = 'callx ' + st; el.style.setProperty('--pc', p.color); el.setAttribute('role', 'alert');
@@ -362,7 +375,7 @@ function callAlerts(who) {
       <div class="cxb">${avatar(c, k, 'hav')}<div><b class="cxs">${esc(c.name)}</b><span class="cxn">${fwName(who(c, k))} <em style="color:${p.color}">(${esc(p.short)})</em></span><span class="cxw">${st === 'declared' ? 'wins the seat' : 'is projected to win'}</span></div></div>
       <a class="cxl" href="#${slug(c.name)}">See the full result ›</a><i class="cxt"></i>`;
     box.prepend(el);
-    while (box.children.length > 3) box.lastElementChild.remove();
+    while (box.children.length > 2) box.lastElementChild.remove();
     const kill = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
     el.querySelector('.cxx').onclick = kill; el.querySelector('.cxl').addEventListener('click', kill);
     setTimeout(kill, 90000);

@@ -105,6 +105,7 @@ The site calls a seat automatically while it is counting (status `counting`), us
 
 - **Projected** when the leader's margin is bigger than all the votes still to count could close. Votes still to count = registered voters minus votes counted (if `registered_voters` is filled in), or the votes still expected from ballot boxes not yet counted (once at least 20% of boxes are in, estimated from `counted_percent`).
 - **Projected** also when at least 75% of ballot boxes are counted and the leader is 10 or more points ahead.
+- **Sanity check:** the counted percent can't run ahead of the votes. Each seat expects at least 80% of its usual turnout (the average of its 2014 and 2019 totals). If fewer votes than that are in, the count is treated as only that far along. For example, 800 votes in Mahaut (about 4,000 usual) counts as about 25%, even if the boxes figure says 80%.
 - **Likely** when at least 25% of ballot boxes are counted and the leader is 5 or more points ahead.
 
 What you type in the Sheet's `status` column always wins over the automatic call:
