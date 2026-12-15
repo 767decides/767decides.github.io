@@ -720,3 +720,17 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 @keyframes gsh{from{background-position:100% 0}to{background-position:-150% 0}}
 @keyframes govglow{from{box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 0 0 transparent}to{box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 26px 2px color-mix(in srgb,var(--gc) 45%,transparent)}}
 @media(max-width:620px){.govb{padding:14px 14px 12px 20px}.gline{margin:8px -14px 0 -20px;padding:7px 14px 7px 20px}.govb .gsub{font-size:12px}}
+/* ballot X in green (Jo, 15 Dec) */
+.gchk rect,.gchk path{stroke:#22c55e}
+.gchk path{filter:drop-shadow(0 0 8px rgba(34,197,94,.7))}
+:root.light .gchk rect,:root.light .gchk path{stroke:#15803d}
+/* then the X turns into a check: green box, black check (Jo, 15 Dec) */
+.gchk .gx1,.gchk .gx2{animation:gchk .3s cubic-bezier(.6,0,.3,1) .95s forwards,gxout .35s ease-in 2.1s forwards}
+.gchk .gx2{animation-delay:1.3s,2.1s}
+.gchk .gbx{animation:gchk .6s ease-out .3s forwards,gbfill .4s ease-out 2.2s forwards}
+.gchk .gck{stroke:#111 !important;stroke-width:7;stroke-dasharray:50;stroke-dashoffset:50;filter:none;animation:gchk .45s cubic-bezier(.6,0,.3,1) 2.45s forwards}
+@keyframes gxout{to{opacity:0;transform:scale(.4)}}
+@keyframes gbfill{to{fill:#22c55e;filter:drop-shadow(0 0 12px rgba(34,197,94,.6))}}
+.gchk path{transform-box:fill-box;transform-origin:center}
+:root.light .gchk .gbx{animation:gchk .6s ease-out .3s forwards,gbfilll .4s ease-out 2.2s forwards}
+@keyframes gbfilll{to{fill:#16a34a}}
