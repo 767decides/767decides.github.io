@@ -7,8 +7,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1215175304';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215175304';
+import { S } from './state.js?v=1215200037';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215200037';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -446,7 +446,11 @@ function callAlerts(who, evs = []) {
   seatI = 0; drawSeatB(who);
 }
 let seatQ = [], seatI = 0, seatTimer = 0;
-document.addEventListener('click', e => { const x = e.target.closest('#seatb .sbx'); if (!x) return; e.preventDefault(); e.stopPropagation(); seatQ = []; clearTimeout(seatTimer); const el = document.getElementById('seatb'); el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); el.innerHTML = ''; }, 400); }, true);
+// Close the seat banner (Jo): its X, or any click outside it. A click outside still does what it was for.
+document.addEventListener('click', e => { const el = document.getElementById('seatb'); if (!el || el.hidden || el.classList.contains('out')) return;
+  const x = e.target.closest('#seatb .sbx'); if (!x && el.contains(e.target)) return;
+  if (x) { e.preventDefault(); e.stopPropagation(); }
+  seatQ = []; clearTimeout(seatTimer); el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); el.innerHTML = ''; }, 400); }, true);
 const BALLOT = '<svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg>';
 // Jo: like a real ballot paper, the party's symbol with the box beside it: X marked, then it turns into the tick
 const ballot = (c, k) => { const d = SYMS[symOf(c, k)]; if (!d) return BALLOT;
