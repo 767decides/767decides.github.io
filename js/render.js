@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215055805';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215055805';
+import { S } from './state.js?v=1215060143';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215060143';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -68,7 +68,7 @@ export function drawScore() {
     if (gb) { gb.hidden = !gk;
       if (gk) { const key = `${gk}:${win ? 'w' : 'p'}`; if (gb.dataset.k !== key) { gb.dataset.k = key; gb.style.setProperty('--gc', P(gk).color);
         gb.classList.toggle('gproj', !win); const pn = `<span class="gsh">${esc(P(gk).short)}</span>`;
-        gb.innerHTML = `<span class="gtag">${win ? 'Result' : 'Projection'}${win ? '' : '<i class="grip"></i><i class="grip"></i><i class="grip"></i>'}</span><b class="gbt">${win ? fwName(pn) : pn} ${win ? 'wins a majority and will form the government' : 'projected to form the government'}</b><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed for a majority · Unofficial`}</span>`;
+        gb.innerHTML = `<div class="gtop"><b class="gname">${win ? fwName(pn) : pn}</b><svg class="gchk" viewBox="0 0 60 48" aria-hidden="true"><path d="M5 26 L22 42 L55 6"/></svg></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div><div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}</span></div>`;
         gb.classList.remove('pop'); void gb.offsetWidth; gb.classList.add('pop'); } }
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);

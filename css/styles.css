@@ -698,19 +698,22 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .thn{flex:none;font-size:11px;font-weight:700;opacity:.85;padding:2px 7px;border:1px solid rgba(255,255,255,.6);border-radius:10px}
 @keyframes thsw{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
 @media(max-width:620px){.thin{white-space:nowrap}.thslot{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
-/* overall call banner (Jo: must fit the site): dark card, party colour as accent */
-.govb{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 16px;padding:18px 22px 18px 26px;border-radius:14px;background:var(--soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--gc) 55%,var(--line));box-shadow:0 10px 34px rgba(0,0,0,.35)}
-.govb::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--gc)}
-.gtag{position:relative;grid-row:span 2;align-self:center;padding:5px 12px;border-radius:999px;background:var(--gc);color:#fff;font:900 13px "Libre Franklin",sans-serif;text-transform:uppercase;letter-spacing:.12em}
-.govb b.gbt{position:relative;font:700 clamp(20px,3vw,32px)/1.12 "Source Serif 4",Georgia,serif;letter-spacing:.01em;text-transform:uppercase}
-.govb .gsh{color:var(--gc);font-weight:800;font-size:inherit;opacity:1}
-.govb .gsub{position:relative;font-size:14px;color:var(--mute);opacity:1}
+/* overall call banner (Jo, 15 Dec): TV-style projection graphic in our own look */
+.govb{position:relative;overflow:hidden;display:block;padding:18px 24px 14px 28px;border-radius:14px;background:var(--soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--gc) 55%,var(--line));box-shadow:0 10px 34px rgba(0,0,0,.35)}
+.govb::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--gc)}
+.gtop{position:relative;display:flex;align-items:center;gap:14px}
+.govb .gname{font:900 clamp(56px,9vw,104px)/.9 "Libre Franklin",sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.govb .gsh{color:var(--gc);font-size:inherit;opacity:1}
+.gchk{width:clamp(52px,8vw,92px);height:auto;flex:none;overflow:visible}
+.gchk path{fill:none;stroke:var(--ink);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:gchk .8s cubic-bezier(.6,0,.3,1) .5s forwards;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--gc) 70%,transparent))}
+@keyframes gchk{to{stroke-dashoffset:0}}
+.gline{position:relative;margin:10px -24px 0 -28px;padding:8px 24px 8px 28px;background:color-mix(in srgb,var(--gc) 22%,var(--bg));border-top:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--gc) 45%,transparent);font:800 clamp(20px,3.2vw,34px)/1.1 "Libre Franklin",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--ink)}
+.gfoot{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px}
+.gtag{font:800 11px "Libre Franklin",sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--ink)}
+.govb .gsub{font-size:13px;color:var(--mute);opacity:1}
 .govb.gproj{animation:govin .7s cubic-bezier(.2,1.4,.4,1),govglow 1.6s ease-in-out .7s infinite alternate}
-.govb.gproj::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--gc) 22%,transparent) 50%,transparent 65%);transform:translateX(-100%);animation:thshine 3.4s ease-in-out infinite}
+.govb.gproj::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);transform:translateX(-100%);animation:thshine 3.4s ease-in-out infinite}
 .govb.gproj .gsh{background:linear-gradient(90deg,var(--gc) 0 35%,color-mix(in srgb,var(--gc) 35%,#fff) 50%,var(--gc) 65% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gsh 2.6s linear infinite}
-.grip{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid var(--gc);opacity:0;animation:grip 2.4s ease-out 3 forwards;pointer-events:none}
-.grip:nth-of-type(2){animation-delay:.8s}.grip:nth-of-type(3){animation-delay:1.6s}
-@keyframes grip{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(4.5)}}
 @keyframes gsh{from{background-position:100% 0}to{background-position:-150% 0}}
 @keyframes govglow{from{box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 0 0 transparent}to{box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 26px 2px color-mix(in srgb,var(--gc) 45%,transparent)}}
-@media(max-width:620px){.govb{grid-template-columns:1fr;padding:14px 14px 14px 20px}.gtag{grid-row:auto;justify-self:start}.govb .gsub{font-size:13px}}
+@media(max-width:620px){.govb{padding:14px 14px 12px 20px}.gline{margin:8px -14px 0 -20px;padding:7px 14px 7px 20px}.govb .gsub{font-size:12px}}
