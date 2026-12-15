@@ -7,8 +7,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1215173338';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215173338';
+import { S } from './state.js?v=1215174856';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215174856';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -247,7 +247,7 @@ export function drawFeed() {
       const cols = [...new Set(fresh.map(e => P(res(byId[e.id]).lead, byId[e.id]).color))], n = fresh.length;
       hold = {until: Date.now() + 60000, col: cols.length === 1 ? cols[0] : '', tag: fresh.every(e => e.s === 'declared') ? (n > 1 ? `${n} winners declared` : 'Declared winner') : n > 1 ? `${n} projected winners` : 'Projected winner', items: fresh.map(one)};
       hold.html = hold.tag + hold.items.map(x => x.html).join('');
-      clearTimeout(holdTimer); holdTimer = setTimeout(() => { hold = null; const t = document.getElementById('ticker'); t && tickHold(t); }, 60000);
+      clearTimeout(holdTimer); holdTimer = setTimeout(endHold, 60000);
     } }
   const sig = evs.length ? evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|') : 'facts';
   if (tk.dataset.sig === sig) { tickHold(tk); return; } tk.dataset.sig = sig; tk.hidden = false;
@@ -257,7 +257,20 @@ export function drawFeed() {
 }
 
 let hold = null, holdTimer = 0, holdInit = false; const holdSeen = new Set();
+// Tabbed out (Jo): the hold and the seat banner only count down while the page is on screen
+function endHold() { if (document.hidden) return; if (hold && Date.now() < hold.until) { holdTimer = setTimeout(endHold, hold.until - Date.now()); return; } hold = null; const t = document.getElementById('ticker'); t && tickHold(t); }
+let hidAt = 0, lastWho = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hidAt = Date.now(); return; }
+  const d = hidAt ? Date.now() - hidAt : 0; hidAt = 0; const now = Date.now();
+  const cap = (u, max) => Math.min(u + d, now + max);
+  if (hold) { hold.until = cap(hold.until, 60000); clearTimeout(holdTimer); holdTimer = setTimeout(endHold, hold.until - now); }
+  const t = document.getElementById('ticker'); if (t) { const el = t.querySelector('.thold'); if (el) el.dataset.h = ''; tickHold(t); }
+  seatQ.forEach(x => { x.until = cap(x.until, 120000); });
+  if (lastWho) { clearTimeout(seatTimer); seatI = 0; const b = document.getElementById('seatb'); if (b) b.dataset.k = ''; drawSeatB(lastWho); }
+});
 function tickHold(tk) {
+  if (document.hidden) return;
   const vp = tk.querySelector('.tvp'); if (!vp) return;
   let el = vp.querySelector('.thold');
   if (!hold || Date.now() > hold.until) { if (el) { clearInterval(el._rot); el.classList.add('out'); setTimeout(() => el.remove(), 500); } tk.classList.remove('held'); return; }
@@ -393,6 +406,7 @@ const SEENK = 'calls-seen' + (new URLSearchParams(location.search).has('test') ?
 const seenCalls = (() => { try { return new Set(JSON.parse(localStorage.getItem(SEENK) || '[]')); } catch { return new Set(); } })();
 const markSeen = keys => { keys.forEach(k => seenCalls.add(k)); try { localStorage.setItem(SEENK, JSON.stringify([...seenCalls].slice(-200))); } catch {} };
 function callAlerts(who, evs = []) {
+  lastWho = who;
   const box = document.getElementById('calls'); if (!box) return;
   let fresh = [];
   for (const c of S.DATA) {
@@ -421,6 +435,7 @@ function callAlerts(who, evs = []) {
   seatI = 0; drawSeatB(who);
 }
 let seatQ = [], seatI = 0, seatTimer = 0;
+document.addEventListener('click', e => { const x = e.target.closest('#seatb .sbx'); if (!x) return; e.preventDefault(); e.stopPropagation(); seatQ = []; clearTimeout(seatTimer); const el = document.getElementById('seatb'); el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); el.innerHTML = ''; }, 400); }, true);
 const BALLOT = '<svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg>';
 // Jo: like a real ballot paper, the party's symbol with the box beside it: X marked, then it turns into the tick
 const ballot = (c, k) => { const d = SYMS[symOf(c, k)]; if (!d) return BALLOT;
@@ -428,13 +443,16 @@ const ballot = (c, k) => { const d = SYMS[symOf(c, k)]; if (!d) return BALLOT;
 function drawSeatB(who) {
   const el = document.getElementById('seatb'); if (!el) return;
   clearTimeout(seatTimer);
+  if (document.hidden) return; // tabbed out: keep the queue and its time left until the page is back on screen
+  // Jo: the banner sits on the map itself, compact, so the map stays in view
+  const mb = document.querySelector('#map-card .mapbox'); if (mb && el.parentNode !== mb) { mb.prepend(el); el.classList.add('onmap'); }
   const now = Date.now(); seatQ = seatQ.filter(x => x.until > now);
   if (!seatQ.length) { if (!el.hidden) { el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); el.innerHTML = ''; }, 400); } return; }
   if (seatI >= seatQ.length) seatI = 0;
   const {c, r, st} = seatQ[seatI], k = r.won || r.proj, p = P(k, c), dec = st === 'declared', n = seatQ.length;
   const nm = `<span class="gsh">${who(c, k)}</span>`;
   el.hidden = false; el.style.setProperty('--gc', p.color); el.classList.toggle('gproj', !dec);
-  el.innerHTML = `<div class="gtop">${avatar(c, k, 'hav sbav')}<span class="gnw"><span class="gnr"><b class="gname sbn">${dec ? fwName(nm) : nm}</b>${ballot(c, k)}</span><small class="gpf">(${esc(p.name)})</small></span><a class="gmap" href="#${slug(c.name)}">See the seat <span aria-hidden="true">›</span></a></div><div class="gline">${dec ? 'Wins' : 'Projected winner in'} ${esc(c.name)}</div><div class="gfoot"><span class="gtag">767 Decides ${dec ? 'result' : 'projection'}</span>${dec ? '' : '<span class="gsub">Unofficial</span>'}${n > 1 ? `<span class="sbc">${seatI + 1} of ${n}</span>` : ''}</div><i class="sbt" style="animation-duration:${Math.max(1, (seatQ[seatI].until - now) / 1000)}s"></i>`;
+  el.innerHTML = `<div class="gtop">${avatar(c, k, 'hav sbav')}<span class="gnw"><span class="gnr"><b class="gname sbn">${dec ? fwName(nm) : nm}</b>${ballot(c, k)}</span><small class="gpf">(${esc(p.name)})</small></span><a class="gmap" href="#${slug(c.name)}">See the seat <span aria-hidden="true">›</span></a><button type="button" class="sbx" aria-label="Close">×</button></div><div class="gline">${dec ? 'Wins' : 'Projected winner in'} ${esc(c.name)}</div><div class="gfoot"><span class="gtag">767 Decides ${dec ? 'result' : 'projection'}</span>${dec ? '' : '<span class="gsub">Unofficial</span>'}${n > 1 ? `<span class="sbc">${seatI + 1} of ${n}</span>` : ''}</div><i class="sbt" style="animation-duration:${Math.max(1, (seatQ[seatI].until - now) / 1000)}s"></i>`;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   const next = Math.min(n > 1 ? 6000 : Infinity, seatQ[seatI].until - now);
   seatTimer = setTimeout(() => { seatI++; drawSeatB(who); }, Math.max(500, next));

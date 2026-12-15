@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1215173338';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215173338';
-import { drawMap } from './map.js?v=1215173338';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215173338';
-import { loadSheet, loadJson } from './sheet.js?v=1215173338';
+import { S, loadData } from './state.js?v=1215174856';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215174856';
+import { drawMap } from './map.js?v=1215174856';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215174856';
+import { loadSheet, loadJson } from './sheet.js?v=1215174856';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
