@@ -16,6 +16,14 @@
    },
    "rep": 80.0,
    "status": "projected"
+  },
+  "RNO": {
+   "votes": {
+    "DLP": 640,
+    "UWP": 1180
+   },
+   "rep": 85.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -47,7 +55,24 @@
    "t": "13:09",
    "id": "VCS",
    "s": "projected"
+  },
+  {
+   "t": "13:32",
+   "id": "RNO",
+   "k": "DLP",
+   "d": 640
+  },
+  {
+   "t": "13:32",
+   "id": "RNO",
+   "k": "UWP",
+   "d": 1180
+  },
+  {
+   "t": "13:32",
+   "id": "RNO",
+   "s": "projected"
   }
  ],
- "updated": "1:09 PM"
+ "updated": "1:32 PM"
 }
