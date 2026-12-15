@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1215005307';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215005307';
-import { drawMap } from './map.js?v=1215005307';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215005307';
-import { loadSheet, loadJson } from './sheet.js?v=1215005307';
+import { S, loadData } from './state.js?v=1215005424';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215005424';
+import { drawMap } from './map.js?v=1215005424';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215005424';
+import { loadSheet, loadJson } from './sheet.js?v=1215005424';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -132,7 +132,7 @@ document.getElementById('views').addEventListener('click', e => {
 });
 // One plain sentence under the tabs saying what the chosen map shows (Jo)
 const VDESC = {
-  winner: 'Live Map: each seat in the colour of the party that is ahead. Solid means won or projected to win; lighter means still counting.',
+  winner: 'Live Map: each seat in the colour of the party that is ahead. Solid means won or projected to win. While counting, the colour gets deeper the further ahead the party is, and stays pale in a close race.',
   flips: 'Flips: seats that changed hands since 2019 are coloured by the party that took them. Grey seats stayed with the same party.',
   margin: 'Margin: how far ahead the leader is. The deeper the colour, the bigger the lead; pale seats are close.',
   swing: 'Swing: how much each seat moved since 2019. Coloured by the party that gained ground, comparing only DLP and UWP votes. Deeper colour means a bigger move.',
