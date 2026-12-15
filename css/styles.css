@@ -754,3 +754,9 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .gpf{margin-top:6px;font:600 clamp(13px,1.5vw,16px)/1.2 "Libre Franklin",sans-serif;color:var(--mute);letter-spacing:.01em}
 .seatb .gnw{flex:0 1 auto}
 a.gmap{text-decoration:none}
+/* check sits in line with the big name (Jo, 15 Dec) */
+.gnr{display:flex;align-items:center;gap:14px;min-width:0}
+.seatb .gnw{flex:1 1 auto}
+@media(max-width:620px){.seatb .gnr .gname.sbn{flex:0 1 auto}}
+@media(max-width:620px){.seatb .gnw{flex:1 1 0;min-width:0}.seatb .sbav{width:60px;height:60px}.seatb .gmap{order:3}.seatb .gnr{gap:10px}}
+@media(max-width:620px){.seatb .gmap{flex:0 0 auto;margin-left:70px}.seatb .gtop{row-gap:10px}.seatb .gtop::after{content:"";order:2;flex-basis:100%}.seatb .gname.sbn{font-size:26px}.seatb .gchk{width:38px}}
