@@ -581,3 +581,6 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .word .idot::after{content:"";position:absolute;width:.3em;height:.3em;border-radius:50%;left:var(--dx,.22em);top:var(--dy,.13em);box-shadow:0 0 0 1.5px #fff}
 :root.light .word .idot::after{box-shadow:0 0 0 1.5px #0d3b24}
 .word .idot.iy::after{background:#fcd116}.word .idot.ir::after{background:#e8252f}
+/* "ELECTION 2026" in flag colours (Jo): ELE green, CTI yellow, ON white (black in light mode), 2026 red */
+.word .e1{color:#1fb25a}.word .e2{color:#fcd116}.word .e3{color:#fff}.word .e4{color:#e8252f}
+:root.light .word .e1{color:#00843d}:root.light .word .e2{color:#c9a400}:root.light .word .e3{color:#111}:root.light .word .e4{color:#d41c30}
