@@ -1,65 +1,6 @@
 {
  "note": "TEST RUN data, shown only with ?test",
- "seats": {
-  "POR": {
-   "votes": {
-    "DLP": 420,
-    "UWP": 310
-   },
-   "rep": 25.0,
-   "status": "counting"
-  },
-  "MAH": {
-   "votes": {
-    "DLP": 1480,
-    "IND": 910
-   },
-   "rep": 80.0,
-   "status": "projected"
-  }
- },
- "feed": [
-  {
-   "t": "20:27",
-   "id": "POR",
-   "k": "DLP",
-   "d": 420
-  },
-  {
-   "t": "20:27",
-   "id": "POR",
-   "k": "UWP",
-   "d": 310
-  },
-  {
-   "t": "20:27",
-   "id": "MAH",
-   "k": "DLP",
-   "d": 600
-  },
-  {
-   "t": "20:27",
-   "id": "MAH",
-   "k": "IND",
-   "d": 540
-  },
-  {
-   "t": "20:29",
-   "id": "MAH",
-   "k": "DLP",
-   "d": 880
-  },
-  {
-   "t": "20:29",
-   "id": "MAH",
-   "k": "IND",
-   "d": 370
-  },
-  {
-   "t": "20:29",
-   "id": "MAH",
-   "s": "projected"
-  }
- ],
- "updated": "8:29 PM"
+ "seats": {},
+ "feed": [],
+ "updated": "8:31 PM"
 }
