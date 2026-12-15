@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215005424';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215005424';
-import { show } from './main.js?v=1215005424';
+import { S } from './state.js?v=1215005830';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215005830';
+import { show } from './main.js?v=1215005830';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -70,7 +70,7 @@ export function drawMap() {
     if (YR) return 1;
     const r = res(c);
     if (S.VIEW === 'margin') return .22 + .78 * Math.min(r.mp / 30, 1);
-    if (S.VIEW === 'winner' && !r.won && !r.proj && r.lead) return .15 + .5 * Math.min((r.mp || 0) / 20, 1); // counting (Jo): deeper the further ahead
+    if (S.VIEW === 'winner' && !r.won && !r.proj && r.lead) return .12 + .58 * Math.min((r.mp || 0) / 50, 1); // counting (Jo): deeper the further ahead
     if (S.VIEW === 'turnout') return c.reg ? .12 + .88 * Math.max(0, Math.min((r.tot / c.reg - .4) / .3, 1)) : .1;
     if (S.VIEW === 'swing') { const w = swing(c); return w ? .15 + .85 * Math.min(Math.abs(w.v) / 12, 1) : 1; }
     return 1;
