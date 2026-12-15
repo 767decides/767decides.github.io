@@ -11,11 +11,11 @@
   },
   "MAH": {
    "votes": {
-    "DLP": 600,
-    "IND": 540
+    "DLP": 1480,
+    "IND": 910
    },
-   "rep": 30.0,
-   "status": "counting"
+   "rep": 80.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -42,7 +42,24 @@
    "id": "MAH",
    "k": "IND",
    "d": 540
+  },
+  {
+   "t": "20:29",
+   "id": "MAH",
+   "k": "DLP",
+   "d": 880
+  },
+  {
+   "t": "20:29",
+   "id": "MAH",
+   "k": "IND",
+   "d": 370
+  },
+  {
+   "t": "20:29",
+   "id": "MAH",
+   "s": "projected"
   }
  ],
- "updated": "8:27 PM"
+ "updated": "8:29 PM"
 }
