@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215062720';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215062720';
+import { S } from './state.js?v=1215063121';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215063121';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -409,7 +409,7 @@ let seatQ = [], seatI = 0, seatTimer = 0;
 const BALLOT = '<svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg>';
 // Jo: like a real ballot paper, the party's symbol with the box beside it: X marked, then it turns into the tick
 const ballot = (c, k) => { const d = SYMS[symOf(c, k)]; if (!d) return BALLOT;
-  return `<svg class="gchk gbal" viewBox="0 0 124 60" aria-hidden="true"><rect class="gpap" x="1" y="1" width="122" height="58" rx="6"/><g transform="translate(7,6) scale(2)"><path class="gsym" pathLength="1" d="${d}"/></g><line class="gsep" x1="60" y1="8" x2="60" y2="52"/><g transform="translate(62,0)"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></g></svg>`; };
+  return `<svg class="gchk gbal" viewBox="0 0 124 60" aria-hidden="true"><rect class="gpap" x="1" y="1" width="122" height="58" rx="6"/><g class="gsg"><g transform="translate(7,6) scale(2)"><path class="gsym" pathLength="1" d="${d}"/></g></g><line class="gsep" x1="60" y1="8" x2="60" y2="52"/><g class="gbg"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></g></svg>`; };
 function drawSeatB(who) {
   const el = document.getElementById('seatb'); if (!el) return;
   clearTimeout(seatTimer);
