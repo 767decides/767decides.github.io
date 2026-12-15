@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1215060821';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215060821';
-import { drawMap } from './map.js?v=1215060821';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215060821';
-import { loadSheet, loadJson } from './sheet.js?v=1215060821';
+import { S, loadData } from './state.js?v=1215060921';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215060921';
+import { drawMap } from './map.js?v=1215060921';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215060921';
+import { loadSheet, loadJson } from './sheet.js?v=1215060921';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -123,6 +123,7 @@ export function all() {
   trackChanges(S.DATA, S.MODE, (S.sheetLoads || 0) > 1); // the first Sheet read only sets the starting point
   drawNotice(); drawScore(); drawKey(); drawMap(); drawPanel(); drawTable(); drawRaces(); drawFeed(); drawHistory(); }
 
+document.getElementById('govb')?.addEventListener('click', e => { if (!e.target.closest('.gmap')) return; const w = document.querySelector('#views button[data-v=winner]'); if (w && w.getAttribute('aria-pressed') !== 'true') w.click(); glide(document.getElementById('map-card')); });
 document.getElementById('oldmap')?.addEventListener('click', e => { if (e.target.closest('button')) document.querySelector('#views button[data-v=winner]').click(); });
 document.getElementById('views').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;

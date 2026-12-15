@@ -734,3 +734,8 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .gchk path{transform-box:fill-box;transform-origin:center}
 :root.light .gchk .gbx{animation:gchk .6s ease-out .3s forwards,gbfilll .4s ease-out 2.2s forwards}
 @keyframes gbfilll{to{fill:#16a34a}}
+/* "See the map" on the right of the banner (Jo, 15 Dec) */
+.gmap{margin-left:auto;align-self:center;flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:transparent;color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 70%,transparent);font:800 15px "Libre Franklin",sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;position:relative;z-index:2;transition:background .2s,color .2s,border-color .2s}
+.gmap span{font-size:22px;line-height:0;transition:transform .2s}
+.gmap:hover{background:var(--gc);border-color:var(--gc);color:#fff}.gmap:hover span{transform:translateX(4px)}
+@media(max-width:620px){.gmap{padding:7px 12px;font-size:12px}.gmap span{font-size:18px}}
