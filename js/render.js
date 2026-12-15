@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215053835';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215053835';
+import { S } from './state.js?v=1215054100';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215054100';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -281,8 +281,8 @@ export function drawPanel() {
     return `<b>${cu(now, 1, 'pc' + k)}%</b> · <span class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</span> vs 2019` + l22;
   };
   const side = (x, right) => {
-    const won = r.won && x.k === r.lead;
-    return `<div class="hs${right ? ' r' : ''}">${avatar(c, x.k, 'hav')}<div class="hn"><b>${won ? fwName(nameOf(x.k)) : nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
+    const won = r.won && x.k === r.lead, pj = !r.won && r.proj && x.k === r.lead;
+    return `<div class="hs${right ? ' r' : ''}${pj ? ' hproj' : ''}" style="--pc:${P(x.k, c).color}">${pj ? `<span class="cxav">${avatar(c, x.k, 'hav')}<i class="rip"></i><i class="rip"></i><i class="rip"></i></span>` : avatar(c, x.k, 'hav')}<div class="hn"><b>${won ? fwName(nameOf(x.k)) : pj ? `<span class="pjn">${nameOf(x.k)}</span>` : nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
   };
   let duel;
   if (r.unopp || r.rows.length === 1) {
