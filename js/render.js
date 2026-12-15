@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215002722';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215002722';
+import { S } from './state.js?v=1215003541';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215003541';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -272,7 +272,7 @@ export function drawPanel() {
   el.innerHTML = `${back('top')}<span class="chip">${stat(c)}</span>${freshTag(c)}${ch.k === 'gain' && r.won ? '<em class="flip">Flip</em>' : ''}
     <h2>${esc(c.name)}</h2><div>${head}</div>
     ${duel}${restHtml}
-    ${r.unopp ? '' : `<div class="rep"><span style="width:${pdone}%"></span></div><div class="note" style="margin:4px 0 0">${cu(pdone, 0, 'pd')}% of ballot boxes counted</div>`}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
+    ${r.unopp ? '' : isCount(c) && !pdone ? `<div class="note" style="margin:4px 0 0">Counting · ${fmt(r.tot)} votes so far</div>` : `<div class="rep"><span style="width:${pdone}%"></span></div><div class="note" style="margin:4px 0 0">${cu(pdone, 0, 'pd')}% of ballot boxes counted</div>`}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
     <div class="past"><div class="hk">Past elections</div><div class="pgrid">${[...PAST.map(y => ({y, ...pastRes(c, y)})), ...byFor(c).reverse().map(q => ({...q, bye: true}))].sort((a, b) => a.y - b.y).map(q => `<span class="py${q.bye ? ' pbye' : ''}"><i>${q.y}${q.bye ? ' by-election' : ''}</i>${q.none ? '<b>N/A</b>' : `<b style="color:${P(q.k, c).color}">${esc(pname(q.k))}</b>${q.unopp ? 'Unopposed' : q.nov ? 'Won' : `Won by ${fmt(q.m)}`}`}${q.top && q.top.length > 1 ? `<small>${q.top.map(([k, v]) => `${esc(pname(k))} ${fmt(v)}`).join(' · ')}</small>` : ''}${q.y === '2022' && !q.bye ? '<small>UWP boycotted</small>' : ''}${q.bye && q.by.cast && q.by.registered ? `<small>Turnout ${(q.by.cast / q.by.registered * 100).toFixed(1)}%</small>` : ''}${q.bye && q.by.prelim ? '<small>Preliminary count</small>' : ''}</span>`).join('')}</div></div>
     <div class="hist" style="border-top:1px solid var(--line);padding-top:12px">
       <span><b>${w ? `${Math.abs(w.v).toFixed(1)} to ${esc(P(w.k, c).short)}` : 'N/A'}</b>Swing since ${BASE}</span>

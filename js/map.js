@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215002722';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215002722';
-import { show } from './main.js?v=1215002722';
+import { S } from './state.js?v=1215003541';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215003541';
+import { show } from './main.js?v=1215003541';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -177,14 +177,15 @@ function showTip(id, x, y) {
     } else {
     const pin = done(c) ? 100 : isCount(c) ? Math.max(0, Math.min(100, +c.rep || 0)) : 0;
     const right = r.unopp ? '<span class="tt-in">Unopposed</span>'
-      : r.tot ? `<span class="tt-in">Est <b>${pin}%</b> in</span><span class="tt-bar"><i style="width:${pin}%"></i></span>` : '';
+      : r.tot && pin > 0 ? `<span class="tt-in">Est <b>${pin}%</b> in</span><span class="tt-bar"><i style="width:${pin}%"></i></span>`
+      : r.tot ? `<span class="tt-in">Counting · <b>${fmt(r.tot)}</b> votes so far</span>` : ''; // no % counted given: show the votes instead of "0% in" (Jo)
     const p19 = c.p19 || {};
     const order = r.tot || r.unopp ? r.rows : [...r.rows].sort((a, b) => surname(c.cand && c.cand[a.k]).localeCompare(surname(c.cand && c.cand[b.k]))); // ballot-style A to Z before votes
     const rows = order.map(x => {
       const pc = r.tot ? x.v / r.tot * 100 : 0, col = P(x.k, c).color, cbg = P(x.k, c).bg;
       const nm = c.cand && c.cand[x.k] ? c.cand[x.k] : P(x.k).short + ' candidate';
       const won = r.won && x.k === r.lead;
-      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${won ? fwName(esc(nm)) : esc(nm)}${mark(c, x.k, r)} <small>${esc(P(x.k).short)}</small>${callBadge(r, x.k)}</span><b>${gainTag(c, x.k)}${r.tot ? pc.toFixed(1) + '%' : ''}</b></div>`;
+      return `<div class="tt-row" style="--pc:${r.unopp ? 100 : pc}%;--col:${col};--cbg:${cbg}"><span class="tt-nm">${won ? fwName(esc(nm)) : esc(nm)}${mark(c, x.k, r)} <small>${esc(P(x.k).short)}</small>${callBadge(r, x.k)}</span><b>${gainTag(c, x.k)}${r.tot ? `${fmt(x.v)} <small class="tt-pc">· ${pc.toFixed(1)}%</small>` : ''}</b></div>`;
     }).join('');
     const t19 = Object.values(c.p19 || {}).reduce((a, b) => a + b, 0);
     const past = `<div class="tt-foot">2019: ${Object.entries(c.p19 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / t19 * 100).toFixed(1)}%`).join(', ')}<br>2022: ${c.u22 ? `${esc(P(c.w22).short)} unopposed` : Object.entries(c.p22 || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(P(k).short)} ${(v / Object.values(c.p22).reduce((a, b) => a + b, 0) * 100).toFixed(1)}%`).join(', ')} (UWP boycotted)<br>${['2014', '2009'].map(y => `${y}: ${sharesIn(c, y).slice(0, 3).map(([k, , p]) => `${esc(pname(k))} ${p.toFixed(1)}%`).join(', ')}`).join('<br>')}</div>`;
