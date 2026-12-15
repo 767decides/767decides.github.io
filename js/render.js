@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215052929';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052929';
+import { S } from './state.js?v=1215053334';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215053334';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -393,7 +393,7 @@ function callAlerts(who) {
     const k = r.won || r.proj, p = P(k, c), el = document.createElement('div');
     el.className = 'callx ' + st; el.style.setProperty('--pc', p.color); el.setAttribute('role', 'alert');
     el.innerHTML = `<button class="cxx" type="button" aria-label="Close">✕</button><span class="cxk">${st === 'declared' ? 'Declared' : 'Projection'}</span>
-      <div class="cxb">${avatar(c, k, 'hav')}<div><b class="cxs">${esc(c.name)}</b><span class="cxn">${fwName(who(c, k))} <em style="color:${p.color}">(${esc(p.short)})</em></span><span class="cxw">${st === 'declared' ? 'wins the seat' : 'is projected to win'}</span></div></div>
+      <div class="cxb"><span class="cxav">${avatar(c, k, 'hav')}${st === 'declared' ? '' : '<i class="rip"></i><i class="rip"></i><i class="rip"></i>'}</span><div><b class="cxs">${esc(c.name)}</b><span class="cxn">${st === 'declared' ? fwName(who(c, k)) : `<span class="pjn">${who(c, k)}</span>`} <em style="color:${p.color}">(${esc(p.short)})</em></span><span class="cxw">${st === 'declared' ? 'wins the seat' : 'is projected to win'}</span></div></div>
       <a class="cxl" href="#${slug(c.name)}">See the full result ›</a><i class="cxt"></i>`;
     box.prepend(el);
     while (box.children.length > 2) box.lastElementChild.remove();

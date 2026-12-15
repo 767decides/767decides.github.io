@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1215052929';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215052929';
-import { show } from './main.js?v=1215052929';
+import { S } from './state.js?v=1215053334';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1215053334';
+import { show } from './main.js?v=1215053334';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -174,6 +174,15 @@ export function drawMap() {
       else { const ps = S.geo.seeds[id].map(pj); fw.push(fwSvg(d3.mean(ps, p => p[0]), d3.mean(ps, p => p[1]) - 8)); }
     }
     if (fw.length) svg.append('g').attr('class', 'fwlayer').html(fw.join(''));
+    // Projections (Jo): no fireworks, a soft ripple in the party colour over the seat for its first 10 minutes
+    const rp = [];
+    for (const id of ids) {
+      const c = byId[id]; if (!c) continue; const r = res(c); if (!r.proj || r.won || !freshAt(c)) continue;
+      const [x, y] = S.geo.pills.includes(id) ? [minX - padL + 28, pj(S.geo.seeds[id][0])[1] - 34 + S.geo.pills.indexOf(id) * 34] : (ps => [d3.mean(ps, p => p[0]), d3.mean(ps, p => p[1])])(S.geo.seeds[id].map(pj));
+      const col = P(r.lead).color;
+      rp.push([0, 1, 2].map(i => `<circle class="mrip" cx="${x}" cy="${y}" r="26" fill="none" stroke="${col}" stroke-width="3" style="animation-delay:${i * .8}s;transform-origin:${x}px ${y}px"/>`).join(''));
+    }
+    if (rp.length) svg.append('g').attr('class', 'riplayer').attr('pointer-events', 'none').html(rp.join(''));
   }
   svg.append('text').attr('x', minX - padL + 36).attr('y', pj(S.geo.seeds.RNO[0])[1] - 62).text('Roseau').attr('fill', 'var(--mute)').style('font-weight', 600);
 

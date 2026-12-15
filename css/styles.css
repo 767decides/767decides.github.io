@@ -676,3 +676,15 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 /* Jo, 15 Dec: big seat numbers include projected seats, split underneath */
 .wp{display:block;margin:2px 0 4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
 .wp b{font-size:15px}
+/* Projection pizzazz (Jo, 15 Dec): ripples and a shine, no fireworks (those stay for declared winners) */
+.cxav{position:relative;flex:none;display:inline-block}
+.cxav .hav{position:relative;z-index:1}
+.rip{position:absolute;inset:0;border-radius:24%;border:3px solid var(--pc);animation:rip 2.4s ease-out infinite;pointer-events:none}
+.rip:nth-of-type(2){animation-delay:.8s}.rip:nth-of-type(3){animation-delay:1.6s}
+@keyframes rip{from{transform:scale(1);opacity:.9}to{transform:scale(2.1);opacity:0}}
+.callx.projected::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--pc) 35%,transparent) 50%,transparent 65%);transform:translateX(-100%);animation:thshine 2.6s ease-in-out 3}
+.pjn{background:linear-gradient(90deg,var(--ink) 0 40%,var(--pc) 50%,var(--ink) 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pjn 2.6s linear infinite}
+@keyframes pjn{from{background-position:100% 0}to{background-position:-150% 0}}
+.mrip{animation:mrip 2.4s ease-out infinite;opacity:0}
+@keyframes mrip{from{transform:scale(.3);opacity:.95}to{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.rip,.mrip,.pjn{animation-duration:4s}}
