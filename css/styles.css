@@ -853,3 +853,4 @@ a.gmap{text-decoration:none}
 .findhit .sugl button{min-height:40px;padding:6px 10px}
 .findhit .sugl button b{font-weight:700}
 .findhit .sugl button.top{border-color:var(--mute)}
+.govb .ghist{margin-top:10px;font:600 clamp(14px,1.6vw,18px)/1.35 "Libre Franklin",sans-serif;color:var(--ink)}
