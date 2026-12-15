@@ -739,3 +739,18 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .gmap span{font-size:22px;line-height:0;transition:transform .2s}
 .gmap:hover{background:var(--gc);border-color:var(--gc);color:#fff}.gmap:hover span{transform:translateX(4px)}
 @media(max-width:620px){.gmap{padding:7px 12px;font-size:12px}.gmap span{font-size:18px}}
+/* seat call banner (Jo, 15 Dec): replaces the pop-up, same look as the government banner */
+.seatb{margin-top:-4px}
+.seatb .gtop{gap:16px}
+.seatb .sbav{width:clamp(64px,8vw,92px);height:clamp(64px,8vw,92px);flex:none;border-radius:24%;box-shadow:0 0 0 3px var(--gc)}
+.seatb .gname.sbn{font-size:clamp(28px,4.6vw,54px);line-height:1;min-width:0}
+.seatb .gchk{width:clamp(44px,6vw,70px)}
+.sbc{margin-left:auto;font:700 12px "Libre Franklin",sans-serif;color:var(--mute);padding:2px 9px;border:1px solid var(--line);border-radius:10px}
+.sbt{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--gc);transform-origin:left;animation:thbar linear forwards}
+.govb.out{animation:thout .4s forwards}
+@media(max-width:620px){.seatb .gtop{flex-wrap:wrap;gap:10px}.seatb .gmap{margin-left:0}.seatb .gname.sbn{flex:1 1 60%}}
+/* full party name under the big name (Jo, 15 Dec) */
+.gnw{display:flex;flex-direction:column;min-width:0}
+.gpf{margin-top:6px;font:600 clamp(13px,1.5vw,16px)/1.2 "Libre Franklin",sans-serif;color:var(--mute);letter-spacing:.01em}
+.seatb .gnw{flex:0 1 auto}
+a.gmap{text-decoration:none}

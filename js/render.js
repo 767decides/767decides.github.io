@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215060921';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215060921';
+import { S } from './state.js?v=1215061500';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215061500';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -68,7 +68,7 @@ export function drawScore() {
     if (gb) { gb.hidden = !gk;
       if (gk) { const key = `${gk}:${win ? 'w' : 'p'}`; if (gb.dataset.k !== key) { gb.dataset.k = key; gb.style.setProperty('--gc', P(gk).color);
         gb.classList.toggle('gproj', !win); const pn = `<span class="gsh">${esc(P(gk).short)}</span>`;
-        gb.innerHTML = `<div class="gtop"><b class="gname">${win ? fwName(pn) : pn}</b><svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div><div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}</span></div>`;
+        gb.innerHTML = `<div class="gtop"><span class="gnw"><b class="gname">${win ? fwName(pn) : pn}</b><small class="gpf">(${esc(P(gk).name)})</small></span><svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div><div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}</span></div>`;
         gb.classList.remove('pop'); void gb.offsetWidth; gb.classList.add('pop'); } }
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);
@@ -398,31 +398,28 @@ function callAlerts(who, evs = []) {
   }
   fresh = fresh.filter(f => !seenCalls.has(f.c.id + ':' + f.st)); markSeen(fresh.map(f => f.c.id + ':' + f.st));
   if (!fresh.length) return;
-  // Several calls in one update (Jo): one combined card instead of a stack that covers the page
-  if (fresh.length > 1) {
-    const el = document.createElement('div'), nd = fresh.filter(f => f.st === 'declared').length, np = fresh.length - nd;
-    const kind = nd && np ? 'calls' : nd ? 'seats declared' : 'projections';
-    el.className = 'callx multi'; el.style.setProperty('--pc', 'var(--ink)'); el.setAttribute('role', 'alert');
-    el.innerHTML = `<button class="cxx" type="button" aria-label="Close">✕</button><span class="cxk">${fresh.length} new ${kind}</span><div class="cxm">` +
-      fresh.map(({c, r, st}) => { const k = r.won || r.proj, p = P(k, c); return `<a class="cxr" href="#${slug(c.name)}" style="--pc:${p.color}">${avatar(c, k, 'hav')}<span><small>${esc(c.name)}</small><b>${who(c, k)} <em style="color:${p.color}">(${esc(p.short)})</em></b><i>${st === 'declared' ? 'Wins the seat' : 'Projected to win'}</i></span><u class="cxgo">See the full result ›</u></a>`; }).join('') +
-      `</div><i class="cxt"></i>`;
-    box.prepend(el); while (box.children.length > 2) box.lastElementChild.remove();
-    const kill = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
-    el.querySelector('.cxx').onclick = kill; el.querySelectorAll('.cxr').forEach(a => a.addEventListener('click', kill));
-    setTimeout(kill, 90000); return;
-  }
-  for (const {c, r, st} of fresh) {
-    const k = r.won || r.proj, p = P(k, c), el = document.createElement('div');
-    el.className = 'callx ' + st; el.style.setProperty('--pc', p.color); el.setAttribute('role', 'alert');
-    el.innerHTML = `<button class="cxx" type="button" aria-label="Close">✕</button><span class="cxk">${st === 'declared' ? 'Declared' : 'Projection'}</span>
-      <div class="cxb"><span class="cxav">${avatar(c, k, 'hav')}${st === 'declared' ? '' : '<i class="rip"></i><i class="rip"></i><i class="rip"></i>'}</span><div><b class="cxs">${esc(c.name)}</b><span class="cxn">${st === 'declared' ? fwName(who(c, k)) : `<span class="pjn">${who(c, k)}</span>`} <em style="color:${p.color}">(${esc(p.short)})</em></span><span class="cxw">${st === 'declared' ? 'wins the seat' : 'is projected to win'}</span></div></div>
-      <a class="cxl" href="#${slug(c.name)}">See the full result ›</a><i class="cxt"></i>`;
-    box.prepend(el);
-    while (box.children.length > 2) box.lastElementChild.remove();
-    const kill = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
-    el.querySelector('.cxx').onclick = kill; el.querySelector('.cxl').addEventListener('click', kill);
-    setTimeout(kill, 90000);
-  }
+  // Seat calls (Jo, 15 Dec): a TV-style banner under the government one, instead of the pop-up.
+  // Stays 2 minutes; several calls rotate every 6 s.
+  const now = Date.now();
+  seatQ = seatQ.filter(x => x.until > now && !fresh.some(f => f.c.id === x.c.id));
+  fresh.forEach(f => seatQ.unshift({...f, until: now + 120000}));
+  seatI = 0; drawSeatB(who);
+}
+let seatQ = [], seatI = 0, seatTimer = 0;
+const BALLOT = '<svg class="gchk" viewBox="0 0 60 60" aria-hidden="true"><rect class="gbx" x="5" y="5" width="50" height="50" rx="5"/><path class="gx1" d="M15 15 L45 45"/><path class="gx2" d="M45 15 L15 45"/><path class="gck" d="M16 31 L26 41 L45 19"/></svg>';
+function drawSeatB(who) {
+  const el = document.getElementById('seatb'); if (!el) return;
+  clearTimeout(seatTimer);
+  const now = Date.now(); seatQ = seatQ.filter(x => x.until > now);
+  if (!seatQ.length) { if (!el.hidden) { el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); el.innerHTML = ''; }, 400); } return; }
+  if (seatI >= seatQ.length) seatI = 0;
+  const {c, r, st} = seatQ[seatI], k = r.won || r.proj, p = P(k, c), dec = st === 'declared', n = seatQ.length;
+  const nm = `<span class="gsh">${who(c, k)}</span>`;
+  el.hidden = false; el.style.setProperty('--gc', p.color); el.classList.toggle('gproj', !dec);
+  el.innerHTML = `<div class="gtop">${avatar(c, k, 'hav sbav')}<span class="gnw"><b class="gname sbn">${dec ? fwName(nm) : nm}</b><small class="gpf">(${esc(p.name)})</small></span>${BALLOT}<a class="gmap" href="#${slug(c.name)}">See the seat <span aria-hidden="true">›</span></a></div><div class="gline">${dec ? 'Wins' : 'Projected winner in'} ${esc(c.name)}</div><div class="gfoot"><span class="gtag">767 Decides ${dec ? 'result' : 'projection'}</span>${dec ? '' : '<span class="gsub">Unofficial</span>'}${n > 1 ? `<span class="sbc">${seatI + 1} of ${n}</span>` : ''}</div><i class="sbt" style="animation-duration:${Math.max(1, (seatQ[seatI].until - now) / 1000)}s"></i>`;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  const next = Math.min(n > 1 ? 6000 : Infinity, seatQ[seatI].until - now);
+  seatTimer = setTimeout(() => { seatI++; drawSeatB(who); }, Math.max(500, next));
 }
 
 // Swing in plain words (Jo): "UWP had 22.8% of the DLP and UWP vote in 2019 and has 42.5% now"
