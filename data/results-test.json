@@ -8,6 +8,22 @@
    },
    "status": "counting",
    "rep": 80.0
+  },
+  "MAR": {
+   "votes": {
+    "DLP": 215,
+    "UWP": 706
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "VCS": {
+   "votes": {
+    "DLP": 876,
+    "UWP": 183
+   },
+   "rep": 80.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -46,7 +62,41 @@
    "id": "MAH",
    "k": "IND",
    "d": 1800
+  },
+  {
+   "t": "01:19",
+   "id": "MAR",
+   "k": "DLP",
+   "d": 215
+  },
+  {
+   "t": "01:19",
+   "id": "MAR",
+   "k": "UWP",
+   "d": 706
+  },
+  {
+   "t": "01:19",
+   "id": "MAR",
+   "s": "projected"
+  },
+  {
+   "t": "01:19",
+   "id": "VCS",
+   "k": "DLP",
+   "d": 876
+  },
+  {
+   "t": "01:19",
+   "id": "VCS",
+   "k": "UWP",
+   "d": 183
+  },
+  {
+   "t": "01:19",
+   "id": "VCS",
+   "s": "projected"
   }
  ],
- "updated": "1:14 AM"
+ "updated": "1:19 AM"
 }
