@@ -3,11 +3,12 @@
  "seats": {
   "MAH": {
    "votes": {
-    "DLP": 1500,
-    "IND": 1500
+    "DLP": 1710,
+    "IND": 2135
    },
-   "rep": 60.0,
-   "status": "counting"
+   "rep": 100,
+   "status": "declared",
+   "called": "16:04"
   },
   "VCS": {
    "votes": {
@@ -197,7 +198,24 @@
    "t": "16:03",
    "id": "GBY",
    "s": "projected"
+  },
+  {
+   "t": "16:04",
+   "id": "MAH",
+   "k": "DLP",
+   "d": 210
+  },
+  {
+   "t": "16:04",
+   "id": "MAH",
+   "k": "IND",
+   "d": 635
+  },
+  {
+   "t": "16:04",
+   "id": "MAH",
+   "s": "declared"
   }
  ],
- "updated": "4:03 PM"
+ "updated": "4:04 PM"
 }
