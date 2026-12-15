@@ -1,6 +1,27 @@
 {
  "note": "TEST RUN data, shown only with ?test",
- "seats": {},
- "feed": [],
- "updated": "8:31 PM"
+ "seats": {
+  "POR": {
+   "votes": {
+    "DLP": 420,
+    "UWP": 310
+   },
+   "status": "counting"
+  }
+ },
+ "feed": [
+  {
+   "t": "20:33",
+   "id": "POR",
+   "k": "DLP",
+   "d": 420
+  },
+  {
+   "t": "20:33",
+   "id": "POR",
+   "k": "UWP",
+   "d": 310
+  }
+ ],
+ "updated": "8:33 PM"
 }
