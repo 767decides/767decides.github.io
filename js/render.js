@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215063121';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215063121';
+import { S } from './state.js?v=1215063634';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215063634';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -396,6 +396,8 @@ function callAlerts(who, evs = []) {
     const recent = new Set(evs.filter(e => e.s && /^\d{1,2}:\d{2}$/.test(e.t || '')).filter(e => { const [h, m] = e.t.split(':').map(Number); return (nowM - (h * 60 + m) + 1440) % 1440 <= 10; }).map(e => e.id));
     for (const c of S.DATA) { const r = res(c); if (r.unopp || !recent.has(c.id)) continue; const st = r.won ? 'declared' : r.proj ? 'projected' : ''; if (st) fresh.push({c, r, st}); }
   }
+  // a reset (no calls left on the page) forgets what this browser has seen, so a fresh test run shows its banners again
+  if (S.sheetLoads && seenCalls.size && !S.DATA.some(c => { const r = res(c); return !r.unopp && (r.won || r.proj); })) { seenCalls.clear(); markSeen([]); }
   fresh = fresh.filter(f => !seenCalls.has(f.c.id + ':' + f.st)); markSeen(fresh.map(f => f.c.id + ':' + f.st));
   if (!fresh.length) return;
   // Seat calls (Jo, 15 Dec): a TV-style banner under the government one, instead of the pop-up.
