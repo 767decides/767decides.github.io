@@ -848,3 +848,8 @@ a.gmap{text-decoration:none}
 .lastup.in .wrck path{animation:wrdraw .4s .7s ease-out forwards}
 .lucw{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .lun{font-size:14px}.lun b{font-weight:800}.lun .lus{color:var(--mute);font-size:12px;margin-left:2px}
+/* Search suggestions (Jo) */
+.sugl{display:flex;flex-direction:column;gap:4px}
+.findhit .sugl button{min-height:40px;padding:6px 10px}
+.findhit .sugl button b{font-weight:700}
+.findhit .sugl button.top{border-color:var(--mute)}

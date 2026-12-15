@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1215200037';
+import { S } from './state.js?v=1215200207';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -369,3 +369,32 @@ export const fireworks = () => `<span class="fw" aria-hidden="true">${BURSTS.map
 export const fwName = html => `<span class="fwrap"><span class="fwtxt">${html}</span>${fireworks()}</span>`;
 // SVG version for the map, centred on x, y (lighter: three bursts, streaks and a rocket)
 export const fwSvg = (x, y) => `<g class="fwg" transform="translate(${x},${y})" pointer-events="none">${MAPB.map(([bx, by, d, k], b) => `<g transform="translate(${bx},${by - 6})"><g class="fwb" style="--d:${d}s"><rect class="rk" x="-1" y="-4" width="2" height="8" rx="1" style="--c:${col(b, 0)};--d:${d}s"></rect>${ring(b, d, 14, 26 * k, 'st', (c, st) => `<rect class="${c}" x="-4" y="-1.1" width="8" height="2.2" rx="1.1" style="${st}"></rect>`)}</g></g>`).join('')}</g>`;
+
+/* Search suggestions (Jo): constituency names, codes (MAH), villages and candidates, with room for typos.
+   Returns up to n {c, kind, text} best first. */
+const lev = (a, b) => { const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let p = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+  return p[n]; };
+export function suggest(q, n = 6) {
+  const v = norm(q); if (!v) return [];
+  const score = name => { const t = norm(name); if (!t) return 0;
+    if (t === v) return 100; if (t.startsWith(v)) return 90 - Math.min(20, t.length - v.length) / 4;
+    const words = String(name).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(norm);
+    if (words.some(w => w.startsWith(v))) return 80; if (v.length >= 3 && t.includes(v)) return 70;
+    if (v.length < 4) return 0;
+    const tol = v.length <= 6 ? 1 : 2;
+    const d = Math.min(lev(v, t.slice(0, v.length)), ...words.map(w => lev(v, w.slice(0, Math.max(v.length, Math.min(w.length, v.length + 1))))), lev(v, t));
+    return d <= tol ? 60 - d * 10 : 0; };
+  const out = [];
+  for (const c of S.DATA) {
+    if (v.length <= 3 && c.id.toLowerCase() === v) out.push({c, kind: 'seat', text: c.name, s: 101});
+    const s = score(c.name); if (s) out.push({c, kind: 'seat', text: c.name, s: s + 5});
+    for (const [k, nm] of Object.entries(c.cand || {})) { const s2 = score(nm); if (s2) out.push({c, kind: 'cand', text: nm, party: k, s: s2 - 2}); }
+  }
+  for (const [id, l] of Object.entries(S.villages || {})) { const c = S.DATA.find(x => x.id === id); if (!c || !Array.isArray(l)) continue;
+    for (const nm of l) { const s = score(nm); if (s) out.push({c, kind: 'village', text: nm, s}); } }
+  out.sort((a, b) => b.s - a.s);
+  const seen = new Set();
+  return out.filter(x => { if (x.kind === 'village' && norm(x.text) === norm(x.c.name)) return false; const k = x.kind + x.c.id + x.text; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n);
+}

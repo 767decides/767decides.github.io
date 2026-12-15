@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1215200037';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215200037';
-import { drawMap } from './map.js?v=1215200037';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215200037';
-import { loadSheet, loadJson } from './sheet.js?v=1215200037';
+import { S, loadData } from './state.js?v=1215200207';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1215200207';
+import { drawMap } from './map.js?v=1215200207';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215200207';
+import { loadSheet, loadJson } from './sheet.js?v=1215200207';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -214,11 +214,12 @@ spy();
 for (const [inp, out, jump] of [['side-q', 'find-hit', false], ['m-q', 'm-hit', true]]) {
   const hint = document.getElementById(out);
   document.getElementById(inp).addEventListener('input', e => {
-    const hit = findPlace(e.target.value);
+    const list = suggest(e.target.value), hit = list[0];
     if (!jump) { document.getElementById('q').value = hit ? hit.c.name : e.target.value; drawTable(); }
     if (hit) pick(hit.c.id);
     hint.hidden = !e.target.value.trim();
-    hint.innerHTML = hit ? `<button type="button" data-id="${esc(hit.c.id)}">${hit.village ? `${esc(hit.village)} is in <b>${esc(hit.c.name)}</b>` : `<b>${esc(hit.c.name)}</b>`}<span>See result →</span></button>` : 'No village or constituency found. Try another spelling.';
+    // Jo: suggestions as you type, from seat names, codes, villages and candidates, close spellings included
+    hint.innerHTML = list.length ? `<div class="sugl" role="listbox">${list.map((x, i) => `<button type="button" role="option" data-id="${esc(x.c.id)}"${i ? '' : ' class="top"'}>${x.kind === 'seat' ? `<b>${esc(x.c.name)}</b><span>Constituency · ${esc(x.c.id)}</span>` : x.kind === 'village' ? `<b>${esc(x.text)}</b><span>Village in ${esc(x.c.name)}</span>` : `<b>${esc(x.text)}</b><span>${esc(P(x.party).short)} candidate · ${esc(x.c.name)}</span>`}</button>`).join('')}</div>` : 'No village, constituency or candidate found. Try another spelling.';
   });
   hint.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
 }
