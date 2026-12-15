@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215002141';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215002141';
+import { S } from './state.js?v=1215002537';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215002537';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -185,7 +185,7 @@ function drawLastUp(evs, byId, who) {
   if (sig === luSig) return; luSig = sig;
   const one = e => { const c = byId[e.id], col = P(e.k, c).color, tot = (c.votes || {})[e.k] || 0;
     el.href = '#' + slug(c.name);
-    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'Just in'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)}</b> ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
+    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'New update'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)}</b> ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
   el.hidden = false; let i = 0; one(pick[0]); clearInterval(luTimer);
   if (pick.length > 1) luTimer = setInterval(() => { i = (i + 1) % pick.length; one(pick[i]); }, 4500);
@@ -203,12 +203,12 @@ export function drawFeed() {
     return {c, k: e.k, html: `<b class="fg" style="color:${P(e.k, c).color}">+${fmt(e.d)}</b> for ${who(c, e.k)} <small class="fp">${esc(P(e.k, c).short)} · ${esc(c.name)}</small>`}; };
   const rows = evs.slice(0, 14).map(e => { const l = line(e); return `<button class="ev${l.tick ? ' call' : ''}" data-id="${esc(e.id)}"><span class="et">${tm(e.t)}</span>${avatar(l.c, l.k, 'av3')}<span class="ex">${l.html}</span></button>`; }).join('');
   const fd = document.getElementById('feed'); if (fd) fd.innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
-  drawLastUp(evs, byId, who);
+  drawLastUp(evs, byId, who); callAlerts(who);
   // Ticker under the masthead: the newest dozen, scrolling
   const tk = document.getElementById('ticker'); if (!tk) return;
   // Before the first update the crawl carries plain facts about the night (Jo: the live feed sits on top as a news crawl)
   const facts = ['Polls open Wednesday 16 December, 7 AM to 5 PM Dominica time', '21 seats · 11 for a majority', `${S.DATA.reduce((a, c) => a + Object.keys(c.cand || {}).length, 0)} candidates nominated`, 'Vote updates will scroll here as soon as counting starts', 'Tap any seat on the map for its full result'];
-  const items = !evs.length ? facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>') : evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti" href="#${slug(l.c.name)}"><span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
+  const items = !evs.length ? facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>') : evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti" href="#${slug(l.c.name)}">${e.t === evs[0].t ? '<span class="tnew">New update:</span>' : ''}<span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
   const sig = evs.length ? evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|') : 'facts';
   if (tk.dataset.sig === sig) return; tk.dataset.sig = sig; tk.hidden = false;
   tk.innerHTML = `<span class="tlab">${S.MODE === 'demo' ? 'Demo feed' : 'Live feed'}</span><div class="tvp"><div class="trk">${items}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${items}<i class="tsep"></i></span></div></div>`;
@@ -326,4 +326,31 @@ function pastPanel(c, y) {
     <div class="pp">${big(w, true)}${ru ? big(ru) : ''}${rest.map(x => big(x)).join('')}</div>${note}
     <p class="pp-now"><button type="button" class="pp-26" data-v26>See the 2026 race in ${esc(c.name)} →</button></p>
     <div class="pfoot">${back('bottom')}</div>`;
+}
+
+/* Loud call alerts (Jo): when a seat is projected or declared, a big banner drops in and stays for 90 seconds.
+   The first read of the page only sets the starting point, so visitors aren't hit with old calls. */
+const callSeen = new Map(); let callInit = false;
+function callAlerts(who) {
+  const box = document.getElementById('calls'); if (!box) return;
+  const fresh = [];
+  for (const c of S.DATA) {
+    const r = res(c); if (r.unopp) continue;
+    const st = r.won ? 'declared' : r.proj ? 'projected' : '';
+    const was = callSeen.get(c.id) || ''; callSeen.set(c.id, st);
+    if (callInit && st && st !== was) fresh.push({c, r, st});
+  }
+  if (!callInit) { callInit = true; return; }
+  for (const {c, r, st} of fresh) {
+    const k = r.won || r.proj, p = P(k, c), el = document.createElement('div');
+    el.className = 'callx ' + st; el.style.setProperty('--pc', p.color); el.setAttribute('role', 'alert');
+    el.innerHTML = `<button class="cxx" type="button" aria-label="Close">✕</button><span class="cxk">${st === 'declared' ? 'Declared' : 'Projection'}</span>
+      <div class="cxb">${avatar(c, k, 'hav')}<div><b class="cxs">${esc(c.name)}</b><span class="cxn">${fwName(who(c, k))} <em style="color:${p.color}">(${esc(p.short)})</em></span><span class="cxw">${st === 'declared' ? 'wins the seat' : 'is projected to win'}</span></div></div>
+      <a class="cxl" href="#${slug(c.name)}">See the full result ›</a><i class="cxt"></i>`;
+    box.prepend(el);
+    while (box.children.length > 3) box.lastElementChild.remove();
+    const kill = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
+    el.querySelector('.cxx').onclick = kill; el.querySelector('.cxl').addEventListener('click', kill);
+    setTimeout(kill, 90000);
+  }
 }

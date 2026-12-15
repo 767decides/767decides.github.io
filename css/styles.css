@@ -584,3 +584,27 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 /* "ELECTION 2026" in flag colours (Jo): ELE green, CTI yellow, ON white (black in light mode), 2026 red */
 .word .e1{color:#1fb25a}.word .e2{color:#fcd116}.word .e3{color:#fff}.word .e4{color:#e8252f}
 :root.light .word .e1{color:#00843d}:root.light .word .e2{color:#c9a400}:root.light .word .e3{color:#111}:root.light .word .e4{color:#d41c30}
+
+/* NEW UPDATE tag on the newest crawl items (Jo) */
+.tnew{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:4px;background:#fcd116;color:#111;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.05em;vertical-align:1px;animation:tkblink 1.4s ease-in-out infinite}
+/* Loud projection / declaration banners (Jo) */
+.calls{position:fixed;z-index:80;top:200px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.callx{position:relative;pointer-events:auto;overflow:hidden;background:var(--bg);color:var(--ink);border:3px solid var(--pc);border-radius:16px;padding:14px 18px 14px;box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 25%,transparent),0 24px 60px rgba(0,0,0,.6);animation:cxin .6s cubic-bezier(.2,1.4,.4,1) both,cxglow 1.6s ease-in-out .6s 6}
+.callx.out{animation:cxout .35s ease-in both}
+.cxk{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--pc);color:#fff;font:900 15px "Libre Franklin",sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.callx.declared .cxk{background:#16a34a}
+.cxb{display:flex;align-items:center;gap:14px;margin:10px 0 6px}
+.cxb>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cxs{font:800 14px "Libre Franklin",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.cxn{font:800 26px/1.15 "Source Serif 4",serif}
+.cxn em{font-style:normal;font-size:.7em}
+.cxw{font-size:16px;font-weight:600}
+.cxl{font-weight:700;font-size:14px;color:var(--ink)}
+.cxx{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.cxt{position:absolute;left:0;bottom:0;height:4px;background:var(--pc);animation:cxtime 90s linear both}
+@keyframes cxin{from{opacity:0;transform:translateY(-30px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes cxout{to{opacity:0;transform:translateY(-20px) scale(.95)}}
+@keyframes cxglow{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--pc) 40%,transparent),0 24px 60px rgba(0,0,0,.6)}}
+@keyframes cxtime{from{width:100%}to{width:0}}
+@media(max-width:560px){.calls{top:auto;bottom:12px}.cxn{font-size:22px}}
+#views .ylab{white-space:nowrap}
