@@ -105,6 +105,14 @@
    },
    "rep": 80.0,
    "status": "projected"
+  },
+  "RNO": {
+   "votes": {
+    "DLP": 1310,
+    "UWP": 1707
+   },
+   "rep": 80.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -358,7 +366,24 @@
    "t": "02:15",
    "id": "MAH",
    "s": "projected"
+  },
+  {
+   "t": "02:32",
+   "id": "RNO",
+   "k": "DLP",
+   "d": 1310
+  },
+  {
+   "t": "02:32",
+   "id": "RNO",
+   "k": "UWP",
+   "d": 1707
+  },
+  {
+   "t": "02:32",
+   "id": "RNO",
+   "s": "projected"
   }
  ],
- "updated": "2:15 AM"
+ "updated": "2:32 AM"
 }
