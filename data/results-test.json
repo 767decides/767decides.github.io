@@ -56,6 +56,14 @@
    },
    "rep": 86.0,
    "status": "projected"
+  },
+  "GBY": {
+   "votes": {
+    "DLP": 1480,
+    "UWP": 610
+   },
+   "rep": 88.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -172,7 +180,24 @@
    "t": "15:58",
    "id": "RCE",
    "s": "projected"
+  },
+  {
+   "t": "16:03",
+   "id": "GBY",
+   "k": "DLP",
+   "d": 1480
+  },
+  {
+   "t": "16:03",
+   "id": "GBY",
+   "k": "UWP",
+   "d": 610
+  },
+  {
+   "t": "16:03",
+   "id": "GBY",
+   "s": "projected"
   }
  ],
- "updated": "3:58 PM"
+ "updated": "4:03 PM"
 }
