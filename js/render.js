@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215171333';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215171333';
+import { S } from './state.js?v=1215171434';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215171434';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -146,7 +146,7 @@ export function drawRaces() {
     const [a, b] = r.rows, two = a.v + b.v;
     return `<button class="race" data-id="${esc(c.id)}"><span class="rn"><span class="duo">${avatar(c, a.k, 'av2')}${avatar(c, b.k, 'av2')}</span><b>${esc(c.name)}</b><small>${stat(c)} · ${chg(c, r).t}</small></span>
       <span class="rb"><span style="width:${a.v / two * 100}%;background:${r.won ? P(a.k, c).bg : stripe(a.k, c)}"></span><span style="flex:1;background:${P(b.k, c).bg};opacity:.5"></span></span>
-      <span class="rm">${esc(P(a.k, c).short)} +${fmt(r.margin)}<small>${r.mp.toFixed(1)} pts</small></span></button>`;
+      <span class="rm">${r.tie ? 'Tied<small>0 votes apart</small>' : `${esc(P(a.k, c).short)} +${fmt(r.margin)}<small>${r.mp.toFixed(1)} pts</small>`}</span></button>`;
   }).join('');
   growBars([...document.querySelectorAll('#races .rb > span[style*="width"]')], racePrev, e => e.closest('.race').dataset.id);
 }
@@ -339,7 +339,7 @@ export function drawTable() {
   document.querySelector('#tbl tbody').innerHTML = list.map(c => {
     const r = res(c), ch = chg(c, r), w = swing(c);
     const who = r.lead ? `<span class="dot" style="background:${r.won ? P(r.lead, c).bg : stripe(r.lead, c)}"></span><b>${esc(P(r.lead, c).short)}</b>${r.won ? '' : r.proj || r.likely ? callBadge(r, r.lead) : r.close ? ' ' + CLOSE : ' leading'}` : r.tie ? `<b>Tied</b> ${CLOSE}` : 'No votes yet';
-    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${esc(P(w.k, c).short)} up ${Math.abs(w.v).toFixed(1)} pts since ${BASE}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small>${['2014', '2009'].map(y => { const q = pastRes(c, y); return q.k ? `<br><small style="color:var(--mute)">${y}: ${esc(pname(q.k))} won by ${fmt(q.m)} votes</small>` : ''; }).join('')}</td><td>${stat(c)}</td></tr>`;
+    return `<tr data-id="${esc(c.id)}" class="${c.id === S.sel ? 'on' : ''}" tabindex="0"><td><b>${esc(c.name)}</b>${freshTag(c)}</td><td>${who}</td><td class="n">${r.unopp ? 'Unopposed' : r.tie ? 'Tied' : r.tot ? `${fmt(r.margin)} (${r.mp.toFixed(1)} pts)` : ''}</td><td>${ch.k === 'gain' ? `<b>${ch.t}</b><em class="flip">Flip</em>` : ch.t}${w ? `<br><small style="color:var(--mute)">${esc(P(w.k, c).short)} up ${Math.abs(w.v).toFixed(1)} pts since ${BASE}</small>` : ''}<br><small style="color:var(--mute)">2022: ${esc(res22(c))}</small>${['2014', '2009'].map(y => { const q = pastRes(c, y); return q.k ? `<br><small style="color:var(--mute)">${y}: ${esc(pname(q.k))} won by ${fmt(q.m)} votes</small>` : ''; }).join('')}</td><td>${stat(c)}</td></tr>`;
   }).join('') || '<tr><td colspan="5">No constituencies match.</td></tr>';
 }
 
