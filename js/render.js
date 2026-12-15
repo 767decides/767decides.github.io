@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215054229';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215054229';
+import { S } from './state.js?v=1215054332';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215054332';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -252,7 +252,8 @@ function tickHold(tk) {
 }
 let panelSeat = null;
 const panelPrev = new Map(), scorePrev = new Map(), barPrev = new Map(), racePrev = new Map(), sqPrev = new Map();
-export function resetPanel() { panelSeat = null; } // next draw counts up from 0 again
+const ripDone = new Set(); // ripple plays once per opening of a seat (Jo), not on every 20s refresh
+export function resetPanel() { panelSeat = null; ripDone.clear(); } // next draw counts up from 0 again
 export function drawPanel() {
   const c = S.DATA.find(x => x.id === S.sel);
   const el = document.getElementById('panel');
@@ -282,7 +283,7 @@ export function drawPanel() {
   };
   const side = (x, right) => {
     const won = r.won && x.k === r.lead, pj = !r.won && r.proj && x.k === r.lead;
-    return `<div class="hs${right ? ' r' : ''}${pj ? ' hproj' : ''}" style="--pc:${P(x.k, c).color}">${pj ? `<span class="cxav">${avatar(c, x.k, 'hav')}<i class="rip"></i><i class="rip"></i><i class="rip"></i></span>` : avatar(c, x.k, 'hav')}<div class="hn"><b>${won ? fwName(nameOf(x.k)) : pj ? `<span class="pjn">${nameOf(x.k)}</span>` : nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
+    return `<div class="hs${right ? ' r' : ''}${pj ? ' hproj' : ''}" style="--pc:${P(x.k, c).color}">${pj ? `<span class="cxav">${avatar(c, x.k, 'hav')}${ripDone.has(c.id + x.k) ? '' : (ripDone.add(c.id + x.k), '<i class="rip"></i><i class="rip"></i><i class="rip"></i>')}</span>` : avatar(c, x.k, 'hav')}<div class="hn"><b>${won ? fwName(nameOf(x.k)) : pj ? `<span class="pjn">${nameOf(x.k)}</span>` : nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
   };
   let duel;
   if (r.unopp || r.rows.length === 1) {
