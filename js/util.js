@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1215051414';
+import { S } from './state.js?v=1215051743';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -28,7 +28,7 @@ export const stat = c => c.status === 'unopposed' ? 'Elected unopposed' : c.stat
               - at least 75% of boxes counted and the leader is 10 or more points ahead.
    Likely     - at least 25% of boxes counted and the leader is 5 or more points ahead.
    A status typed in the Sheet always wins: projected, likely, or "too close" (never auto-projects). */
-export const RULES = {minBoxes: 20, bigBoxes: 75, bigLead: 10, likelyBoxes: 25, likelyLead: 5};
+export const RULES = {autoProject: false, minBoxes: 20, bigBoxes: 75, bigLead: 10, likelyBoxes: 25, likelyLead: 5};
 export const tm = t => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
 export const stripe = (k, c) => P(k, c).lead || `repeating-linear-gradient(45deg,${P(k, c).color} 0 3px,${P(k, c).light} 3px 7px)`;
 export const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="wtick" role="img" aria-label="Winner"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.5 3.5 7-8"/></svg>';
@@ -79,8 +79,8 @@ export function res(c) {
     const left = [];
     if (+c.reg > 0) left.push(Math.max(0, +c.reg - tot));
     if (pc >= RULES.minBoxes && pc < 100) left.push(tot * (100 - pc) / pc);
-    if (left.length && margin > Math.min(...left)) call = 'projected';
-    else if (pc >= RULES.bigBoxes && mp >= RULES.bigLead) call = 'projected';
+    // Jo: no automatic projections. When the rule is met the seat shows Likely; Projected needs status "projected" (Jo's yes).
+    if ((left.length && margin > Math.min(...left)) || (pc >= RULES.bigBoxes && mp >= RULES.bigLead)) call = RULES.autoProject ? 'projected' : 'likely';
     else if (pc >= RULES.likelyBoxes && mp >= RULES.likelyLead) call = 'likely';
     auto = !!call;
   }

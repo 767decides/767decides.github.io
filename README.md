@@ -101,6 +101,8 @@ or `python3 -m http.server`, then open the address it prints.
 
 ## Projected and likely winners
 
+**Projections are never automatic (Jo's rule).** When a seat meets the projection rule below, the page shows it as Likely, and `tools/result.py` prints `READY TO PROJECT`. A seat only shows Projected after Jo confirms and it is pushed with `status=projected`. The government banner counts only confirmed projections.
+
 The site calls a seat automatically while it is counting (status `counting`), using the same rules for every party:
 
 - **Projected** when the leader's margin is bigger than all the votes still to count could close. Votes still to count = registered voters minus votes counted (if `registered_voters` is filled in), or the votes still expected from ballot boxes not yet counted (once at least 20% of boxes are in, estimated from `counted_percent`).
