@@ -7,6 +7,12 @@
     "UWP": 310
    },
    "status": "counting"
+  },
+  "MAH": {
+   "votes": {
+    "DLP": 100
+   },
+   "status": "counting"
   }
  },
  "feed": [
@@ -21,7 +27,13 @@
    "id": "POR",
    "k": "UWP",
    "d": 310
+  },
+  {
+   "t": "21:05",
+   "id": "MAH",
+   "k": "DLP",
+   "d": 100
   }
  ],
- "updated": "8:33 PM"
+ "updated": "9:05 PM"
 }
