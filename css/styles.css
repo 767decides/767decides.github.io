@@ -705,7 +705,10 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .govb .gname{font:900 clamp(56px,9vw,104px)/.9 "Libre Franklin",sans-serif;letter-spacing:-.02em;text-transform:uppercase}
 .govb .gsh{color:var(--gc);font-size:inherit;opacity:1}
 .gchk{width:clamp(52px,8vw,92px);height:auto;flex:none;overflow:visible}
-.gchk path{fill:none;stroke:var(--ink);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:gchk .8s cubic-bezier(.6,0,.3,1) .5s forwards;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--gc) 70%,transparent))}
+.gchk rect,.gchk path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.gchk .gbx{stroke-width:4;stroke-dasharray:200;stroke-dashoffset:200;animation:gchk .6s ease-out .3s forwards}
+.gchk path{stroke-width:7;stroke-dasharray:43;stroke-dashoffset:43;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--gc) 70%,transparent))}
+.gchk .gx1{animation:gchk .3s cubic-bezier(.6,0,.3,1) .95s forwards}.gchk .gx2{animation:gchk .3s cubic-bezier(.6,0,.3,1) 1.3s forwards}
 @keyframes gchk{to{stroke-dashoffset:0}}
 .gline{position:relative;margin:10px -24px 0 -28px;padding:8px 24px 8px 28px;background:color-mix(in srgb,var(--gc) 22%,var(--bg));border-top:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--gc) 45%,transparent);font:800 clamp(20px,3.2vw,34px)/1.1 "Libre Franklin",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--ink)}
 .gfoot{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px}
