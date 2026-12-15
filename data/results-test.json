@@ -6,7 +6,7 @@
     "DLP": 900,
     "IND": 2400
    },
-   "status": "counting",
+   "status": "projected",
    "rep": 80.0
   },
   "MAR": {
@@ -353,7 +353,12 @@
    "t": "01:44",
    "id": "LPL",
    "s": "projected"
+  },
+  {
+   "t": "02:15",
+   "id": "MAH",
+   "s": "projected"
   }
  ],
- "updated": "1:44 AM"
+ "updated": "2:15 AM"
 }
