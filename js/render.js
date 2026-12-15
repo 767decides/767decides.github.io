@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215050203';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215050203';
+import { S } from './state.js?v=1215050818';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215050818';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -199,7 +199,7 @@ function drawLastUp(evs, byId, who) {
   if (sig === luSig) return; luSig = sig;
   const one = e => { const c = byId[e.id], col = P(e.k, c).color, tot = (c.votes || {})[e.k] || 0;
     el.href = '#' + slug(c.name);
-    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'New update'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
+    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'Breaking'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
   el.hidden = false; let i = 0; one(pick[0]); clearInterval(luTimer);
   if (pick.length > 1) luTimer = setInterval(() => { i = (i + 1) % pick.length; one(pick[i]); }, 4500);
@@ -222,7 +222,7 @@ export function drawFeed() {
   const tk = document.getElementById('ticker'); if (!tk) return;
   // Before the first update the crawl carries plain facts about the night (Jo: the live feed sits on top as a news crawl)
   const facts = ['Polls open Wednesday 16 December, 7 AM to 5 PM Dominica time', '21 seats · 11 for a majority', `${S.DATA.reduce((a, c) => a + Object.keys(c.cand || {}).length, 0)} candidates nominated`, 'Vote updates will scroll here as soon as counting starts', 'Tap any seat on the map for its full result'];
-  const items = !evs.length ? facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>') : evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti" href="#${slug(l.c.name)}">${e.t === evs[0].t ? '<span class="tnew">New update:</span>' : ''}<span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
+  const items = !evs.length ? facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>') : evs.slice(0, 12).map(e => { const l = line(e); return `<a class="ti${e.t === evs[0].t ? ' tbrk' : ''}" href="#${slug(l.c.name)}">${e.t === evs[0].t ? '<span class="tnew">Breaking</span>' : ''}<span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html.replace('class="fp"', 'class="fp"')}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
   const sig = evs.length ? evs.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|') : 'facts';
   if (tk.dataset.sig === sig) return; tk.dataset.sig = sig; tk.hidden = false;
   tk.innerHTML = `<span class="tlab">${S.MODE === 'demo' ? 'Demo feed' : 'Live feed'}</span><div class="tvp"><div class="trk">${items}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${items}<i class="tsep"></i></span></div></div>`;
