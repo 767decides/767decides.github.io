@@ -41,6 +41,22 @@
    },
    "rep": 80.0,
    "status": "projected"
+  },
+  "SOU": {
+   "votes": {
+    "DLP": 1082,
+    "UWP": 482
+   },
+   "rep": 80.0,
+   "status": "projected"
+  },
+  "GBY": {
+   "votes": {
+    "DLP": 1226,
+    "IND": 169
+   },
+   "rep": 80.0,
+   "status": "projected"
   }
  },
  "feed": [
@@ -153,7 +169,41 @@
    "t": "01:22",
    "id": "PXB",
    "s": "projected"
+  },
+  {
+   "t": "01:36",
+   "id": "SOU",
+   "k": "DLP",
+   "d": 1082
+  },
+  {
+   "t": "01:36",
+   "id": "SOU",
+   "k": "UWP",
+   "d": 482
+  },
+  {
+   "t": "01:36",
+   "id": "SOU",
+   "s": "projected"
+  },
+  {
+   "t": "01:36",
+   "id": "GBY",
+   "k": "DLP",
+   "d": 1226
+  },
+  {
+   "t": "01:36",
+   "id": "GBY",
+   "k": "IND",
+   "d": 169
+  },
+  {
+   "t": "01:36",
+   "id": "GBY",
+   "s": "projected"
   }
  ],
- "updated": "1:22 AM"
+ "updated": "1:36 AM"
 }
