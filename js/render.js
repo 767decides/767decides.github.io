@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215010725';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215010725';
+import { S } from './state.js?v=1215011047';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215011047';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -282,7 +282,7 @@ export function drawPanel() {
     ${r.unopp ? '' : isCount(c) && !pdone ? `<div class="note" style="margin:4px 0 0">Counting · ${fmt(r.tot)} votes so far</div>` : `<div class="rep"><span style="width:${pdone}%"></span></div><div class="note" style="margin:4px 0 0">${cu(pdone, 0, 'pd')}% of ballot boxes counted</div>`}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
     <div class="past"><div class="hk">Past elections</div><div class="pgrid">${[...PAST.map(y => ({y, ...pastRes(c, y)})), ...byFor(c).reverse().map(q => ({...q, bye: true}))].sort((a, b) => a.y - b.y).map(q => `<span class="py${q.bye ? ' pbye' : ''}"><i>${q.y}${q.bye ? ' by-election' : ''}</i>${q.none ? '<b>N/A</b>' : `<b style="color:${P(q.k, c).color}">${esc(pname(q.k))}</b>${q.unopp ? 'Unopposed' : q.nov ? 'Won' : `Won by ${fmt(q.m)}`}`}${q.top && q.top.length > 1 ? `<small>${q.top.map(([k, v]) => `${esc(pname(k))} ${fmt(v)}`).join(' · ')}</small>` : ''}${q.y === '2022' && !q.bye ? '<small>UWP boycotted</small>' : ''}${q.bye && q.by.cast && q.by.registered ? `<small>Turnout ${(q.by.cast / q.by.registered * 100).toFixed(1)}%</small>` : ''}${q.bye && q.by.prelim ? '<small>Preliminary count</small>' : ''}</span>`).join('')}</div></div>
     <div class="hist" style="border-top:1px solid var(--line);padding-top:12px">
-      <span class="swx"><b>${w ? `<span style="color:${P(w.k, c).color}">${esc(P(w.k, c).short)}</span> up ${Math.abs(w.v).toFixed(1)} points` : 'N/A'}</b>Change since ${BASE}${w ? `<small>${swingWhy(c, w)}</small>` : '<small>Shown once both DLP and UWP have votes</small>'}</span>
+      <span class="swx">${w ? `<b><span style="color:${P(w.k, c).color}">${esc(P(w.k, c).short)}</span> up ${Math.abs(w.v).toFixed(1)} points</b>Change since ${BASE}<small>${swingWhy(c, w)}</small>` : oneSide(c, r)}</span>
       <span><b>${cu(r.tot, 0, 'tot')}</b>Votes counted</span>
       ${c.reg ? `<span><b>${cu(c.reg, 0, 'reg')}</b>Registered voters</span>` : ''}
       ${c.reg ? `<span><b>${r.tot ? cu(r.tot / c.reg * 100, 1, 'to') + '%' : '–'}</b>Turnout so far</span>` : ''}
@@ -363,6 +363,14 @@ function callAlerts(who) {
 }
 
 // Swing in plain words (Jo): "UWP had 22.8% of the DLP and UWP vote in 2019 and has 42.5% now"
+/* no DLP v UWP contest (e.g. no UWP candidate): show the change in one party's share of the whole vote since 2019 */
+function oneSide(c, r) {
+  const v = c.votes || {}, p = c.p19 || {}, t19 = Object.values(p).reduce((a, b) => a + b, 0);
+  const k = ['DLP', 'UWP'].find(k => (c.cand || {})[k] && v[k] > 0 && p[k]);
+  if (!k || !r.tot || !t19) return `<b>N/A</b>Change since ${BASE}<small>${(c.cand || {}).UWP && (c.cand || {}).DLP ? 'Shown once both DLP and UWP have votes' : 'Shown once votes are counted'}</small>`;
+  const now = v[k] / r.tot * 100, then = p[k] / t19 * 100, d = now - then, miss = ['DLP', 'UWP'].find(q => q !== k && !(c.cand || {})[q]);
+  return `<b><span style="color:${P(k, c).color}">${esc(P(k, c).short)}</span> ${d >= 0 ? 'up' : 'down'} ${Math.abs(d).toFixed(1)} points</b>Change in ${esc(P(k, c).short)} share since ${BASE}<small>${esc(P(k, c).short)} had ${then.toFixed(1)}% of the vote here in ${BASE}, and has ${now.toFixed(1)}% so far.${miss ? ` There is no ${esc(P(miss).short)} candidate this time.` : ''}</small>`;
+}
 function swingWhy(c, w) {
   const p = c.p19 || {}, v = c.votes || {}, k = w.k;
   const then = p[k] / ((p.DLP || 0) + (p.UWP || 0)) * 100, now = v[k] / ((v.DLP || 0) + (v.UWP || 0)) * 100;
