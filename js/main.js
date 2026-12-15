@@ -1,9 +1,9 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1215003654';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215003654';
-import { drawMap } from './map.js?v=1215003654';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215003654';
-import { loadSheet, loadJson } from './sheet.js?v=1215003654';
+import { S, loadData } from './state.js?v=1215003954';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, pollClock } from './util.js?v=1215003954';
+import { drawMap } from './map.js?v=1215003954';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1215003954';
+import { loadSheet, loadJson } from './sheet.js?v=1215003954';
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -271,3 +271,15 @@ bdlg?.addEventListener('click', e => {
   if (e.target === bdlg || e.target.closest('.bdx,.bdclose')) { bdlg.close(); return; }
   const b = e.target.closest('[data-id]'); if (b) { bdlg.close(); show(b.dataset.id); }
 });
+
+/* Self-update (Jo saw old files after fixes): every minute, check data/version.json. When a newer
+   version of the site is out, reload, unless a pop-up is open, then wait until it closes. */
+const MYV = new URL(import.meta.url).searchParams.get('v');
+async function checkVersion() {
+  try {
+    const r = await fetch('data/version.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return;
+    const {v} = await r.json();
+    if (MYV && v && v !== MYV && !document.documentElement.classList.contains('modal')) location.reload();
+  } catch (e) { /* offline: try again next time */ }
+}
+setInterval(checkVersion, 60000);
