@@ -856,3 +856,9 @@ a.gmap{text-decoration:none}
 .govb .ghist{margin-top:10px;font:600 clamp(14px,1.6vw,18px)/1.35 "Libre Franklin",sans-serif;color:var(--ink)}
 /* Win banner (Jo): the fireworks wrapper must not shrink the party name; it stays as big as the tick */
 .govb .gname .fwrap,.govb .gname .fwtxt,.govb .gname .gsh{font-size:inherit;opacity:1;line-height:inherit}
+/* Second roll for winners (Jo) */
+.ticker.t2 .tlab{background:#1f2a24;color:#fff}
+.ticker.t2 .tlab::before{background:#22c55e}
+html.light .ticker.t2 .tlab{background:#1f2a24}
+.ticker.t2 .trk{padding:6px 0}
+.ticker .tlab{min-width:122px;box-sizing:border-box}@media(max-width:620px){.ticker .tlab{min-width:104px}}
