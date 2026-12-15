@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215003954';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215003954';
+import { S } from './state.js?v=1215004213';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215004213';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -39,12 +39,12 @@ export function drawScore() {
   else if (win) hed = `${P(win).short} wins a majority of seats`;
   else if (projWin) hed = `${P(projWin).short} projected to win a majority`;
   else if (!allVotes) { const ph = (pollClock() || {}).phase; hed = ph === 'closed' ? 'Polls have closed. Waiting for the first results' : ph === 'open' ? 'Dominica is voting today' : `Dominica votes on ${S.electionDay}`; }
-  else hed = `${P(A).short} leads with ${seats[A] || 0} seats, ${MAJ - (seats[A] || 0)} short of a majority`;
+  else hed = `${P(A).short} leads with ${seats[A] || 0} seat${(seats[A] || 0) === 1 ? '' : 's'}, ${MAJ - (seats[A] || 0)} short of a majority`;
   document.getElementById('hed').textContent = hed;
   const nCand = S.DATA.reduce((t, c) => t + Object.keys(c.cand || {}).length, 0);
   const unopp = S.DATA.filter(c => c.status === 'unopposed').map(c => { const k = res(c).lead; return `${P(k).short}'s ${c.cand[k]} has already won ${c.name} unopposed.`; }).join(' ');
   if (!allVotes) document.getElementById('dek').textContent = `${nCand} candidates are standing for 21 seats, and 11 seats are needed for a majority. ${unopp} Results will appear here as each constituency reports.`;
-  else document.getElementById('dek').textContent = `With ${counted} of ${SEATS} seats declared, the ${P(A).name} has ${seats[A] || 0} seats and the ${P(B).name} has ${seats[B] || 0}. ` +
+  else document.getElementById('dek').textContent = `With ${counted} of ${SEATS} seats declared, the ${P(A).name} has ${seats[A] || 0} seat${(seats[A] || 0) === 1 ? '' : 's'} and the ${P(B).name} has ${seats[B] || 0}. ` +
     (flips ? `${cap(wd(flips))} seat${flips === 1 ? ' has' : 's have'} changed hands since ${BASE}, when the ${P(base).short} won ${s19[base]}. ` : '') +
     (pend ? `${cap(wd(pend))} seat${pend === 1 ? ' is' : 's are'} still to be declared.` : 'All seats have been declared.');
 
