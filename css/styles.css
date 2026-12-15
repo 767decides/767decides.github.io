@@ -689,3 +689,5 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 @keyframes mrip{from{transform:scale(.3);opacity:.95}to{transform:scale(1.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){.rip,.mrip,.pjn{animation-duration:4s}}
 .hs.hproj{position:relative;overflow:visible}
+/* Jo: the ripple plays one round, then stops */
+.rip{opacity:0;animation-iteration-count:1;animation-fill-mode:forwards}
