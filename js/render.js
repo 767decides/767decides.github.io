@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215010642';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215010642';
+import { S } from './state.js?v=1215010725';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215010725';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -192,7 +192,7 @@ function drawLastUp(evs, byId, who) {
   if (sig === luSig) return; luSig = sig;
   const one = e => { const c = byId[e.id], col = P(e.k, c).color, tot = (c.votes || {})[e.k] || 0;
     el.href = '#' + slug(c.name);
-    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'New update'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)}</b> ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
+    el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'New update'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small><span class="lut">Total <b>${fmt(tot)}</b></span><small class="lus">${esc(c.name)}</small>`;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
   el.hidden = false; let i = 0; one(pick[0]); clearInterval(luTimer);
   if (pick.length > 1) luTimer = setInterval(() => { i = (i + 1) % pick.length; one(pick[i]); }, 4500);
@@ -207,7 +207,7 @@ export function drawFeed() {
   const who = (c, k) => c.cand && c.cand[k] ? esc(c.cand[k]) : `${esc(P(k, c).short)} candidate`;
   const line = e => { const c = byId[e.id];
     if (e.s) { const r = res(c), k = r.lead; return {c, k, html: `<b>${esc(c.name)}</b> ${e.s === 'declared' ? 'declared' : 'projected'}: <span style="color:${P(k, c).color}">${who(c, k)} (${esc(P(k, c).short)})</span>${e.s === 'declared' ? ' wins' : ''}`, tick: true}; }
-    return {c, k: e.k, html: `<b class="fg" style="color:${P(e.k, c).color}">+${fmt(e.d)}</b> for ${who(c, e.k)} <small class="fp">${esc(P(e.k, c).short)} · ${esc(c.name)}</small>`}; };
+    return {c, k: e.k, html: `<b class="fg" style="color:${P(e.k, c).color}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small class="fp">${esc(P(e.k, c).short)} · ${esc(c.name)}</small>`}; };
   const rows = evs.slice(0, 14).map(e => { const l = line(e); return `<button class="ev${l.tick ? ' call' : ''}" data-id="${esc(e.id)}"><span class="et">${tm(e.t)}</span>${avatar(l.c, l.k, 'av3')}<span class="ex">${l.html}</span></button>`; }).join('');
   const fd = document.getElementById('feed'); if (fd) fd.innerHTML = rows || '<p class="note">Updates will appear here as votes come in.</p>';
   drawLastUp(evs, byId, who); callAlerts(who);
