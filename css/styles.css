@@ -787,3 +787,29 @@ a.gmap{text-decoration:none}
 .wrt b{padding-right:30px}
 @media (max-width:600px){.wrt b,.wrt small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.wrt b{font-size:13px;padding-right:22px}.wrt small{font-size:11px;-webkit-line-clamp:1}.wrav{width:32px;height:32px}.wri{gap:7px;padding-left:6px}}
 @media (max-width:600px){.wreel{height:68px}.wrt small{-webkit-line-clamp:2}}
+/* Winners reel pizzazz (Jo): glow, a shine on each new name, a check that draws in on the photo */
+.wreel{height:70px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 35%,transparent),0 0 18px color-mix(in srgb,var(--pc) 30%,transparent);animation:wrglow 3s ease-in-out infinite}
+@keyframes wrglow{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 60%,transparent),0 0 26px color-mix(in srgb,var(--pc) 50%,transparent)}}
+.wreel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);animation:wrshine 3.5s ease-in-out infinite}
+@keyframes wrshine{0%,15%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+.wri{transform:translateY(100%) scale(.92);filter:blur(3px);transition:transform .6s cubic-bezier(.2,1.3,.3,1),opacity .5s,filter .5s}
+.wri.on{transform:none;filter:none}
+.wri.off{transform:translateY(-100%) scale(.92);filter:blur(3px)}
+.wrpw{position:relative;flex:none;display:block}
+.wrav{width:44px;height:44px}
+.wri.on .wrav{animation:wrpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wrpop{0%{transform:scale(.6)}100%{transform:none}}
+.wrck{position:absolute;right:-6px;bottom:-5px;width:20px;height:20px;fill:var(--soft);stroke:#22c55e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wrck.w{fill:#22c55e}.wrck.w path{stroke:#000}
+.wrck circle,.wrck path{stroke-dasharray:60;stroke-dashoffset:60}
+.wri.on .wrck circle{animation:wrdraw .5s .35s ease-out forwards}
+.wri.on .wrck path{animation:wrdraw .4s .7s ease-out forwards}
+@keyframes wrdraw{to{stroke-dashoffset:0}}
+.wrt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-right:0;font-size:15px;line-height:1.15}
+.wri.on .wrt b{background:linear-gradient(90deg,var(--ink) 40%,var(--pc) 50%,var(--ink) 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wrsh 1.4s .2s ease-out}
+@keyframes wrsh{from{background-position:100% 0}to{background-position:0 0}}
+.wrt small{margin-top:2px}
+.wrn{top:auto;bottom:5px;right:8px}
+.wri{padding-right:8px;padding-bottom:12px}
+@media (max-width:600px){.wreel{height:74px}.wrt b{font-size:13px;padding-right:0}.wrav{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){.wreel,.wreel::after{animation-duration:6s}}
