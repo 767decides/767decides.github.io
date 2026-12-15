@@ -837,3 +837,14 @@ a.gmap{text-decoration:none}
 .sbx{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 .sbx:hover{background:var(--line)}
 @media(max-width:620px){#seatb.onmap{left:6px;right:6px;top:6px;padding:8px 8px 6px 14px}#seatb.onmap .sbav{width:38px;height:38px}#seatb.onmap .gname.sbn{font-size:17px}#seatb.onmap .gmap{display:none}#seatb.onmap .gline{margin:6px -8px 0 -14px;padding:4px 8px 4px 14px;font-size:11px}#seatb.onmap .gchk.gbal{width:48px}}
+/* "Just in" box during calls (Jo): mini projected-winner card with the drawn check, cycling through calls from the last 20 min */
+.lastup.lucall{align-items:center;flex-wrap:nowrap;gap:10px;padding:6px 12px 6px 8px;border-left:4px solid var(--pc);box-shadow:inset 0 0 0 1.5px var(--ink),0 0 16px color-mix(in srgb,var(--pc) 35%,transparent);position:relative;overflow:hidden}
+.lastup.lucall::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-120%);animation:wrshine 3.5s ease-in-out infinite}
+.lupw{position:relative;flex:none;display:block}
+.luav{width:38px;height:38px;border-radius:24%;overflow:hidden;position:relative;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.luav .cphoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lastup.in .luav{animation:wrpop .6s cubic-bezier(.2,1.6,.4,1)}
+.lastup.in .wrck circle{animation:wrdraw .5s .35s ease-out forwards}
+.lastup.in .wrck path{animation:wrdraw .4s .7s ease-out forwards}
+.lucw{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.lun{font-size:14px}.lun b{font-weight:800}.lun .lus{color:var(--mute);font-size:12px;margin-left:2px}

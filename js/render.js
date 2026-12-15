@@ -7,8 +7,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1215174856';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215174856';
+import { S } from './state.js?v=1215175304';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215175304';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -207,12 +207,23 @@ export function drawHistory() {
 let luTimer = null, luSig = '';
 function drawLastUp(evs, byId, who) {
   const el = document.getElementById('lastup'); if (!el) return;
-  const pick = evs.filter(e => !e.s).slice(0, 5);
+  // Jo: calls made in the last 20 minutes (Dominica time) take over this box, one at a time, as mini winner cards
+  const dm = new Date(Date.now() - 4 * 3600e3), nowM = dm.getUTCHours() * 60 + dm.getUTCMinutes();
+  const ago = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); return m ? (nowM - (+m[1] * 60 + +m[2]) + 1440) % 1440 : 9999; };
+  const seenId = new Set();
+  const calls = evs.filter(e => e.s && ago(e.t) <= 20).filter(e => { const r = res(byId[e.id]); const st = r.won ? 'declared' : r.proj ? 'projected' : ''; if (st !== e.s || seenId.has(e.id)) return false; seenId.add(e.id); return true; });
+  const pick = calls.length ? calls : evs.filter(e => !e.s).slice(0, 5);
   if (!pick.length) { el.hidden = true; clearInterval(luTimer); luSig = ''; return; }
-  const sig = pick.map(e => e.t + e.id + e.k + e.d).join('|');
+  const sig = pick.map(e => e.t + e.id + e.k + e.d + e.s).join('|');
   if (sig === luSig) return; luSig = sig;
-  const one = e => { const c = byId[e.id], col = P(e.k, c).color, tot = (c.votes || {})[e.k] || 0;
+  el.classList.toggle('lucall', !!calls.length);
+  const one = e => { const c = byId[e.id];
     el.href = '#' + slug(c.name);
+    if (e.s) { const r = res(c), k = r.won || r.proj, p = P(k, c), dec = e.s === 'declared';
+      el.style.setProperty('--pc', p.color);
+      el.innerHTML = `<span class="lupw">${avatar(c, k, 'luav')}<svg class="wrck${dec ? ' w' : ''}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M5.5 10.3l3 3 6-6.4"/></svg></span><span class="lucw"><span class="lul">${dec ? 'Winner' : 'Projected winner'} · ${tm(e.t)}${calls.length > 1 ? ` · ${calls.indexOf(e) + 1} of ${calls.length}` : ''}</span><span class="lun"><b style="color:${p.color}">${who(c, k)}</b> <small>(${esc(p.short)})</small> <span class="lus">${esc(c.name)}</span></span></span>`;
+      el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); return; }
+    const col = P(e.k, c).color, tot = (c.votes || {})[e.k] || 0;
     el.innerHTML = `<span class="lul">${S.MODE === 'demo' ? 'Demo' : 'Breaking'} · ${tm(e.t)}</span><b style="color:${col}">+${fmt(e.d)} vote${e.d === 1 ? '' : 's'}</b> for ${who(c, e.k)} <small>(${esc(P(e.k, c).short)})</small>${tot > e.d ? `<span class="lut">now has <b>${fmt(tot)}</b></span>` : ''}<small class="lus">${esc(c.name)}</small>`;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
   el.hidden = false; let i = 0; one(pick[0]); clearInterval(luTimer);
