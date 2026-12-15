@@ -654,3 +654,5 @@ html.light .byedlg::backdrop{background:rgba(20,22,25,.45)}
 .cxr b{font:700 17px "Source Serif 4",serif}.cxr em{font-style:normal;font-size:13px}
 .cxr i{font-style:normal;font-size:13px;color:var(--mute)}
 .callx.multi .cxk{color:var(--bg)}
+.cxr .cxgo{margin-left:auto;flex:none;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+@media(max-width:520px){.cxr{flex-wrap:wrap}.cxr .cxgo{margin-left:56px;width:100%}}

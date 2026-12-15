@@ -1,6 +1,6 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
-import { S } from './state.js?v=1215051743';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215051743';
+import { S } from './state.js?v=1215052100';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1215052100';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -361,7 +361,7 @@ function callAlerts(who) {
     const kind = nd && np ? 'calls' : nd ? 'seats declared' : 'projections';
     el.className = 'callx multi'; el.style.setProperty('--pc', 'var(--ink)'); el.setAttribute('role', 'alert');
     el.innerHTML = `<button class="cxx" type="button" aria-label="Close">✕</button><span class="cxk">${fresh.length} new ${kind}</span><div class="cxm">` +
-      fresh.map(({c, r, st}) => { const k = r.won || r.proj, p = P(k, c); return `<a class="cxr" href="#${slug(c.name)}" style="--pc:${p.color}">${avatar(c, k, 'hav')}<span><small>${esc(c.name)}</small><b>${who(c, k)} <em style="color:${p.color}">(${esc(p.short)})</em></b><i>${st === 'declared' ? 'Wins the seat' : 'Projected to win'}</i></span></a>`; }).join('') +
+      fresh.map(({c, r, st}) => { const k = r.won || r.proj, p = P(k, c); return `<a class="cxr" href="#${slug(c.name)}" style="--pc:${p.color}">${avatar(c, k, 'hav')}<span><small>${esc(c.name)}</small><b>${who(c, k)} <em style="color:${p.color}">(${esc(p.short)})</em></b><i>${st === 'declared' ? 'Wins the seat' : 'Projected to win'}</i></span><u class="cxgo">See the full result ›</u></a>`; }).join('') +
       `</div><i class="cxt"></i>`;
     box.prepend(el); while (box.children.length > 2) box.lastElementChild.remove();
     const kill = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
