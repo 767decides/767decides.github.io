@@ -1,7 +1,7 @@
 /* Reads live results from the Google Sheet (published as CSV) set in config.js. */
-import { S } from './state.js?v=1216002720';
-import { hm, norm, num, hhmm } from './util.js?v=1216002720';
-import { all, ta, dump } from './main.js?v=1216002720';
+import { S } from './state.js?v=1216002839';
+import { hm, norm, num, hhmm } from './util.js?v=1216002839';
+import { all, ta, dump } from './main.js?v=1216002839';
 
 export function parseCSV(t) {
   const out = []; let row = [], f = '', q = false;
@@ -24,7 +24,7 @@ export function liveUrl(u) {
   const m = u.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/);
   if (!m || /\/d\/e\//.test(u) || /output=csv|\/pub\b/.test(u)) return u;
   const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1];
-  return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? '&gid=' + gid : ''}`;
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1${gid ? '&gid=' + gid : ''}`;
 }
 /* Backup Sheet (Jo, 15 Dec): the page reads the Sheet and data/results.json. Once the Sheet has any numbers or a
    called seat it runs the page; while it is blank, results.json does. ?test reads TEST_SHEET_URL instead of SHEET_URL. */
