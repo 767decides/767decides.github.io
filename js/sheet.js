@@ -1,7 +1,7 @@
 /* Reads live results from the Google Sheet (published as CSV) set in config.js. */
-import { S } from './state.js?v=1216002839';
-import { hm, norm, num, hhmm } from './util.js?v=1216002839';
-import { all, ta, dump } from './main.js?v=1216002839';
+import { S } from './state.js?v=1216005500';
+import { hm, norm, num, hhmm } from './util.js?v=1216005500';
+import { all, ta, dump } from './main.js?v=1216005500';
 
 export function parseCSV(t) {
   const out = []; let row = [], f = '', q = false;
@@ -48,6 +48,7 @@ export async function loadSheet() {
       const cand = {}, votes = {}, photo = {};
       for (const k of Object.keys(S.parties)) {
         const nm = x[k.toLowerCase() + '_candidate'] || '', v = num(x[k.toLowerCase() + '_votes']);
+        if (!nm && !(b.cand || {})[k]) continue; // no candidate for this party here (e.g. no UWP in Salybia): ignore stray numbers
         if (nm) cand[k] = nm;
         const ph = x[k.toLowerCase() + '_photo'] || '';
         if (/^https:\/\//i.test(ph)) photo[k] = ph;
@@ -88,7 +89,7 @@ export async function loadJson() {
     const over = {};
     for (const b of S.seats) {
       const x = seats[b.id]; if (!x) continue;
-      const votes = {}; for (const [k, v] of Object.entries(x.votes || {})) if (S.parties[k]) votes[k] = num(v);
+      const votes = {}; for (const [k, v] of Object.entries(x.votes || {})) if (S.parties[k] && (b.cand || {})[k]) votes[k] = num(v);
       let status = norm(x.status); if (status === 'done') status = 'declared'; if (status === 'tooclose') status = 'close';
       if (!STAT.includes(status)) status = Object.values(votes).some(v => v > 0) ? 'counting' : 'waiting';
       over[b.id] = {status, votes, rep: status === 'declared' ? 100 : num(x.rep), ...(num(x.reg) > 0 ? {reg: num(x.reg)} : {}), called: hhmm(x.called || '')};
