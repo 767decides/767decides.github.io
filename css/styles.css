@@ -1,10 +1,10 @@
 /* Election 2026 Dominica: all page styles */
-:root{color-scheme:dark;
+:root{color-scheme:only dark;
 --bg:#121314;--ink:#f1f1ef;--mute:#a3a6ad;--line:#2b2d31;
 --soft:#1b1c1f;--side:#161719;--hold:#3a3c41;--seq:#f2c230;
 --sea:#16191c;--madras:#f2b705;--madras-l:#f7d98a;--hatch:#45484e;--land:#1d1f22;--live:#d9112b;--note:#2a2510}
 /* Dark is the default for everyone. The Light button in the masthead adds class="light" to <html>. */
-:root.light{color-scheme:light;--madras:#a35f00;--madras-l:#f5dca0;--bg:#ffffff;--ink:#121212;--mute:#5c5f66;--line:#e3e3e3;--soft:#f4f4f2;--side:#fafaf8;--hold:#d8d9dc;--seq:#9a6a00;--sea:#f1f5f7;--hatch:#c4c7cc;--land:#fbfbfa;--note:#fff6d6}
+:root.light{color-scheme:only dark;--madras:#a35f00;--madras-l:#f5dca0;--bg:#ffffff;--ink:#121212;--mute:#5c5f66;--line:#e3e3e3;--soft:#f4f4f2;--side:#fafaf8;--hold:#d8d9dc;--seq:#9a6a00;--sea:#f1f5f7;--hatch:#c4c7cc;--land:#fbfbfa;--note:#fff6d6}
 :root.light .g,:root.light .ok{color:#00843d}
 .themebtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;border:1px solid var(--line)}
 *{box-sizing:border-box;min-width:0}
