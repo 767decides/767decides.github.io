@@ -1,7 +1,7 @@
 /* Reads live results from the Google Sheet (published as CSV) set in config.js. */
-import { S } from './state.js?v=1216010529';
-import { hm, norm, num, hhmm } from './util.js?v=1216010529';
-import { all, ta, dump } from './main.js?v=1216010529';
+import { S } from './state.js?v=1216011454';
+import { hm, norm, num, hhmm } from './util.js?v=1216011454';
+import { all, ta, dump } from './main.js?v=1216011454';
 
 export function parseCSV(t) {
   const out = []; let row = [], f = '', q = false;
@@ -55,7 +55,9 @@ export async function loadSheet() {
         if (nm || v) votes[k] = v;
       }
       const st = norm(x.status), anyV = Object.values(votes).some(v => v > 0);
-      const status = st.includes('unopp') ? 'unopposed' : st.includes('proj') ? 'projected' : st.includes('likely') ? 'likely' : /close|tooclose/.test(st) ? 'close' : /declar|called|final|won|done/.test(st) ? 'declared' : (st.includes('count') || anyV) ? 'counting' : 'waiting';
+      const st0 = st.includes('unopp') ? 'unopposed' : st.includes('proj') ? 'projected' : st.includes('likely') ? 'likely' : /close|tooclose/.test(st) ? 'close' : /declar|called|final|won|done/.test(st) ? 'declared' : (st.includes('count') || anyV) ? 'counting' : 'waiting';
+      // A call needs votes to name the winner (Jo, 16 Dec: "Mahaut projected winner: candidate ()")
+      let status = st0 !== 'unopposed' && !anyV && ['projected', 'declared', 'likely', 'close'].includes(st0) ? 'waiting' : st0;
       let called = hhmm(x.called_time);
       if (status === 'declared' && !called) called = seen[b.id] || (seen[b.id] = hhmm(hm(new Date())));
       over[b.id] = {status, votes, rep: num(x.counted_percent), ...(num(x.registered_voters) > 0 ? {reg: num(x.registered_voters)} : {}), called, ...(Object.keys(cand).length ? {cand} : {}), ...(Object.keys(photo).length ? {photo} : {})};
