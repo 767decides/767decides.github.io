@@ -12,8 +12,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1216220137';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1216220137';
+import { S } from './state.js?v=1216224134';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1216224134';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -255,7 +255,10 @@ export function drawFeed() {
   // Jo: two rolls, one for the votes coming in and one for the projected and declared winners
   const vEv = evs.filter(e => !e.s), cEv = evs.filter(e => e.s && byId[e.id] && res(byId[e.id]).lead);
   const roll = list => list.slice(0, 12).map(e => { const l = line(e); return `<a class="ti${e.t === list[0].t ? ' tbrk' : ''}" href="#${slug(l.c.name)}">${e.t === list[0].t ? '<span class="tnew">Breaking</span>' : ''}<span class="tt">${tm(e.t)}</span>${l.tick ? ` <span class="tok">${CHECK}</span>` : ''} ${l.html}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>');
-  const items = !vEv.length ? facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>') : roll(vEv);
+  // Jo (16 Dec): once votes are in, keep votes rolling, even for a visitor who just arrived (no gains seen yet): each seat's current totals
+  const live = S.DATA.filter(c => Object.values(c.votes || {}).some(v => v > 0)).map(c => ({c, rows: Object.entries(c.votes).filter(([k]) => (c.cand || {})[k]).sort((a, b) => b[1] - a[1])}));
+  const stand = live.map(({c, rows}) => `<a class="ti" href="#${slug(c.name)}"><b>${esc(c.name)}</b> ${rows.map(([k, v]) => `<span style="color:${P(k, c).color}">${who(c, k)} (${esc(P(k, c).short)})</span> ${fmt(v)}`).join(' · ')}</a>`).join('<i class="tsep" aria-hidden="true"></i>');
+  const items = vEv.length ? roll(vEv) : live.length ? stand : facts.map(f => `<span class="ti">${esc(f)}</span>`).join('<i class="tsep" aria-hidden="true"></i>');
   // Jo: a new projected or declared winner holds the crawl for a minute, flashy, then it rolls on
   { const calls = evs.filter(e => e.s), fresh = calls.filter(e => !holdSeen.has(e.t + e.id + e.s));
     calls.forEach(e => holdSeen.add(e.t + e.id + e.s));
@@ -272,7 +275,7 @@ export function drawFeed() {
     el.innerHTML = `<span class="tlab">${lab}</span><div class="tvp"><div class="trk">${html}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${html}<i class="tsep"></i></span></div></div>`;
     const trk = el.querySelector('.trk'); requestAnimationFrame(() => { const w = trk.scrollWidth / 2; trk.style.setProperty('--tw', `-${w}px`); trk.style.animationDuration = `${Math.max(20, w / 60)}s`; }); };
   const sg = l => l.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|');
-  paint(tk, vEv.length ? sg(vEv) : 'facts', S.MODE === 'demo' ? 'Demo feed' : 'Votes in', items);
+  paint(tk, vEv.length ? sg(vEv) : live.length ? 'st' + live.map(x => x.c.id + JSON.stringify(x.rows)).join() : 'facts', S.MODE === 'demo' ? 'Demo feed' : 'Votes in', items);
   const tk2 = document.getElementById('ticker2');
   if (tk2) { if (cEv.length) paint(tk2, sg(cEv), 'Projections', roll(cEv)); else { tk2.hidden = true; tk2.dataset.sig = ''; } }
   tickHold(tk2 && cEv.length ? tk2 : tk);
