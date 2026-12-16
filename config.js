@@ -8,6 +8,6 @@
    ============================================================ */
 window.SHEET_URL = "";
 /* Practice copy: the same link goes here first, so 767decides.com/?test reads the Sheet and the public page does not */
-window.TEST_SHEET_URL = "";
+window.TEST_SHEET_URL = "https://docs.google.com/spreadsheets/d/10K8EJFe2LXY_EhxTM1RC7YRDTAwrYjOSq6xlX-PH-LI/edit?usp=sharing";
 /* How often the page checks the sheet for new numbers, in seconds */
 window.REFRESH_SECONDS = 20;
