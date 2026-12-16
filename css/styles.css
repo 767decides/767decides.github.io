@@ -868,3 +868,4 @@ html.light .ticker.t2 .tlab{background:#1f2a24}
 /* Fireworks play three bursts (about 10s), then stop (js/perf.js hides them) */
 .fw *,.fwg *{animation-iteration-count:3!important}
 .fwdone{display:none!important}
+#seatb.onmap .gname.sbn{overflow-wrap:anywhere;min-width:0}#seatb.onmap .gnr{min-width:0}#seatb.onmap .gline{overflow-wrap:anywhere}

@@ -12,8 +12,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1216005500';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1216005500';
+import { S } from './state.js?v=1216010529';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1216010529';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -454,7 +454,8 @@ function callAlerts(who, evs = []) {
   // Stays 2 minutes; several calls rotate every 6 s.
   const now = Date.now();
   seatQ = seatQ.filter(x => x.until > now && !fresh.some(f => f.c.id === x.c.id));
-  fresh.forEach(f => seatQ.unshift({...f, until: now + 120000}));
+  // Jo (16 Dec): no map pop-up for projected winners, only for declared ones. Projections still show in the roll, reels and Just in.
+  fresh.filter(f => f.st === 'declared').forEach(f => seatQ.unshift({...f, until: now + 120000}));
   seatI = 0; drawSeatB(who);
 }
 let seatQ = [], seatI = 0, seatTimer = 0;

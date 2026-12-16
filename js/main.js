@@ -1,10 +1,10 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1216005500';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1216005500';
-import { drawMap } from './map.js?v=1216005500';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1216005500';
-import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1216005500';
-import { pauseOffscreen } from './perf.js?v=1216005500';
+import { S, loadData } from './state.js?v=1216010529';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1216010529';
+import { drawMap } from './map.js?v=1216010529';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1216010529';
+import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1216010529';
+import { pauseOffscreen } from './perf.js?v=1216010529';
 pauseOffscreen();
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
