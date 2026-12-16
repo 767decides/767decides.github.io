@@ -1,5 +1,28 @@
 {
-  "note": "Results typed in by the results desk. Leave seats empty before results. Each seat: status (counting, projected, likely, close, declared), rep (% of ballot boxes counted), votes {DLP, UWP, UPP, TUD, IND}, called (24-hour time, when declared), reg (registered voters, optional). Cottage is unopposed and needs no entry.",
-  "updated": "",
-  "seats": {}
+ "note": "Results typed in by the results desk. Leave seats empty before results. Each seat: status (counting, projected, likely, close, declared), rep (% of ballot boxes counted), votes {DLP, UWP, UPP, TUD, IND}, called (24-hour time, when declared), reg (registered voters, optional). Cottage is unopposed and needs no entry.",
+ "updated": "6:01 PM",
+ "seats": {
+  "RNO": {
+   "votes": {
+    "UWP": 48,
+    "DLP": 43,
+    "IND": 0
+   },
+   "status": "counting"
+  }
+ },
+ "feed": [
+  {
+   "t": "18:01",
+   "id": "RNO",
+   "k": "UWP",
+   "d": 48
+  },
+  {
+   "t": "18:01",
+   "id": "RNO",
+   "k": "DLP",
+   "d": 43
+  }
+ ]
 }
