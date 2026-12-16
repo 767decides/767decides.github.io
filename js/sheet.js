@@ -1,7 +1,7 @@
 /* Reads live results from the Google Sheet (published as CSV) set in config.js. */
-import { S } from './state.js?v=1216215018';
-import { hm, norm, num, hhmm } from './util.js?v=1216215018';
-import { all, ta, dump } from './main.js?v=1216215018';
+import { S } from './state.js?v=1216220137';
+import { hm, norm, num, hhmm } from './util.js?v=1216220137';
+import { all, ta, dump } from './main.js?v=1216220137';
 
 export function parseCSV(t) {
   const out = []; let row = [], f = '', q = false;
@@ -36,7 +36,8 @@ export async function loadSheet() {
     const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
     const csv = await r.text();
-    if (csv === lastCsv && !S.sheetErr) return sheetOn ? undefined : loadJson(); // nothing changed
+    const jc = await jsonMix();
+    if (csv === lastCsv && !S.sheetErr && !jc) return sheetOn ? undefined : loadJson(); // nothing changed
     lastCsv = csv;
     const rows = parseCSV(csv);
     const head = rows.shift().map(h => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
@@ -66,6 +67,7 @@ export async function loadSheet() {
     if (!used) { if (sheetOn) { sheetOn = false; lastJson = ''; } return loadJson(); }
     if (!sheetOn) { sheetOn = true; S.FEED = null; }
     lastJson = '';
+    for (const b of S.seats) { const o = over[b.id], blank = !o || (o.status === 'waiting' && !Object.values(o.votes).some(v => v > 0)); if (blank && mixOver[b.id]) over[b.id] = mixOver[b.id]; }
     S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: b.status || 'waiting', votes: {}, ...(over[b.id] || {})}));
     S.MODE = 'live'; S.sheetLoads = (S.sheetLoads || 0) + 1;
     S.sheetErr = ''; S.UPDATED = 'Updated ' + hm(new Date());
@@ -87,15 +89,7 @@ export async function loadJson() {
     const txt = await r.text();
     if (txt === lastJson) return; // nothing new: leave the page as it is
     lastJson = txt;
-    const j = JSON.parse(txt), seats = j.seats || {};
-    const over = {};
-    for (const b of S.seats) {
-      const x = seats[b.id]; if (!x) continue;
-      const votes = {}; for (const [k, v] of Object.entries(x.votes || {})) if (S.parties[k] && (b.cand || {})[k]) votes[k] = num(v);
-      let status = norm(x.status); if (status === 'done') status = 'declared'; if (status === 'tooclose') status = 'close';
-      if (!STAT.includes(status)) status = Object.values(votes).some(v => v > 0) ? 'counting' : 'waiting';
-      over[b.id] = {status, votes, rep: status === 'declared' ? 100 : num(x.rep), ...(num(x.reg) > 0 ? {reg: num(x.reg)} : {}), called: hhmm(x.called || '')};
-    }
+    const j = JSON.parse(txt), over = jsonOver(j);
     const any = Object.keys(over).length > 0;
     if (any || S.MODE === 'live') {
       S.DATA = S.seats.map(b => ({...JSON.parse(JSON.stringify(b)), status: b.status || 'waiting', votes: {}, ...(over[b.id] || {})}));
@@ -105,4 +99,27 @@ export async function loadJson() {
       all();
     }
   } catch (e) { /* keep showing what we have; try again next time */ }
+}
+
+/* Seats from data/results.json, as overrides by seat code */
+function jsonOver(j) {
+  const seats = j.seats || {}, over = {};
+  for (const b of S.seats) {
+    const x = seats[b.id]; if (!x) continue;
+    const votes = {}; for (const [k, v] of Object.entries(x.votes || {})) if (S.parties[k] && (b.cand || {})[k]) votes[k] = num(v);
+    let status = norm(x.status); if (status === 'done') status = 'declared'; if (status === 'tooclose') status = 'close';
+    if (!STAT.includes(status)) status = Object.values(votes).some(v => v > 0) ? 'counting' : 'waiting';
+    over[b.id] = {status, votes, rep: status === 'declared' ? 100 : num(x.rep), ...(num(x.reg) > 0 ? {reg: num(x.reg)} : {}), called: hhmm(x.called || '')};
+  }
+  return over;
+}
+/* Election night (Jo, 16 Dec): the Sheet and the pushed results work together. A seat the Sheet leaves blank uses results.json. */
+let mixTxt = '', mixOver = {};
+async function jsonMix() {
+  try {
+    const r = await fetch((TEST ? 'data/results-test.json' : 'data/results.json') + '?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) return false;
+    const txt = await r.text(); if (txt === mixTxt) return false;
+    mixTxt = txt; mixOver = jsonOver(JSON.parse(txt)); return true;
+  } catch (e) { return false; }
 }
