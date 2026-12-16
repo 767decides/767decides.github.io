@@ -1,10 +1,10 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1216054323';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1216054323';
-import { drawMap } from './map.js?v=1216054323';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1216054323';
-import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1216054323';
-import { pauseOffscreen } from './perf.js?v=1216054323';
+import { S, loadData } from './state.js?v=1216061735';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1216061735';
+import { drawMap } from './map.js?v=1216061735';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1216061735';
+import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1216061735';
+import { pauseOffscreen } from './perf.js?v=1216061735';
 pauseOffscreen();
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
@@ -13,12 +13,15 @@ if (ADMIN) document.getElementById('update').hidden = false;
 
 function drawNotice() {
   const n = document.getElementById('notice'), sf = document.getElementById('sfoot'), fn = document.getElementById('fnote');
+  n.hidden = false;
   if (S.MODE === 'demo') {
     n.innerHTML = '<span><b>Demo numbers, not real results.</b> These made-up counts only show how the page will look on election night.</span><button class="ghost" id="mode">Back to real candidates</button>';
     sf.textContent = 'Showing demo numbers, not real results.';
     fn.textContent = 'The vote counts currently shown are demo numbers for previewing the design, not results.';
   } else if (S.MODE === 'live') {
-    n.innerHTML = S.sheetErr ? `<span><b>Could not reach the results sheet</b> at ${esc(S.sheetErr)}. Showing the last numbers received. Trying again shortly.</span>` : `<span><b>Unofficial results.</b> This page refreshes itself every ${+window.REFRESH_SECONDS || 45} seconds.</span>`;
+    // Jo (16 Dec): no "refreshes itself" notice; the box shows only if the results can't be reached
+    n.hidden = !S.sheetErr;
+    n.innerHTML = S.sheetErr ? `<span><b>Could not reach the results sheet</b> at ${esc(S.sheetErr)}. Showing the last numbers received. Trying again shortly.</span>` : '';
     sf.textContent = 'Unofficial results, refreshed automatically.';
     fn.textContent = 'Results are unofficial and are updated as each constituency reports. Official results are published by the Electoral Office.';
   } else {
