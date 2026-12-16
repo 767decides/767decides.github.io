@@ -1,7 +1,7 @@
 /* Reads live results from the Google Sheet (published as CSV) set in config.js. */
-import { S } from './state.js?v=1216011842';
-import { hm, norm, num, hhmm } from './util.js?v=1216011842';
-import { all, ta, dump } from './main.js?v=1216011842';
+import { S } from './state.js?v=1216052741';
+import { hm, norm, num, hhmm } from './util.js?v=1216052741';
+import { all, ta, dump } from './main.js?v=1216052741';
 
 export function parseCSV(t) {
   const out = []; let row = [], f = '', q = false;
