@@ -12,8 +12,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1216061735';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1216061735';
+import { S } from './state.js?v=1216215018';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1216215018';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
