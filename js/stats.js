@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217070650';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217070650';
+import { S } from './state.js?v=1217071203';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217071203';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -43,6 +43,9 @@ const TIPS = {
   minor: 'How the smaller parties and independent candidates did in each seat where they stood.',
   propor: 'Compares each party\'s share of seats with its share of votes. The Loosemore–Hanby index is the share of seats that would have to move for seats to match votes exactly.',
   partiesT: 'Each party\'s votes and seats side by side. Hover or tap any column heading to see what it means.',
+  uswing: 'What if every seat moved by the same amount? Each row moves that many points of the vote from one party to the other in every seat where both stood, then counts who would win. A simple what-if, not a prediction.',
+  safety: 'Every seat, from the safest to the closest. The swing needed is how many points would have to move from the winner to the runner-up for the seat to change hands: half the winning margin.',
+  heat: 'Each square is one polling station, in ballot-box order. The colour shows who won it; the stronger the colour, the bigger the win there.',
   trend: 'Seats and national vote share in each general election since 2009.',
 };
 const tp = (label, k) => `<span class="tip" tabindex="0" role="button" aria-label="${esc(TIPS[k])}" data-tip="${esc(TIPS[k])}">${label}<i aria-hidden="true">i</i></span>`;
@@ -196,11 +199,29 @@ export function drawStats() {
       <p class="note">From the Electoral Office's results by polling station. Open any seat for its full station list.</p>`;
   }
 
+  /* uniform swing: move d points from DLP to UWP (negative: to DLP) in every seat where both stood */
+  const usw = d => { const n = {}; for (const { c, r } of seats) { let k = r.won;
+      if (!r.unopp && r.tot) { const sh = Object.fromEntries(r.rows.map(x => [x.k, x.v / r.tot * 100]));
+        if (sh.DLP != null && sh.UWP != null && (c.cand || {}).DLP && (c.cand || {}).UWP) { sh.DLP -= d; sh.UWP += d; }
+        k = Object.keys(sh).sort((a, b) => sh[b] - sh[a])[0]; }
+      if (k) n[k] = (n[k] || 0) + 1; } return n; };
+  const uks = ['DLP', 'UWP'], oth = n => sum(Object.entries(n).filter(([k]) => !uks.includes(k)).map(([, v]) => v));
+  const urows = [5, 2, 1, 0, -1, -2, -5].map(d => { const n = usw(d);
+    return `<tr${d ? '' : ' class="now"'}><th>${d ? `${Math.abs(d)} pt${Math.abs(d) === 1 ? "" : "s"} to ${pty(d > 0 ? 'UWP' : 'DLP')}` : 'Actual result'}</th>${uks.map(k => `<td>${n[k] || 0}</td>`).join('')}<td>${oth(n)}</td><td>${(n.DLP || 0) >= 11 ? pty('DLP') : (n.UWP || 0) >= 11 ? pty('UWP') : 'No majority'}</td></tr>`; }).join('');
+  const uswT = `<div class="tscroll"><table class="stbl"><thead><tr><th>If the vote moved</th>${uks.map(k => `<th>${pty(k)} seats</th>`).join('')}<th>Others</th><th>Majority</th></tr></thead><tbody>${urows}</tbody></table></div>
+    <p class="note">A what-if, not a forecast. Points move between the DLP and the UWP only, in seats where both stood; other candidates keep their share. Cottage stays with its unopposed winner.</p>`;
+  /* safety ranking: every seat, safest first */
+  const safeR = [...seats.filter(s => s.r.unopp && s.r.won).map(s => ({ ...s, un: 1 })), ...[...mg].sort((a, b) => b.mp - a.mp)];
+  const safeT = `<div class="tscroll"><table class="stbl"><thead><tr><th>#</th><th>Seat</th><th>Winner</th><th>Runner-up</th><th>Margin</th><th>${tp('Swing needed to flip', 'safety')}</th></tr></thead><tbody>${safeR.map((s, i) => s.un
+      ? `<tr><td>${i + 1}</td><th>${lnk(s.c)}</th><td>${pty(s.r.won)}</td><td>–</td><td>Unopposed</td><td>–</td></tr>`
+      : `<tr><td>${i + 1}</td><th>${lnk(s.c)}</th><td>${pty(s.r.lead)}</td><td>${pty(s.r.rows[1].k)}</td><td>${fmt(s.m)} <small>${s.mp.toFixed(1)} pts</small></td><td><b>${(s.mp / 2).toFixed(1)} pts</b></td></tr>`).join('')}</tbody></table></div>`;
   const sec = (h, sub, body) => `<div class="stsec"><div class="sh"><h3>${h}</h3>${sub ? `<span>${sub}</span>` : ''}</div>${body}</div>`;
   box.innerHTML = `${all ? '' : `<p class="notice-in">Still counting: ${nWon} of ${nSeats} seats are in, so these numbers will change.</p>`}
     <div class="stiles">${tiles}</div>
     ${sec(tp('Parties', 'partiesT'), 'Votes, seats and how they line up', ptable)}
     ${sec(tp('Margins', 'bands'), 'How close each seat was', marg)}
+    ${sec(tp('Uniform swing', 'uswing'), 'Seats if every seat moved the same way', uswT)}
+    ${sec(tp('Safest to closest', 'safety'), 'Every seat ranked by margin', safeT)}
     ${sec(tp('Winners', 'winners'), '', winners)}
     ${sec(tp('Swing since ' + BASE, 'swing'), 'DLP v UWP', swing)}
     ${sec(tp('Seats that changed hands', 'flips'), 'since ' + BASE, ch)}
