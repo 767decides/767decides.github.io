@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217081222';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217081222';
-import { statFacts } from './stats.js?v=1217081222';
+import { S } from './state.js?v=1217081421';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217081421';
+import { statFacts } from './stats.js?v=1217081421';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -537,17 +537,23 @@ function swingWhy(c, w) {
   return `${esc(P(k, c).short)} had ${then.toFixed(1)}% of the DLP and UWP vote here in ${BASE}, and has ${now.toFixed(1)}% so far.`;
 }
 
-/* Stats roll (Jo): one stat at a time across the whole bar, like the Random facts card, then the next springs in */
-let srT, srAt = 0;
+/* Stats roll (Jo): one fact at a time across the whole bar, with pause/play (Jo) */
+let srT, srAt = 0, srPause = false, srLeft = 0, srStart = 0;
 function statRoll(tk, sf, byId) {
   if (tk.dataset.sig === 'sr' + sf.sig) return; tk.dataset.sig = 'sr' + sf.sig; tk.hidden = false;
   tk.classList.add('srl');
-  tk.innerHTML = `<span class="tlab">Fun facts</span><div class="srbox"></div>`;
-  const box = tk.querySelector('.srbox');
+  tk.innerHTML = `<span class="tlab">Fun facts</span><div class="srbox"></div><button type="button" class="srp" aria-label="Pause">${PAUSE}</button>`;
+  const box = tk.querySelector('.srbox'), btn = tk.querySelector('.srp');
+  const next = () => { srAt++; show(); };
+  const run = ms => { clearTimeout(srT); srLeft = ms; srStart = Date.now(); srT = setTimeout(next, ms); };
   const show = () => { const f = sf.items[srAt % sf.items.length], c = f.id && byId[f.id], r = c && res(c);
     const col = r && r.won ? P(r.won, c).color : 'var(--seq)', ms = Math.max(8000, f.html.replace(/<[^>]+>/g, '').length * 95);
     box.style.setProperty('--fc', col); box.style.setProperty('--fd', ms + 'ms');
     box.innerHTML = `<a class="srin" href="#${c ? slug(c.name) : 'stats'}"><span class="srq" aria-hidden="true">i</span><span class="srt">${f.html}</span></a><i class="srbar"></i>`;
-    clearTimeout(srT); srT = setTimeout(() => { srAt++; show(); }, ms); };
+    box.classList.toggle('paused', srPause); if (!srPause) run(ms); else srLeft = ms; };
+  btn.onclick = () => { srPause = !srPause; box.classList.toggle('paused', srPause); btn.innerHTML = srPause ? PLAY : PAUSE; btn.setAttribute('aria-label', srPause ? 'Play' : 'Pause');
+    if (srPause) { clearTimeout(srT); srLeft = Math.max(0, srLeft - (Date.now() - srStart)); } else run(srLeft || 1); };
   show();
 }
+export const PAUSE = '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+export const PLAY = '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>';
