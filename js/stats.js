@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217074813';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217074813';
+import { S } from './state.js?v=1217075115';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217075115';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -228,7 +228,7 @@ export function drawStats() {
   /* turnout table vs 2019 */
   const turnT = `<div class="tscroll"><table class="stbl"><thead><tr><th>Seat</th><th>2019</th><th>2026</th><th>Change</th></tr></thead><tbody>${tUp.map(s => `<tr><th>${lnk(s.c)}${flips.some(f => f.c.id === s.c.id) ? ' <span title="Changed hands">⇄</span>' : ''}</th><td>${fmt(s.t19)}</td><td>${fmt(s.r.tot)}</td><td><b>${sgn(s.d / s.t19 * 100)}%</b></td></tr>`).join('')}</tbody></table></div>
     <p class="note">⇄ = changed hands. ${(() => { const f = tUp.filter(s => flips.some(x => x.c.id === s.c.id)); if (!f.length) return ''; const avg = sum(f.map(s => s.d / s.t19 * 100)) / f.length, all = sum(tUp.map(s => s.d / s.t19 * 100)) / (tUp.length || 1); return `The seats that changed hands averaged ${sgn(avg)}%, against ${sgn(all)}% for all seats.`; })()} ${BASE} counts DLP and UWP votes only.</p>
-    <div class="reform"><h4>Why the numbers changed: electoral reform</h4>
+    <div class="reform"><h4>Electoral Reform</h4>
     <p>In March 2025 Parliament passed new electoral laws, including a Registration of Electors Act. Every voter had to <b>confirm their registration</b> during a set period, with documents, and voters living abroad had to come to Dominica in person to do it. Anyone who did not confirm was left off the new list, and confirmed voters get photo ID cards.</p>
     <p>The confirmation period closed on 16 November 2026, leaving <b>${fmt(reg || 36923)}</b> electors on the new list. The old list was far longer: 71,468 names in 2016.</p>
     <p>That changes how the figures read. Against the much smaller list, <b>${reg ? pc(T / reg * 100) : 'a large share'}</b> of electors voted. Fewer votes were cast than in ${BASE} (${sgn((castAll - cast19) / (cast19 || 1) * 100)}% in these seats), and one likely reason is that voters abroad, who often flew home for elections, had to confirm in person first. Other reasons may play a part too, so the drop is not a measure of turnout on its own.</p>
@@ -313,6 +313,7 @@ export function statFacts() {
   }
   for (const k of Object.keys(V).sort((a, b) => V[b] - V[a])) add('', `The ${col(k, esc(P(k).short))} got ${fmt(V[k])} votes (${pc(V[k] / T * 100)})${W[k] ? ` and won ${W[k]} seat${W[k] === 1 ? '' : 's'}` : ''}`);
   add('', `${fmt(T)} votes were cast for candidates across Dominica`);
+  if (S.DATA.some(c => c.id === 'RNO') && res(S.DATA.find(c => c.id === 'RNO')).won !== 'DLP') add('RNO', `Ashma McDougall served just 100 days as MP for <b>Roseau North</b>. She won the 7 September by-election and lost the seat on 16 December`);
   for (const { c } of seats.filter(s => s.r.unopp)) add(c.id, `${col(res(c).won, who(c, res(c).won))} won <b>${esc(c.name)}</b> unopposed`);
   const mv = [...polled].sort((a, b) => b.r.rows[0].v - a.r.rows[0].v)[0];
   if (mv) add(mv.c.id, `Most votes for one candidate: ${col(mv.r.lead, who(mv.c, mv.r.lead))}, ${fmt(mv.r.rows[0].v)} in ${esc(mv.c.name)}`);
