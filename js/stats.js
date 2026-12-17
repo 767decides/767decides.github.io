@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217075325';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217075325';
+import { S } from './state.js?v=1217075833';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217075833';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -49,12 +49,14 @@ const TIPS = {
   turnT: 'Votes cast in each seat in 2026 compared with 2019, from the biggest rise to the biggest fall. A ⇄ marks seats that changed hands. Per-seat 2026 voter lists are not published, so this compares votes cast, not turnout rates.',
   egap: 'The efficiency gap compares wasted votes. A party wastes every vote for its losing candidates, and every winning vote beyond the half needed to win the seat. The gap is the difference between the two parties\' wasted votes, as a share of all votes. Zero means both wasted the same; a big gap means one party\'s votes turned into seats more efficiently.',
   breakS: 'Polling stations where a different candidate came first than the one who won the seat.',
+  facts: 'Stories from the results, checked against the official count and past results on this site.',
   trend: 'Seats and national vote share in each general election since 2009.',
 };
 const tp = (label, k) => `<span class="tip" tabindex="0" role="button" aria-label="${esc(TIPS[k])}" data-tip="${esc(TIPS[k])}">${label}<i aria-hidden="true">i</i></span>`;
 
 export function drawStats() {
   const box = document.getElementById('statsbody'); if (!box) return;
+  const dsig = JSON.stringify(S.DATA.map(c => [c.id, c.status, c.votes])); if (box.dataset.sig === dsig && box.firstChild) return; box.dataset.sig = dsig;
   const seats = S.DATA.map(c => ({ c, r: res(c) }));
   const polled = seats.filter(s => !s.r.unopp && s.r.tot > 0);
   const won = seats.filter(s => s.r.won);
@@ -259,11 +261,13 @@ export function drawStats() {
     ${PS.length ? sec(tp('Stations that broke from their seat', 'breakS'), '', brkT) : ''}
     ${minor.length ? sec(tp('Smaller parties and independents', 'minor'), '', mi) : ''}
     ${sec(tp('Seat share and vote share', 'propor'), '', `<p class="stx">The ${esc(P(lead).short)} won ${pc(ss(lead))} of the seats with ${pc(vs(lead))} of the votes. The Gallagher index is <b>${gall.toFixed(2)}</b> and the Loosemore–Hanby index <b>${lh.toFixed(1)}</b>: the share of seats that would have to move for seats to match votes exactly. The effective number of parties is <b>${enpV.toFixed(2)}</b> by votes and <b>${enpS.toFixed(2)}</b> by seats.</p>`)}
+    ${sec(tp('Random facts', 'facts'), `${FACTS.length} things you might not know`, `<div class="fcard" id="fcard" aria-live="polite"></div><details class="fall"><summary>See all ${FACTS.length} facts</summary><ol class="stl facts">${FACTS.map(([id, t]) => { const c = id && S.DATA.find(x => x.id === id); return `<li><span>${esc(t)}${c ? ` · ${lnk(c)}` : ''}</span></li>`; }).join('')}</ol></details>`)}
     ${sec(tp('Elections since 2009', 'trend'), 'National results', trend)}
     <p class="note">Worked out from the results on this page. Official results: <a href="https://results2026.electoraloffice.gov.dm/" target="_blank" rel="noopener">Electoral Office of Dominica</a>.</p>`;
   // seat links: main.js listens for clicks on #statsbody a[data-id]
   tipWire(box);
   moreCue(box);
+  factFeed();
 }
 
 /* One floating box for every explanation: shows on hover, and on tap or keyboard focus (phones have no hover). */
@@ -291,6 +295,50 @@ function tipWire(box) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 }
 
+/* Random facts (Jo, 17 Dec): hand-checked against the official results and past results on this site. [seat id, text] */
+const FACTS = [
+  ['MAH', 'Gregor Nassief won Mahaut as an independent by just 68 votes, ending a DLP run there that goes back to at least 2009'],
+  ['MAH', 'Mahaut cast more votes than any other seat: 3,384'],
+  ['MJR', 'UWP leader Thomson Fontaine won Morne Jaune/Riviere Cyrique by 23 votes, 501 to 478: the closest seat of the night'],
+  ['SLY', 'Joshua Francis of the UPP came within 51 votes of winning Salybia. He won Roseau South for the UWP back in 2014'],
+  ['SLY', 'Joshua Francis (UPP) won 6 of the 11 polling stations in Salybia, more than the winner, and still lost the seat by 51 votes'],
+  ['SAL', 'Jesma Paul won Salisbury as an independent in 2022. This time she got 8 votes'],
+  ['SAL', 'The UWP won back Salisbury and Marigot. It held both from 2009 to 2019, then lost them to independents in 2022, when it boycotted the election'],
+  ['MAR', 'In 2022 Marigot was won by an independent, Anthony Charles. In 2026 the UWP\u2019s Delbert Paris took it with 71.4% of the vote'],
+  ['MAR', 'Delbert Paris got 71.4% in Marigot, the UWP\u2019s best share in any seat'],
+  ['MAR', 'Marigot was the DLP\u2019s weakest seat: 28.6% of the vote'],
+  ['VCS', 'Roosevelt Skerrit took 86% of the vote in Vieille Case, 911 of 1,059: his fifth straight win there in the results on this site, which go back to 2009'],
+  ['GBY', 'Techar Cuffy (DLP) won Grand Bay by 1,012 votes, 1,141 to 129: the biggest margin of the night'],
+  ['GBY', 'Julius \u201cHandbag\u201d Gabriel got 129 votes in Grand Bay. In the 2021 by-election there he got 161'],
+  ['', 'Four polling stations were decided by a single vote: Massacre, Bellevue Rawle, Kingshill and Layou'],
+  ['MAH', 'At Massacre station F01-2 in Mahaut, the DLP beat Gregor Nassief by one vote, 87 to 86'],
+  ['MAH', 'Gregor Nassief won Mahaut while carrying only 9 of its 18 polling stations'],
+  ['CBR', 'Team Unity Dominica got 11 votes, all in Castle Bruce: the fewest of any party'],
+  ['CBR', 'Castle Bruce had four candidates, the most of any seat. Independent Ted Billy Sanderson got 4 votes, the fewest of any candidate'],
+  ['RNO', 'Roseau North had 19 polling stations, more than any other seat'],
+  ['RNO', 'Roseau North has swung back and forth: UWP in 2014 and 2019, DLP in 2022 and the September 2026 by-election, and UWP again now'],
+  ['RNO', 'Ashma McDougall won Roseau North in the 7 September by-election and served about 72 days as MP before Parliament was dissolved on 18 November. She lost the seat on 16 December'],
+  ['MAR', 'The smallest polling station was in Concord (Marigot): 18 votes'],
+  ['MAH', 'The busiest polling station was in Warner (Mahaut): 270 votes'],
+  ['RSO', 'Chekira Lockhart won Roseau South for the third election in a row: 2019, 2022 and 2026'],
+  ['RVA', 'Irving McIntyre won Roseau Valley for the third election in a row'],
+  ['WES', 'Fidel Grant won Wesley for the third election in a row'],
+  ['COT', 'Roland Royer won Cottage unopposed for the second election in a row'],
+  ['PXB', 'Roselyn Paul is back in Paix Bouche: she won it in 2014 and 2019, sat out 2022, and won again with 66%'],
+  ['MJR', 'Gretta Roberts won Morne Jaune/Riviere Cyrique in 2019 and 2022, then lost it by 23 votes'],
+  ['MAH', 'Cassanni Laville won Mahaut in 2022 and lost it this time by 68 votes'],
+  ['PSV', 'Petite Savanne had no UWP candidate. Jullan Defoe (DLP) took 80.7% against the UPP'],
+  ['POR', 'The DLP has won Portsmouth in every election since at least 2009. Rudaille Thomas took 75.9% this time'],
+  ['', 'Four seats were decided by fewer than 100 votes: Morne Jaune/Riviere Cyrique, Salybia, Mahaut and La Plaine'],
+  ['', 'Nine seats were won by more than 30 points'],
+  ['', 'In eight seats the winner carried every single polling station'],
+  ['COL', 'Colihaut cast the fewest votes of any contested seat: 734'],
+  ['RSO', 'Roseau South cast 3,033 votes, the second most of any seat'],
+  ['', 'The UWP stood in 16 of the 21 seats'],
+  ['SLY', 'The UPP stood in just two seats, and took 48.4% of the vote in Salybia'],
+  ['', 'Votes were counted at 193 polling stations across the island'],
+];
+
 /* Stats roll (Jo, 17 Dec): short, plain facts for the crawl once every seat is in, in random order. Each item: {id, html} */
 let factCache = null;
 export function statFacts() {
@@ -313,7 +361,6 @@ export function statFacts() {
   }
   for (const k of Object.keys(V).sort((a, b) => V[b] - V[a])) add('', `The ${col(k, esc(P(k).short))} got ${fmt(V[k])} votes (${pc(V[k] / T * 100)})${W[k] ? ` and won ${W[k]} seat${W[k] === 1 ? '' : 's'}` : ''}`);
   add('', `${fmt(T)} votes were cast for candidates across Dominica`);
-  if (S.DATA.some(c => c.id === 'RNO') && res(S.DATA.find(c => c.id === 'RNO')).won !== 'DLP') add('RNO', `Ashma McDougall won <b>Roseau North</b> in the 7 September by-election and served about 72 days as MP before Parliament was dissolved on 18 November. She lost the seat on 16 December`);
   for (const { c } of seats.filter(s => s.r.unopp)) add(c.id, `${col(res(c).won, who(c, res(c).won))} won <b>${esc(c.name)}</b> unopposed`);
   const mv = [...polled].sort((a, b) => b.r.rows[0].v - a.r.rows[0].v)[0];
   if (mv) add(mv.c.id, `Most votes for one candidate: ${col(mv.r.lead, who(mv.c, mv.r.lead))}, ${fmt(mv.r.rows[0].v)} in ${esc(mv.c.name)}`);
@@ -344,4 +391,19 @@ function moreCue(box) {
     const h = n.querySelector('h3'); cue.innerHTML = `Keep scrolling: <b>${esc(h ? h.textContent.replace(/i$/, '') : 'more')}</b> next${left > 1 ? ` · ${left} more sections` : ''} <span aria-hidden="true">↓</span>`; cue.n = n; };
   cue.addEventListener('click', () => { if (cue.n) cue.n.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+}
+
+/* Random facts feed (Jo): one fact at a time, big, long enough to read, then the next one springs in */
+let ffT, ffOrder, ffAt = 0;
+function factFeed() {
+  const el = document.getElementById('fcard'); if (!el) return;
+  if (!ffOrder) { ffOrder = FACTS.map((_, i) => i); for (let i = ffOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ffOrder[i], ffOrder[j]] = [ffOrder[j], ffOrder[i]]; } }
+  const show = () => { const [id, t] = FACTS[ffOrder[ffAt % ffOrder.length]], c = id && S.DATA.find(x => x.id === id);
+    const r = c && res(c), col = r && r.won ? P(r.won, c).color : 'var(--seq)';
+    const ms = Math.max(6000, t.length * 70);
+    el.style.setProperty('--fc', col); el.style.setProperty('--fd', ms + 'ms');
+    el.innerHTML = `<div class="fin"><span class="fq" aria-hidden="true">?</span><div class="fbody"><span class="ftag">Did you know? <small>${ffAt % ffOrder.length + 1} of ${FACTS.length}</small></span><p class="ftxt">${esc(t)}</p>${c ? `<a class="fsee" href="#${slug(c.name)}" data-id="${esc(c.id)}">See ${esc(c.name)} ›</a>` : ''}</div><button type="button" class="fnext" aria-label="Next fact">›</button></div><i class="fbar"></i>`;
+    clearTimeout(ffT); ffT = setTimeout(() => { ffAt++; show(); }, ms); };
+  el.onclick = e => { if (e.target.closest('.fnext')) { ffAt++; show(); } };
+  show();
 }

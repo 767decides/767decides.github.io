@@ -954,3 +954,19 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 .heat{display:grid;gap:6px;margin:8px 0}.hrow{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}.hrow>a{font-weight:600;font-size:14px}.hsqs{display:flex;flex-wrap:wrap;gap:3px}.tip.hsq{display:inline-block;width:18px;height:18px;border-radius:3px;border:0;cursor:pointer}.tip.hsq:hover,.tip.hsq:focus{outline:2px solid var(--ink);outline-offset:1px}@media(max-width:620px){.hrow{grid-template-columns:1fr}.tip.hsq{width:20px;height:20px}}
 .stmore{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;padding:10px 18px;border-radius:999px;border:1px solid var(--line,#444);background:var(--soft,#1c1f24);color:var(--ink);font:600 14px 'Libre Franklin',sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:stb 1.8s ease-in-out infinite}.stmore span{display:inline-block;margin-left:4px}@keyframes stb{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}@media(max-width:620px){.stmore{font-size:12px;padding:8px 14px;bottom:12px}}
 .reform{margin:14px 0 4px;padding:14px 16px;border-left:4px solid var(--seq);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:8px}.reform h4{margin:0 0 8px;font:700 16px 'Libre Franklin',sans-serif}.reform p{margin:0 0 8px;line-height:1.5}
+
+.fcard{position:relative;overflow:hidden;margin:6px 0 12px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--fc) 30%,var(--soft,#1c1f24)),var(--soft,#1c1f24) 70%);border:1px solid color-mix(in srgb,var(--fc) 55%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--fc) 30%,transparent);min-height:150px;transition:background .6s,border-color .6s,box-shadow .6s}
+.fcard::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%);transform:translateX(-100%);animation:fshine 1.4s .2s ease-out}
+.fin{display:flex;gap:16px;align-items:center;padding:20px 22px 24px;animation:fpop .7s cubic-bezier(.2,1.4,.4,1) both}
+.fq{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--fc);color:#fff;font:900 34px/1 'Libre Franklin',sans-serif;animation:fspin .8s .1s cubic-bezier(.2,1.4,.4,1) both}
+.fbody{flex:1;min-width:0}.ftag{display:block;font:800 12px 'Libre Franklin',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--fc);filter:brightness(1.4)}.ftag small{color:var(--mute);letter-spacing:0;margin-left:6px;font-weight:600;filter:none}
+.ftxt{margin:6px 0 8px;font:700 clamp(18px,2.4vw,24px)/1.35 'Libre Franklin',sans-serif;color:var(--ink)}
+.fsee{font-weight:700;font-size:14px;color:var(--ink)}
+.fnext{flex:none;align-self:center;width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);background:transparent;color:var(--ink);font-size:24px;cursor:pointer}.fnext:hover{background:var(--fc);border-color:var(--fc)}
+.fbar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--fc);transform-origin:left;animation:fbar var(--fd,7s) linear both}
+.fall summary{cursor:pointer;font-weight:700;margin:4px 0 8px}
+@keyframes fpop{from{opacity:0;transform:translateY(22px) scale(.96);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fspin{from{transform:rotate(-200deg) scale(0)}to{transform:none}}
+@keyframes fbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fshine{to{transform:translateX(100%)}}
+@media(max-width:620px){.fin{padding:16px 14px 20px;gap:12px}.fq{width:44px;height:44px;font-size:26px}.fnext{width:34px;height:34px}}
