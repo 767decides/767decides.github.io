@@ -1,6 +1,14 @@
 /* Draws every results section: headline, seat bar, path to majority, key races, latest calls, seat panel, table. */
 // History line on the government banner (Jo). Facts: the DLP has won every general election since 2000 (2000-2022, six in a row);
 // Skerrit has led it to victory in 2005, 2009, 2014, 2019 and 2022. The UWP last won in 1995.
+// Jo (17 Dec): under the government banner, the other parties' seats vs 2019, and independents who won, with their photo
+function gmore(gk) {
+  const s19 = {}, won = {}, ind = [];
+  for (const c of S.DATA) { const t = top19(c); if (t) s19[t] = (s19[t] || 0) + 1; const r = res(c); if (r.won && !r.unopp) { won[r.won] = (won[r.won] || 0) + 1; if (r.won === 'IND') ind.push(c); } else if (r.unopp && r.won) won[r.won] = (won[r.won] || 0) + 1; }
+  const parts = Object.keys(won).filter(k => k !== gk && k !== 'IND').map(k => { const d = won[k] - (s19[k] || 0); return `<span class="gmp"><b style="color:${P(k).color}">${esc(P(k).short)}</b> ${won[k]} seat${won[k] === 1 ? '' : 's'}${d ? ` · ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} from ${s19[k] || 0} in ${BASE}` : ` · same as ${BASE}`}</span>`; });
+  const inds = ind.map(c => `<a class="gmi" href="#${slug(c.name)}">${avatar(c, 'IND', 'hav gmav')}<span><b>${esc((c.cand || {}).IND || 'Independent')}</b> wins ${esc(c.name)} as an independent</span></a>`);
+  return parts.length || inds.length ? `<div class="gmore">${parts.join('')}${inds.join('')}</div>` : '';
+}
 const GHIST = {
   DLP: {p: 'Would be a sixth straight general election win for Prime Minister Roosevelt Skerrit, and a seventh straight term for the Dominica Labour Party', w: 'A sixth straight general election win for Prime Minister Roosevelt Skerrit, and a seventh straight term for the Dominica Labour Party'},
   UWP: {p: "Would be the United Workers Party's first general election win since 1995, and would make party leader Thomson Fontaine Prime Minister", w: "The United Workers Party's first general election win since 1995. Party leader Thomson Fontaine is set to become Prime Minister"}};
@@ -12,8 +20,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217010741';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217010741';
+import { S } from './state.js?v=1217011445';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217011445';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -86,7 +94,7 @@ export function drawScore() {
     if (gb) { gb.hidden = !gk;
       if (gk) { const key = `${gk}:${win ? 'w' : 'p'}`; if (gb.dataset.k !== key) { gb.dataset.k = key; gb.style.setProperty('--gc', P(gk).color);
         gb.classList.toggle('gproj', !win); const pn = `<span class="gsh">${esc(P(gk).short)}</span>`;
-        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b>${ballot(null, gk)}</span><small class="gpf">(${esc(P(gk).name)})</small></span><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div>${GHIST[gk] ? `<div class="ghist">${win ? GHIST[gk].w : GHIST[gk].p}</div>` : ''}<div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}${(() => { const n = (seats[gk] || 0) + (win ? 0 : projs[gk] || 0), d = n - (s19[gk] || 0); return d ? ` · ${d < 0 ? `Down ${-d}` : `Up ${d}`} seat${Math.abs(d) === 1 ? '' : 's'} from ${s19[gk] || 0} in ${BASE}` : ''; })()}</span></div>`;
+        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b>${ballot(null, gk)}</span><small class="gpf">(${esc(P(gk).name)})</small></span><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div>${GHIST[gk] ? `<div class="ghist">${win ? GHIST[gk].w : GHIST[gk].p}</div>` : ''}<div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}${(() => { const n = (seats[gk] || 0) + (win ? 0 : projs[gk] || 0), d = n - (s19[gk] || 0); return d ? ` · ${d < 0 ? `Down ${-d}` : `Up ${d}`} seat${Math.abs(d) === 1 ? '' : 's'} from ${s19[gk] || 0} in ${BASE}` : ''; })()}</span></div>${gmore(gk)}`;
         gb.classList.remove('pop'); void gb.offsetWidth; gb.classList.add('pop'); } }
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);
