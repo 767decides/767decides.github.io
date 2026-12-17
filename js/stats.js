@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217081421';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217081421';
+import { S } from './state.js?v=1217173151';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217173151';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -400,7 +400,7 @@ function moreCue(box) {
 
 /* Random facts feed (Jo): one fact at a time, big, long enough to read, then the next one springs in */
 let ffT, ffOrder, ffAt = 0, ffPause = false, ffLeft = 0, ffStart = 0;
-const PAUSE = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>', PLAY = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>';
+const PAUSE = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>', PLAY = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6.5 3.5l10 6.5-10 6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 function factFeed() {
   const el = document.getElementById('fcard'); if (!el) return;
   if (!ffOrder) { ffOrder = FACTS.map((_, i) => i); for (let i = ffOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ffOrder[i], ffOrder[j]] = [ffOrder[j], ffOrder[i]]; } const m = ffOrder.findIndex(i => /McDougall/.test(FACTS[i][1])); if (m > 0) ffOrder.unshift(ffOrder.splice(m, 1)[0]); }
@@ -408,7 +408,7 @@ function factFeed() {
     const r = c && res(c), col = r && r.won ? P(r.won, c).color : 'var(--seq)';
     const ms = Math.max(9000, t.length * 95);
     el.style.setProperty('--fc', col); el.style.setProperty('--fd', ms + 'ms');
-    el.innerHTML = `<div class="fin"><span class="fq" aria-hidden="true">?</span><div class="fbody"><span class="ftag">Did you know?</span><p class="ftxt">${esc(t)}</p>${c ? `<a class="fsee" href="#${slug(c.name)}" data-id="${esc(c.id)}">See ${esc(c.name)} ›</a>` : ''}</div><button type="button" class="fnext fpp" aria-label="${ffPause ? 'Play' : 'Pause'}">${ffPause ? PLAY : PAUSE}</button><button type="button" class="fnext" aria-label="Next fact">›</button></div><i class="fbar"></i>`;
+    el.innerHTML = `<div class="fin"><span class="fq" aria-hidden="true">?</span><div class="fbody"><span class="ftag">Did you know?</span><p class="ftxt">${esc(t)}</p>${c ? `<a class="fsee" href="#${slug(c.name)}" data-id="${esc(c.id)}">See ${esc(c.name)} ›</a>` : ''}</div><button type="button" class="fnext fpp" aria-label="${ffPause ? 'Play' : 'Pause'}">${ffPause ? PLAY : PAUSE}</button><button type="button" class="fnext" aria-label="Next fact"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7.5 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><i class="fbar"></i>`;
     el.classList.toggle('paused', ffPause); if (ffPause) { ffLeft = ms; return; } run(ms); };
   const run = ms => { clearTimeout(ffT); ffLeft = ms; ffStart = Date.now(); ffT = setTimeout(() => { ffAt++; show(); }, ms); };
   el.onclick = e => { const b = e.target.closest('.fnext'); if (!b) return;

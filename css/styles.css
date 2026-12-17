@@ -981,3 +981,4 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 @media(max-width:620px){.srt{font-size:13px}.srin{padding:5px 8px;gap:8px}}
 @media(max-width:620px){#ticker.srl .tlab{padding-left:8px;padding-right:8px;font-size:11px}.srq{display:none}}
 .srp{flex:none;width:40px;border:0;border-left:1px solid color-mix(in srgb,var(--ink) 15%,transparent);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}.srp:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.paused .srbar,.paused .fbar{animation-play-state:paused}.fpp{display:grid;place-items:center;margin-right:8px}.fcard .fnext{display:grid;place-items:center}
+.fcard .fnext{display:grid;place-items:center;padding:0;line-height:0;font-size:0}.fcard .fnext svg{display:block}
