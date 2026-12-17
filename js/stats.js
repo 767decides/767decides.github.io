@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217071823';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217071823';
+import { S } from './state.js?v=1217073050';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217073050';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -46,6 +46,9 @@ const TIPS = {
   uswing: 'What if every seat moved by the same amount? Each row moves that many points of the vote from one party to the other in every seat where both stood, then counts who would win. A simple what-if, not a prediction.',
   safety: 'Every seat, from the safest to the closest. The swing needed is how many points would have to move from the winner to the runner-up for the seat to change hands: half the winning margin.',
   heat: 'Each square is one polling station, in ballot-box order. The colour shows who won it; the stronger the colour, the bigger the win there.',
+  turnT: 'Votes cast in each seat in 2026 compared with 2019, from the biggest rise to the biggest fall. A ⇄ marks seats that changed hands. Per-seat 2026 voter lists are not published, so this compares votes cast, not turnout rates.',
+  egap: 'The efficiency gap compares wasted votes. A party wastes every vote for its losing candidates, and every winning vote beyond the half needed to win the seat. The gap is the difference between the two parties\' wasted votes, as a share of all votes. Zero means both wasted the same; a big gap means one party\'s votes turned into seats more efficiently.',
+  breakS: 'Polling stations where a different candidate came first than the one who won the seat.',
   trend: 'Seats and national vote share in each general election since 2009.',
 };
 const tp = (label, k) => `<span class="tip" tabindex="0" role="button" aria-label="${esc(TIPS[k])}" data-tip="${esc(TIPS[k])}">${label}<i aria-hidden="true">i</i></span>`;
@@ -222,6 +225,18 @@ export function drawStats() {
   const safeT = `<div class="tscroll"><table class="stbl"><thead><tr><th>#</th><th>Seat</th><th>Winner</th><th>Runner-up</th><th>Margin</th><th>${tp('Swing needed to flip', 'safety')}</th></tr></thead><tbody>${safeR.map((s, i) => s.un
       ? `<tr><td>${i + 1}</td><th>${lnk(s.c)}</th><td>${pty(s.r.won)}</td><td>–</td><td>Unopposed</td><td>–</td></tr>`
       : `<tr><td>${i + 1}</td><th>${lnk(s.c)}</th><td>${pty(s.r.lead)}</td><td>${pty(s.r.rows[1].k)}</td><td>${fmt(s.m)} <small>${s.mp.toFixed(1)} pts</small></td><td><b>${(s.mp / 2).toFixed(1)} pts</b></td></tr>`).join('')}</tbody></table></div>`;
+  /* turnout table vs 2019 */
+  const turnT = `<div class="tscroll"><table class="stbl"><thead><tr><th>Seat</th><th>2019</th><th>2026</th><th>Change</th></tr></thead><tbody>${tUp.map(s => `<tr><th>${lnk(s.c)}${flips.some(f => f.c.id === s.c.id) ? ' <span title="Changed hands">⇄</span>' : ''}</th><td>${fmt(s.t19)}</td><td>${fmt(s.r.tot)}</td><td><b>${sgn(s.d / s.t19 * 100)}%</b></td></tr>`).join('')}</tbody></table></div>
+    <p class="note">⇄ = changed hands. ${(() => { const f = tUp.filter(s => flips.some(x => x.c.id === s.c.id)); if (!f.length) return ''; const avg = sum(f.map(s => s.d / s.t19 * 100)) / f.length, all = sum(tUp.map(s => s.d / s.t19 * 100)) / (tUp.length || 1); return `The seats that changed hands averaged ${sgn(avg)}%, against ${sgn(all)}% for all seats.`; })()} ${BASE} counts DLP and UWP votes only.</p>`;
+  /* efficiency gap, DLP v UWP */
+  const eW = { DLP: 0, UWP: 0 };
+  for (const s of mg) { const need = Math.floor(s.r.tot / 2) + 1; for (const x of s.r.rows) if (x.k in eW) eW[x.k] += x.k === s.r.lead ? Math.max(0, x.v - need) : x.v; }
+  const eg = (eW.UWP - eW.DLP) / (T || 1) * 100, egK = eg >= 0 ? 'DLP' : 'UWP';
+  const egT = `<p class="stx">Wasted votes: ${pty('DLP')} <b>${fmt(eW.DLP)}</b>, ${pty('UWP')} <b>${fmt(eW.UWP)}</b>. The efficiency gap is <b style="color:${P(egK).color}">${Math.abs(eg).toFixed(1)} pts in the ${esc(P(egK).short)}'s favour</b>: about ${fmt(Math.abs(eW.UWP - eW.DLP))} more wasted votes for the ${esc(P(egK === 'DLP' ? 'UWP' : 'DLP').short)}.</p>
+    <p class="note">Here a winner's wasted votes are those beyond half the seat's votes, the usual way the gap is worked out. That differs from the Wasted votes column in the party table, which counts votes beyond the runner-up.</p>`;
+  /* stations that broke from their seat */
+  const brk = PS.filter(p => !p.tie && (() => { const r = res(p.c); return r.lead && p.rows[0][0] !== r.lead; })());
+  const brkT = brk.length ? `<p class="stx"><b>${brk.length}</b> of ${PS.length} polling stations (${pc(brk.length / PS.length * 100)}) went against their seat's winner.</p><ul class="stl">${Object.values(brk.reduce((a, p) => ((a[p.c.id] = a[p.c.id] || []).push(p), a), {})).map(l => `<li>${lnk(l[0].c)} <span>${l.map(p => `${esc(p.x.code)} ${esc(p.x.place)}: ${pty(p.rows[0][0])} ${fmt(p.rows[0][1])} v ${pty(p.rows[1][0])} ${fmt(p.rows[1][1])}`).join(' · ')}</span></li>`).join('')}</ul>` : '<p class="note">Every station went the same way as its seat.</p>';
   const sec = (h, sub, body) => `<div class="stsec"><div class="sh"><h3>${h}</h3>${sub ? `<span>${sub}</span>` : ''}</div>${body}</div>`;
   box.innerHTML = `${all ? '' : `<p class="notice-in">Still counting: ${nWon} of ${nSeats} seats are in, so these numbers will change.</p>`}
     <div class="stiles">${tiles}</div>
@@ -234,12 +249,16 @@ export function drawStats() {
     ${sec(tp('Seats that changed hands', 'flips'), 'since ' + BASE, ch)}
     ${sec(tp('Votes cast', 'cast'), 'compared with ' + BASE, turn)}
     ${stn ? sec(tp('Polling stations', 'stations'), 'Results station by station', stn) : ''}
+    ${sec(tp('Turnout against ' + BASE, 'turnT'), 'Votes cast, seat by seat', turnT)}
+    ${sec(tp('Efficiency gap', 'egap'), 'DLP v UWP', egT)}
+    ${PS.length ? sec(tp('Stations that broke from their seat', 'breakS'), '', brkT) : ''}
     ${minor.length ? sec(tp('Smaller parties and independents', 'minor'), '', mi) : ''}
     ${sec(tp('Seat share and vote share', 'propor'), '', `<p class="stx">The ${esc(P(lead).short)} won ${pc(ss(lead))} of the seats with ${pc(vs(lead))} of the votes. The Gallagher index is <b>${gall.toFixed(2)}</b> and the Loosemore–Hanby index <b>${lh.toFixed(1)}</b>: the share of seats that would have to move for seats to match votes exactly. The effective number of parties is <b>${enpV.toFixed(2)}</b> by votes and <b>${enpS.toFixed(2)}</b> by seats.</p>`)}
     ${sec(tp('Elections since 2009', 'trend'), 'National results', trend)}
     <p class="note">Worked out from the results on this page. Official results: <a href="https://results2026.electoraloffice.gov.dm/" target="_blank" rel="noopener">Electoral Office of Dominica</a>.</p>`;
   // seat links: main.js listens for clicks on #statsbody a[data-id]
   tipWire(box);
+  moreCue(box);
 }
 
 /* One floating box for every explanation: shows on hover, and on tap or keyboard focus (phones have no hover). */
@@ -304,4 +323,19 @@ export function statFacts() {
   for (let i = F.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [F[i], F[j]] = [F[j], F[i]]; }
   factCache = { sig, items: F.slice(0, 30) };
   return factCache;
+}
+
+/* Keep-scrolling cue (Jo): a pill at the bottom of the screen while more of Stats is below, naming the next section */
+let cue;
+function moreCue(box) {
+  if (cue) return;
+  cue = document.createElement('button'); cue.type = 'button'; cue.className = 'stmore'; cue.hidden = true; document.body.appendChild(cue);
+  const next = () => [...box.querySelectorAll('.stsec')].find(x => x.getBoundingClientRect().top > innerHeight - 40);
+  const upd = () => { const r = box.getBoundingClientRect(), n = next();
+    const on = r.top < innerHeight * .6 && r.bottom > innerHeight + 60 && n;
+    cue.hidden = !on; if (!on) return;
+    const left = [...box.querySelectorAll('.stsec')].filter(x => x.getBoundingClientRect().top > innerHeight - 40).length;
+    const h = n.querySelector('h3'); cue.innerHTML = `Keep scrolling: <b>${esc(h ? h.textContent.replace(/i$/, '') : 'more')}</b> next${left > 1 ? ` · ${left} more sections` : ''} <span aria-hidden="true">↓</span>`; cue.n = n; };
+  cue.addEventListener('click', () => { if (cue.n) cue.n.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
 }
