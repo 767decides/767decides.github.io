@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217073050';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217073050';
-import { statFacts } from './stats.js?v=1217073050';
+import { S } from './state.js?v=1217074241';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217074241';
+import { statFacts } from './stats.js?v=1217074241';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -245,9 +245,9 @@ function drawLastUp(evs, byId, who) {
   if (pick.length > 1) luTimer = setInterval(() => { i = (i + 1) % pick.length; one(pick[i]); }, 4500);
 }
 export function drawFeed() {
-  const list = S.DATA.filter(c => c.status === 'declared' && c.called).sort((a, b) => String(b.called).localeCompare(String(a.called)));
+  const list = S.DATA.filter(c => c.status === 'declared').sort((a, b) => String(b.called).localeCompare(String(a.called)));
   const last = list[0];
-  document.getElementById('brk').innerHTML = last ? `<b>Latest call</b><span>${tm(last.called)} · ${esc(last.name)}: ${chg(last, res(last)).t}, by ${fmt(res(last).margin)} votes</span>` : '<b>Latest</b><span>Waiting for the first declaration</span>';
+  document.getElementById('brk').innerHTML = last ? `<b>Latest call</b><span>${last.called ? tm(last.called) + ' · ' : ''}${esc(last.name)}: ${chg(last, res(last)).t}, by ${fmt(res(last).margin)} votes</span>` : '<b>Latest</b><span>Waiting for the first declaration</span>';
   // Live feed (Jo): every update as it comes in, newest first, plus the calls
   const byId = Object.fromEntries(S.DATA.map(c => [c.id, c]));
   const evs = feedEvents().filter(e => byId[e.id]);
