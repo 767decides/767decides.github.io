@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217025416';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217025416';
+import { S } from './state.js?v=1217070650';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217070650';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -10,6 +10,42 @@ const med = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return 
 const nm = (c, k) => esc((c.cand || {})[k] || `${P(k).short} candidate`);
 const lnk = c => `<a href="#${slug(c.name)}" data-id="${esc(c.id)}">${esc(c.name)}</a>`;
 const pty = k => `<b style="color:${P(k).color}">${esc(P(k).short)}</b>`;
+
+/* Plain-language explanations (Jo: hover, or tap on a phone, any stat to see what it means). */
+const TIPS = {
+  votes: 'Every vote cast for a candidate in the 20 seats that had a vote. Cottage had no vote because only one candidate was nominated.',
+  register: 'Votes counted as a share of everyone on the voters list (36,923 people). Cottage voters are on the list but had no vote, so the real figure in contested seats is a little higher.',
+  seats: 'Seats won out of 21. A party needs 11 to form the government. The majority is how many more seats it has than all other members put together.',
+  median: 'Line up every seat by how many votes the winner won by. The median is the one in the middle: half of the seats were closer, half were wider. The mean is the plain average.',
+  gallagher: 'A measure of how fair the seat count is to the vote count. 0 would mean every party got exactly its share of the vote in seats. The higher the number, the more seats a party got compared with its votes.',
+  enp: 'How many parties really count, after allowing for their size. Two equal parties would score 2.00; one party with everything would score 1.00. The seats figure does the same with seats won.',
+  votesCol: 'Votes the party\'s candidates got across the island.',
+  share: 'The party\'s votes as a share of all votes, and the change from its national share in 2019.',
+  seatsCol: 'Seats won, and the change from 2019.',
+  seatShare: 'Seats won as a share of all 21 seats.',
+  smv: 'Seat share minus vote share. A plus means the party got a bigger share of seats than of votes; a minus means a smaller share.',
+  contested: 'How many of the 21 seats the party put up a candidate in.',
+  avgShare: 'The party\'s average share of the vote, counting only the seats where it had a candidate.',
+  perSeat: 'The party\'s total votes divided by the seats it won: how many votes each seat "cost".',
+  wasted: 'Votes that did not help win a seat: every vote for a losing candidate, plus a winner\'s votes beyond the one extra vote needed to beat the runner-up. The % is the share of the party\'s own votes.',
+  closest: 'The five seats with the smallest winning margin, measured in percentage points.',
+  biggest: 'The five seats with the widest winning margin, measured in percentage points.',
+  bands: 'How many seats were won by each size of margin. A point is one percent of the votes in that seat.',
+  winners: 'Records for the winning candidates, worked out from each seat\'s result.',
+  swing: 'How far the vote moved between the DLP and the UWP since 2019. It uses each party\'s share of DLP plus UWP votes only, in seats where both stood in both elections.',
+  flips: 'Seats won by a different party than in 2019.',
+  cast: 'Votes cast in each seat compared with 2019. 2019 counts DLP and UWP votes only.',
+  stations: 'Results at each polling station, from the Electoral Office. A station is where one group of voters, often split by surname, cast their ballots.',
+  stWon: 'Polling stations where this party\'s candidate got the most votes.',
+  stAvg: 'The average number of votes counted at one polling station.',
+  stClose: 'The polling stations where the top two candidates were closest, in votes.',
+  stLop: 'The polling stations where the winning candidate took the biggest share.',
+  minor: 'How the smaller parties and independent candidates did in each seat where they stood.',
+  propor: 'Compares each party\'s share of seats with its share of votes. The Loosemore–Hanby index is the share of seats that would have to move for seats to match votes exactly.',
+  partiesT: 'Each party\'s votes and seats side by side. Hover or tap any column heading to see what it means.',
+  trend: 'Seats and national vote share in each general election since 2009.',
+};
+const tp = (label, k) => `<span class="tip" tabindex="0" role="button" aria-label="${esc(TIPS[k])}" data-tip="${esc(TIPS[k])}">${label}<i aria-hidden="true">i</i></span>`;
 
 export function drawStats() {
   const box = document.getElementById('statsbody'); if (!box) return;
@@ -69,12 +105,12 @@ export function drawStats() {
   const big = (v, l, sub = '') => `<div class="stile"><b>${v}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
   const lead = ks[0], maj = Math.floor(nSeats / 2) + 1;
   const tiles = [
-    big(fmt(T), 'Votes for candidates', `${polled.length} contested seats${seats.some(s => s.r.unopp) ? ', 1 unopposed' : ''}`),
-    reg ? big(pc(T / reg * 100), 'Of the register voted', `${fmt(T)} of ${fmt(reg)} electors. Includes electors in uncontested seats`) : '',
-    lead && W[lead] ? big(`${W[lead]} of ${nSeats}`, `${esc(P(lead).short)} seats`, W[lead] >= maj ? `A majority of ${W[lead] * 2 - nSeats} (${W[lead] - maj + 1} above the 11 needed)` : `${maj - W[lead]} short of 11`) : '',
-    big(fmt(Math.round(med(mg.map(s => s.m)))), 'Median winning margin', `votes; mean ${fmt(Math.round(sum(mg.map(s => s.m)) / (mg.length || 1)))}`),
-    big(gall.toFixed(1), 'Gallagher index', 'How far seat shares sit from vote shares (0 = exact)'),
-    big(enpV.toFixed(2), 'Effective parties (votes)', `${enpS.toFixed(2)} by seats`),
+    big(fmt(T), tp('Votes for candidates', 'votes'), `${polled.length} contested seats${seats.some(s => s.r.unopp) ? ', 1 unopposed' : ''}`),
+    reg ? big(pc(T / reg * 100), tp('Of the register voted', 'register'), `${fmt(T)} of ${fmt(reg)} electors. Includes electors in uncontested seats`) : '',
+    lead && W[lead] ? big(`${W[lead]} of ${nSeats}`, tp(`${esc(P(lead).short)} seats`, 'seats'), W[lead] >= maj ? `A majority of ${W[lead] * 2 - nSeats} (${W[lead] - maj + 1} above the 11 needed)` : `${maj - W[lead]} short of 11`) : '',
+    big(fmt(Math.round(med(mg.map(s => s.m)))), tp('Median winning margin', 'median'), `votes; mean ${fmt(Math.round(sum(mg.map(s => s.m)) / (mg.length || 1)))}`),
+    big(gall.toFixed(1), tp('Gallagher index', 'gallagher'), 'How far seat shares sit from vote shares (0 = exact)'),
+    big(enpV.toFixed(2), tp('Effective parties (votes)', 'enp'), `${enpS.toFixed(2)} by seats`),
   ].join('');
 
   /* party table */
@@ -84,7 +120,7 @@ export function drawStats() {
     const avg = st ? sum(polled.filter(s => (s.c.cand || {})[k]).map(s => ((s.c.votes || {})[k] || 0) / s.r.tot * 100)) / polled.filter(s => (s.c.cand || {})[k]).length : 0;
     return `<tr><th>${pty(k)} <small>${esc(P(k).name || '')}</small></th><td>${fmt(v)}</td><td>${pc(vs(k))}${d19 != null ? ` <small>${sgn(d19)}</small>` : ''}</td><td>${w}${w - s19 ? ` <small>${sgn(w - s19, 0)}</small>` : ''}</td><td>${pc(ss(k))}</td><td>${sgn(ss(k) - vs(k))}</td><td>${st}</td><td>${pc(avg)}</td><td>${per}</td><td>${fmt(wasted[k] || 0)} <small>${pc((wasted[k] || 0) / (v || 1) * 100, 0)}</small></td></tr>`;
   };
-  const ptable = `<div class="tscroll"><table class="stbl"><thead><tr><th>Party</th><th>Votes</th><th>Share <small>vs ${BASE}</small></th><th>Seats <small>vs ${BASE}</small></th><th>Seat share</th><th>Seats minus votes <small>pts</small></th><th>Seats contested</th><th>Average share where standing</th><th>Votes per seat won</th><th>Wasted votes</th></tr></thead><tbody>${ks.map(prow).join('')}</tbody></table></div>
+  const ptable = `<div class="tscroll"><table class="stbl"><thead><tr><th>Party</th><th>${tp('Votes', 'votesCol')}</th><th>${tp(`Share <small>vs ${BASE}</small>`, 'share')}</th><th>${tp(`Seats <small>vs ${BASE}</small>`, 'seatsCol')}</th><th>${tp('Seat share', 'seatShare')}</th><th>${tp('Seats minus votes <small>pts</small>', 'smv')}</th><th>${tp('Seats contested', 'contested')}</th><th>${tp('Average share where standing', 'avgShare')}</th><th>${tp('Votes per seat won', 'perSeat')}</th><th>${tp('Wasted votes', 'wasted')}</th></tr></thead><tbody>${ks.map(prow).join('')}</tbody></table></div>
     <p class="note">Wasted votes are votes for losing candidates, plus a winner's votes beyond the one more than the runner-up. Seat shares count all ${nWon} seats won, including any won unopposed. Party shares in ${BASE} are national totals from that election.</p>`;
 
   /* margins list */
@@ -92,10 +128,10 @@ export function drawStats() {
   const close = byM.slice(0, 5), safe = byM.slice(-5).reverse();
   const flipSum = close.slice(0, 3);
   const bands = [[0, 5], [5, 10], [10, 20], [20, 40], [40, 101]].map(([a, b]) => ({ a, b, n: mg.filter(s => s.mp >= a && s.mp < b).length }));
-  const marg = `<div class="stwo"><div><h3 class="subh">Closest seats</h3><ol class="stl">${close.map(mrow).join('')}</ol>
+  const marg = `<div class="stwo"><div><h3 class="subh">${tp('Closest seats', 'closest')}</h3><ol class="stl">${close.map(mrow).join('')}</ol>
       <p class="note">If ${flipSum.map(s => `${fmt(flipNeed(s))} voter${flipNeed(s) === 1 ? '' : 's'} in ${esc(s.c.name)}`).join(', ')} had voted for the runner-up instead, those ${flipSum.length} seats would have changed hands: ${fmt(sum(flipSum.map(flipNeed)))} voters in all.</p></div>
-    <div><h3 class="subh">Biggest wins</h3><ol class="stl">${safe.map(mrow).join('')}</ol></div></div>
-    <h3 class="subh">Seats by winning margin</h3><div class="sbands">${bands.map(b => `<div><b>${b.n}</b><span>${b.b > 100 ? `${b.a}+ pts` : `${b.a}–${b.b} pts`}</span></div>`).join('')}</div>`;
+    <div><h3 class="subh">${tp('Biggest wins', 'biggest')}</h3><ol class="stl">${safe.map(mrow).join('')}</ol></div></div>
+    <h3 class="subh">${tp('Seats by winning margin', 'bands')}</h3><div class="sbands">${bands.map(b => `<div><b>${b.n}</b><span>${b.b > 100 ? `${b.a}+ pts` : `${b.a}–${b.b} pts`}</span></div>`).join('')}</div>`;
 
   /* winners' shares */
   const wsh = [...mg].sort((a, b) => b.sh - a.sh);
@@ -148,9 +184,9 @@ export function drawStats() {
     const bigS = [...PS].sort((a, b) => b.t - a.t), perSeat = Object.entries(S.stations).map(([id, l]) => ({ c: S.DATA.find(x => x.id === id), n: l.length })).filter(q => q.c).sort((a, b) => b.n - a.n);
     // seats where the winner lost some stations
     const split = Object.entries(S.stations).map(([id, l]) => { const c = S.DATA.find(x => x.id === id), r = c && res(c); if (!r || !r.lead) return null; const lost = PS.filter(p => p.c.id === id && !p.tie && p.rows[0][0] !== r.lead).length; return { c, r, lost, n: l.length }; }).filter(q => q && q.lost).sort((a, b) => b.lost / b.n - a.lost / a.n);
-    stn = `<div class="stiles">${big(fmt(PS.length), 'Polling stations counted', `${perSeat.length} contested seats, ${(PS.length / perSeat.length).toFixed(1)} per seat on average`)}${Object.keys(SW).sort((a, b) => SW[b] - SW[a]).map(k => big(fmt(SW[k]), `Stations won by the ${esc(P(k).short)}`, pc(SW[k] / PS.length * 100, 0) + ' of all stations')).join('')}${big(fmt(Math.round(PS.reduce((a, p) => a + p.t, 0) / PS.length)), 'Average votes per station', `median ${fmt(Math.round(med(PS.map(p => p.t))))}`)}</div>
-      <div class="stwo"><div><h3 class="subh">Closest stations</h3><ol class="stl">${closest.map(p => `<li><span>${sn(p)}: ${res1(p)}, ${p.m ? `<b>${fmt(p.m)}</b> vote${p.m === 1 ? '' : 's'} apart` : '<b>tied</b>'}</span></li>`).join('')}</ol>${ties.length ? `<p class="note">${ties.length} station${ties.length === 1 ? ' was a tie' : 's were ties'}.</p>` : ''}</div>
-      <div><h3 class="subh">Most one-sided stations</h3><ol class="stl">${lop.map(p => `<li><span>${sn(p)}: ${pty(p.rows[0][0])} <b>${pc(p.sh)}</b> (${res1(p)})</span></li>`).join('')}</ol></div></div>
+    stn = `<div class="stiles">${big(fmt(PS.length), tp('Polling stations counted', 'stations'), `${perSeat.length} contested seats, ${(PS.length / perSeat.length).toFixed(1)} per seat on average`)}${Object.keys(SW).sort((a, b) => SW[b] - SW[a]).map(k => big(fmt(SW[k]), tp(`Stations won by the ${esc(P(k).short)}`, 'stWon'), pc(SW[k] / PS.length * 100, 0) + ' of all stations')).join('')}${big(fmt(Math.round(PS.reduce((a, p) => a + p.t, 0) / PS.length)), tp('Average votes per station', 'stAvg'), `median ${fmt(Math.round(med(PS.map(p => p.t))))}`)}</div>
+      <div class="stwo"><div><h3 class="subh">${tp('Closest stations', 'stClose')}</h3><ol class="stl">${closest.map(p => `<li><span>${sn(p)}: ${res1(p)}, ${p.m ? `<b>${fmt(p.m)}</b> vote${p.m === 1 ? '' : 's'} apart` : '<b>tied</b>'}</span></li>`).join('')}</ol>${ties.length ? `<p class="note">${ties.length} station${ties.length === 1 ? ' was a tie' : 's were ties'}.</p>` : ''}</div>
+      <div><h3 class="subh">${tp('Most one-sided stations', 'stLop')}</h3><ol class="stl">${lop.map(p => `<li><span>${sn(p)}: ${pty(p.rows[0][0])} <b>${pc(p.sh)}</b> (${res1(p)})</span></li>`).join('')}</ol></div></div>
       <ul class="stl">
         <li><span>Biggest station: ${sn(bigS[0])}, <b>${fmt(bigS[0].t)}</b> votes. Smallest: ${sn(bigS[bigS.length - 1])}, <b>${fmt(bigS[bigS.length - 1].t)}</b> votes</span></li>
         <li><span>Most stations in a seat: ${perSeat.slice(0, 2).map(q => `${lnk(q.c)} (${q.n})`).join(', ')}. Fewest: ${perSeat.slice(-2).map(q => `${lnk(q.c)} (${q.n})`).join(', ')}</span></li>
@@ -163,16 +199,42 @@ export function drawStats() {
   const sec = (h, sub, body) => `<div class="stsec"><div class="sh"><h3>${h}</h3>${sub ? `<span>${sub}</span>` : ''}</div>${body}</div>`;
   box.innerHTML = `${all ? '' : `<p class="notice-in">Still counting: ${nWon} of ${nSeats} seats are in, so these numbers will change.</p>`}
     <div class="stiles">${tiles}</div>
-    ${sec('Parties', 'Votes, seats and how they line up', ptable)}
-    ${sec('Margins', 'How close each seat was', marg)}
-    ${sec('Winners', '', winners)}
-    ${sec('Swing since ' + BASE, 'DLP v UWP', swing)}
-    ${sec('Seats that changed hands', 'since ' + BASE, ch)}
-    ${sec('Votes cast', 'compared with ' + BASE, turn)}
-    ${stn ? sec('Polling stations', 'Results station by station', stn) : ''}
-    ${minor.length ? sec('Smaller parties and independents', '', mi) : ''}
-    ${sec('Seat share and vote share', '', `<p class="stx">The ${esc(P(lead).short)} won ${pc(ss(lead))} of the seats with ${pc(vs(lead))} of the votes. The Gallagher index is <b>${gall.toFixed(2)}</b> and the Loosemore–Hanby index <b>${lh.toFixed(1)}</b>: the share of seats that would have to move for seats to match votes exactly. The effective number of parties is <b>${enpV.toFixed(2)}</b> by votes and <b>${enpS.toFixed(2)}</b> by seats.</p>`)}
-    ${sec('Elections since 2009', 'National results', trend)}
+    ${sec(tp('Parties', 'partiesT'), 'Votes, seats and how they line up', ptable)}
+    ${sec(tp('Margins', 'bands'), 'How close each seat was', marg)}
+    ${sec(tp('Winners', 'winners'), '', winners)}
+    ${sec(tp('Swing since ' + BASE, 'swing'), 'DLP v UWP', swing)}
+    ${sec(tp('Seats that changed hands', 'flips'), 'since ' + BASE, ch)}
+    ${sec(tp('Votes cast', 'cast'), 'compared with ' + BASE, turn)}
+    ${stn ? sec(tp('Polling stations', 'stations'), 'Results station by station', stn) : ''}
+    ${minor.length ? sec(tp('Smaller parties and independents', 'minor'), '', mi) : ''}
+    ${sec(tp('Seat share and vote share', 'propor'), '', `<p class="stx">The ${esc(P(lead).short)} won ${pc(ss(lead))} of the seats with ${pc(vs(lead))} of the votes. The Gallagher index is <b>${gall.toFixed(2)}</b> and the Loosemore–Hanby index <b>${lh.toFixed(1)}</b>: the share of seats that would have to move for seats to match votes exactly. The effective number of parties is <b>${enpV.toFixed(2)}</b> by votes and <b>${enpS.toFixed(2)}</b> by seats.</p>`)}
+    ${sec(tp('Elections since 2009', 'trend'), 'National results', trend)}
     <p class="note">Worked out from the results on this page. Official results: <a href="https://results2026.electoraloffice.gov.dm/" target="_blank" rel="noopener">Electoral Office of Dominica</a>.</p>`;
   // seat links: main.js listens for clicks on #statsbody a[data-id]
+  tipWire(box);
+}
+
+/* One floating box for every explanation: shows on hover, and on tap or keyboard focus (phones have no hover). */
+let tipBox, tipOn;
+function tipWire(box) {
+  if (box.dataset.tips) return; box.dataset.tips = '1';
+  tipBox = document.createElement('div'); tipBox.className = 'sttip'; tipBox.setAttribute('role', 'tooltip'); document.body.appendChild(tipBox);
+  const show = el => {
+    tipOn = el; tipBox.textContent = el.dataset.tip; tipBox.classList.add('on');
+    const r = el.getBoundingClientRect(), w = Math.min(280, innerWidth - 24);
+    tipBox.style.width = w + 'px';
+    tipBox.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 12)) + 'px';
+    const h = tipBox.offsetHeight, below = r.bottom + 8;
+    tipBox.style.top = (below + h > innerHeight - 8 ? Math.max(8, r.top - h - 8) : below) + 'px';
+  };
+  const hide = () => { tipOn = null; tipBox.classList.remove('on'); };
+  box.addEventListener('mouseover', e => { const t = e.target.closest('.tip'); if (t) show(t); });
+  box.addEventListener('mouseout', e => { const t = e.target.closest('.tip'); if (t && !t.contains(e.relatedTarget) && document.activeElement !== t) hide(); });
+  box.addEventListener('focusin', e => { const t = e.target.closest('.tip'); if (t) show(t); });
+  box.addEventListener('focusout', e => { if (e.target.closest('.tip')) hide(); });
+  let wasOn = false; // a tap focuses first, so remember whether this tip was already open before the tap
+  box.addEventListener('pointerdown', e => { const t = e.target.closest('.tip'); wasOn = !!t && tipOn === t && tipBox.classList.contains('on') && e.pointerType !== 'mouse'; });
+  box.addEventListener('click', e => { const t = e.target.closest('.tip'); if (!t) return; e.preventDefault(); if (wasOn) { t.blur(); hide(); } else { show(t); } wasOn = false; });
+  addEventListener('scroll', hide, { passive: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 }
