@@ -1,7 +1,7 @@
 /* Draws the clickable constituency map (shapes traced from the Electoral Office map, see data/map.json). */
-import { S } from './state.js?v=1217071248';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1217071248';
-import { show } from './main.js?v=1217071248';
+import { S } from './state.js?v=1217071709';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1217071709';
+import { show } from './main.js?v=1217071709';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -101,6 +101,7 @@ export function drawMap() {
     if (S.VIEW === 'winner' && !r.won && !r.proj && (r.lead || r.tie)) return .8; // counting: red/blue split, a little muted until won
     if (S.VIEW === 'turnout') return c.reg ? .12 + .88 * Math.max(0, Math.min((r.tot / c.reg - .4) / .3, 1)) : .1;
     if (S.VIEW === 'swing') { const w = swing(c); return w ? .15 + .85 * Math.min(Math.abs(w.v) / 12, 1) : 1; }
+    if (S.VIEW === 'stations') return .22;
     return 1;
   };
   const plaid = id => { const c = byId[id]; if (!c || YR) return false; const r = res(c); return r.lead && P(r.lead, c).pat && ['winner', 'flips', 'margin'].includes(S.VIEW) && String(fillOf(id)).startsWith('url(#madras'); };
@@ -167,6 +168,31 @@ export function drawMap() {
   }
   svg.append('text').attr('x', minX - padL + 36).attr('y', pj(S.geo.seeds.RNO[0])[1] - 62).text('Roseau').attr('fill', 'var(--mute)').style('font-weight', 600);
 
+  /* Polling stations view (Jo): one dot per village, coloured by who won its stations, sized by votes */
+  if (S.VIEW === 'stations' && !YR) {
+    const dots = [];
+    for (const [id, list] of Object.entries(S.stations || {})) {
+      const by = {};
+      for (const x of list) (by[x.place] = by[x.place] || []).push(x);
+      for (const [place, xs] of Object.entries(by)) {
+        const at = ((S.stPts || {})[id] || {})[place]; if (!at) continue;
+        const v = {}; xs.forEach(x => Object.entries(x.v).forEach(([k, n]) => v[k] = (v[k] || 0) + n));
+        const rows = Object.entries(v).sort((a, b) => b[1] - a[1]), t = rows.reduce((a, r) => a + r[1], 0);
+        if (t) dots.push({ id, place, xs, rows, t, at: pj(at) });
+      }
+    }
+    const mx = d3.max(dots, d => d.t) || 1;
+    const lay = svg.append('g').attr('class', 'stdots');
+    lay.selectAll('circle').data(dots.sort((a, b) => b.t - a.t)).join('circle')
+      .attr('cx', d => d.at[0]).attr('cy', d => d.at[1]).attr('r', d => 2.2 + 7 * Math.sqrt(d.t / mx))
+      .attr('fill', d => P(d.rows[0][0], byId[d.id]).color).attr('stroke', 'var(--bg)').attr('stroke-width', 1.2)
+      .attr('tabindex', 0).attr('role', 'button').attr('aria-label', d => d.place)
+      .on('click', function (e, d) { e.stopPropagation(); const b = this.getBoundingClientRect(); dotTip(d, b.right, b.top); })
+      .on('pointermove', function (e, d) { if (e.pointerType !== 'touch') dotTip(d, e.clientX, e.clientY); })
+      .on('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); }).on('focus', function (e, d) { const b = this.getBoundingClientRect(); dotTip(d, b.right, b.top); });
+    if (!S.dotWire) { S.dotWire = 1; document.addEventListener('click', e => { if (tip && tip.dataset.id === 'dot' && !e.target.closest('.stdots')) hideTip(); }); }
+  }
+
   svg.selectAll('.c').classed('fresh', function () { return !!freshAt(byId[this.dataset.id]); });
   svg.selectAll('.c').classed('on', function () { return this.dataset.id === S.sel; })
     .on('click', function () { show(this.dataset.id); })
@@ -212,6 +238,21 @@ function showTip(id, x, y) {
     tip.dataset.id = id; tip.dataset.v = S.VIEW + S.UPDATED + c.status + c.reg + JSON.stringify(c.votes);
     }
   }
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight, pad = 14;
+  let left = x + pad, top = y + pad;
+  if (left + w > innerWidth - 8) left = x - w - pad;
+  if (top + h > innerHeight - 8) top = y - h - pad;
+  tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+}
+
+function dotTip(d, x, y) {
+  if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+  const c = S.DATA.find(q => q.id === d.id), nm = k => esc(((c && c.cand) || {})[k] || P(k).short);
+  const bar = rows => rows.map(([k, n]) => `<div class="tt-row" style="--pc:${n / rows.reduce((a, r) => a + r[1], 0) * 100}%;--col:${P(k, c).color};--cbg:${P(k, c).bg}"><span class="tt-nm">${nm(k)} <small>${esc(P(k).short)}</small></span><b>${fmt(n)}</b></div>`).join('');
+  tip.innerHTML = `<div class="tt-head"><div><b>${esc(d.place)}</b><small>${esc(c ? c.name : d.id)} · ${d.xs.length} polling station${d.xs.length === 1 ? '' : 's'} · ${fmt(d.t)} votes</small></div></div>${bar(d.rows)}`
+    + (d.xs.length > 1 ? `<div class="tt-foot">${d.xs.map(x => { const r = Object.entries(x.v).sort((a, b) => b[1] - a[1]); return `${esc(x.code)}${x.sn !== 'A – Z' ? ` (${esc(x.sn)})` : ''}: ${r.map(([k, n]) => `${esc(P(k).short)} ${fmt(n)}`).join(', ')}`; }).join('<br>')}</div>` : '');
+  tip.dataset.id = 'dot'; tip.dataset.v = '';
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight, pad = 14;
   let left = x + pad, top = y + pad;

@@ -950,3 +950,4 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 .sh h3 .tip{font-size:inherit;color:inherit}
 
 .gbtns{margin-left:auto;align-self:center;flex:none;display:flex;flex-direction:column;gap:8px;align-items:stretch}.gbtns .gmap{margin-left:0;justify-content:center;align-self:stretch}
+.stdots circle{cursor:pointer;transition:r .15s}.stdots circle:hover,.stdots circle:focus{stroke:var(--ink);stroke-width:2;outline:none}

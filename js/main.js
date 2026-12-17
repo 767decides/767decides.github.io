@@ -1,11 +1,11 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1217071248';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1217071248';
-import { drawMap } from './map.js?v=1217071248';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1217071248';
-import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1217071248';
-import { pauseOffscreen } from './perf.js?v=1217071248';
-import { drawStats } from './stats.js?v=1217071248';
+import { S, loadData } from './state.js?v=1217071709';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1217071709';
+import { drawMap } from './map.js?v=1217071709';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1217071709';
+import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1217071709';
+import { pauseOffscreen } from './perf.js?v=1217071709';
+import { drawStats } from './stats.js?v=1217071709';
 pauseOffscreen();
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
@@ -140,6 +140,7 @@ document.getElementById('views').addEventListener('click', e => {
 });
 // One plain sentence under the tabs saying what the chosen map shows (Jo)
 const VDESC = {
+  stations: 'Polling stations: one dot per village, in the colour of the candidate who won its stations. Bigger dots mean more votes. Tap or hover a dot for its numbers. Positions are approximate.',
   winner: 'Live Map: each seat in the colour of the party that is ahead. Solid means won or projected to win. While counting, each seat is split red and blue by its share of the votes so far.',
   flips: 'Flips: seats that changed hands since 2019 are coloured by the party that took them. Grey seats stayed with the same party.',
   margin: 'Margin: how far ahead the leader is. The deeper the colour, the bigger the lead; pale seats are close.',

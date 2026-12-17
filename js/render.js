@@ -20,8 +20,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217071248';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217071248';
+import { S } from './state.js?v=1217071709';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217071709';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -147,6 +147,7 @@ export function drawKey() {
     flips: parties + sw('var(--hold)', `Same party as ${BASE}`),
     margin: 'Pale is a close race, solid is a big win, in the colour of the party ahead.',
     swing: `Colour shows which party gained ground since ${BASE} (DLP vs UWP votes only). Solid means 12 points or more.`,
+    stations: parties + ' Each dot is a village, coloured by the winner of its polling stations. Bigger dots, more votes.',
     turnout: 'Turnout so far, from 40% (pale) to 70% (solid).',
     ...Object.fromEntries(['2022', '2019', '2014', '2009'].map(y => [`y${y}`, `Who won each seat in ${y}. ` + ['DLP', 'UWP', 'IND'].map(k => sw(P(k).color, esc(P(k).short))).join('') + (y === '2022' ? ' The UWP boycotted; six seats were unopposed.' : '')]))
   };
