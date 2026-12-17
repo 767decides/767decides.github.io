@@ -12,8 +12,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1216224134';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1216224134';
+import { S } from './state.js?v=1217010226';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217010226';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -86,7 +86,7 @@ export function drawScore() {
     if (gb) { gb.hidden = !gk;
       if (gk) { const key = `${gk}:${win ? 'w' : 'p'}`; if (gb.dataset.k !== key) { gb.dataset.k = key; gb.style.setProperty('--gc', P(gk).color);
         gb.classList.toggle('gproj', !win); const pn = `<span class="gsh">${esc(P(gk).short)}</span>`;
-        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b>${ballot(null, gk)}</span><small class="gpf">(${esc(P(gk).name)})</small></span><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div>${GHIST[gk] ? `<div class="ghist">${win ? GHIST[gk].w : GHIST[gk].p}</div>` : ''}<div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}</span></div>`;
+        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b>${ballot(null, gk)}</span><small class="gpf">(${esc(P(gk).name)})</small></span><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div>${GHIST[gk] ? `<div class="ghist">${win ? GHIST[gk].w : GHIST[gk].p}</div>` : ''}<div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}${(() => { const n = (seats[gk] || 0) + (win ? 0 : projs[gk] || 0), d = n - (s19[gk] || 0); return d ? ` · ${d < 0 ? `Down ${-d}` : `Up ${d}`} seat${Math.abs(d) === 1 ? '' : 's'} from ${s19[gk] || 0} in ${BASE}` : ''; })()}</span></div>`;
         gb.classList.remove('pop'); void gb.offsetWidth; gb.classList.add('pop'); } }
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);
