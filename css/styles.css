@@ -970,3 +970,12 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 @keyframes fbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes fshine{to{transform:translateX(100%)}}
 @media(max-width:620px){.fin{padding:16px 14px 20px;gap:12px}.fq{width:44px;height:44px;font-size:26px}.fnext{width:34px;height:34px}}
+
+#ticker.srl{display:flex;align-items:stretch}
+.srbox{position:relative;flex:1;min-width:0;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 28%,transparent),transparent 75%);transition:background .6s}
+.srin{display:flex;align-items:center;gap:10px;height:100%;padding:6px 12px;color:var(--ink);text-decoration:none;animation:fpop .6s cubic-bezier(.2,1.4,.4,1) both}
+.srq{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--fc);color:#fff;font:italic 800 13px/1 Georgia,serif;animation:fspin .7s .05s cubic-bezier(.2,1.4,.4,1) both}
+.srt{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.3}
+.srin small{flex:none;color:var(--mute);font-size:11px}
+.srbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--fc);transform-origin:left;animation:fbar var(--fd,6s) linear both}
+@media(max-width:620px){.srt{font-size:13px}.srin{padding:5px 8px;gap:8px}}

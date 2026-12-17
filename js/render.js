@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217080100';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217080100';
-import { statFacts } from './stats.js?v=1217080100';
+import { S } from './state.js?v=1217080210';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217080210';
+import { statFacts } from './stats.js?v=1217080210';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -286,7 +286,7 @@ export function drawFeed() {
     const trk = el.querySelector('.trk'); requestAnimationFrame(() => { const w = trk.scrollWidth / 2; trk.style.setProperty('--tw', `-${w}px`); trk.style.animationDuration = `${Math.max(20, w / 60)}s`; }); };
   const sg = l => l.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|');
   const sf = statFacts();
-  if (sf) paint(tk, 'stats' + sf.sig, 'Stats', sf.items.map(f => f.id ? `<a class="ti" href="#${slug(byId[f.id].name)}">${f.html}</a>` : `<a class="ti" href="#stats">${f.html}</a>`).join('<i class="tsep" aria-hidden="true"></i>'));
+  if (sf) statRoll(tk, sf, byId);
   else paint(tk, vEv.length ? sg(vEv) : live.length ? 'st' + live.map(x => x.c.id + JSON.stringify(x.rows)).join() : 'facts', S.MODE === 'demo' ? 'Demo feed' : 'Votes in', items);
   const tk2 = document.getElementById('ticker2');
   if (tk2) { if (cEv.length) paint(tk2, sg(cEv), 'Projections', roll(cEv)); else { tk2.hidden = true; tk2.dataset.sig = ''; } }
@@ -535,4 +535,19 @@ function swingWhy(c, w) {
   const p = c.p19 || {}, v = c.votes || {}, k = w.k;
   const then = p[k] / ((p.DLP || 0) + (p.UWP || 0)) * 100, now = v[k] / ((v.DLP || 0) + (v.UWP || 0)) * 100;
   return `${esc(P(k, c).short)} had ${then.toFixed(1)}% of the DLP and UWP vote here in ${BASE}, and has ${now.toFixed(1)}% so far.`;
+}
+
+/* Stats roll (Jo): one stat at a time across the whole bar, like the Random facts card, then the next springs in */
+let srT, srAt = 0;
+function statRoll(tk, sf, byId) {
+  if (tk.dataset.sig === 'sr' + sf.sig) return; tk.dataset.sig = 'sr' + sf.sig; tk.hidden = false;
+  tk.classList.add('srl');
+  tk.innerHTML = `<span class="tlab">Stats</span><div class="srbox"></div>`;
+  const box = tk.querySelector('.srbox');
+  const show = () => { const f = sf.items[srAt % sf.items.length], c = f.id && byId[f.id], r = c && res(c);
+    const col = r && r.won ? P(r.won, c).color : 'var(--seq)', ms = Math.max(5000, f.html.replace(/<[^>]+>/g, '').length * 65);
+    box.style.setProperty('--fc', col); box.style.setProperty('--fd', ms + 'ms');
+    box.innerHTML = `<a class="srin" href="#${c ? slug(c.name) : 'stats'}"><span class="srq" aria-hidden="true">i</span><span class="srt">${f.html}</span><small>${srAt % sf.items.length + 1}/${sf.items.length}</small></a><i class="srbar"></i>`;
+    clearTimeout(srT); srT = setTimeout(() => { srAt++; show(); }, ms); };
+  show();
 }
