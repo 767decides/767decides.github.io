@@ -1,11 +1,11 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1217180221';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1217180221';
-import { drawMap } from './map.js?v=1217180221';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1217180221';
-import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1217180221';
-import { pauseOffscreen } from './perf.js?v=1217180221';
-import { drawStats } from './stats.js?v=1217180221';
+import { S, loadData } from './state.js?v=1217180418';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1217180418';
+import { drawMap } from './map.js?v=1217180418';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1217180418';
+import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1217180418';
+import { pauseOffscreen } from './perf.js?v=1217180418';
+import { drawStats } from './stats.js?v=1217180418';
 pauseOffscreen();
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
@@ -82,6 +82,7 @@ export function openSeat() {
   requestAnimationFrame(() => document.getElementById('panel').focus({preventScroll: true}));
 }
 function closeSeat() {
+  if (typeof scue !== 'undefined' && scue) scue.hidden = true;
   if (!seatBox.classList.contains('pop')) return false;
   seatBox.classList.add('out');
   setTimeout(() => { seatBox.classList.remove('pop', 'out'); seatBox.hidden = true; document.documentElement.classList.remove('modal'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
@@ -93,6 +94,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && seatBox.classList.c
 export function show(id) {
   if (!seatBox.classList.contains('pop')) resetPanel(); // numbers count up every time the pop-up opens
   pick(id); openSeat();
+  seatCue();
   const c = S.DATA.find(x => x.id === id); if (c) history.replaceState(null, '', '#' + slug(c.name)); // the address now links to this seat
 }
 
@@ -293,3 +295,22 @@ async function checkVersion() {
   } catch (e) { /* offline: try again next time */ }
 }
 setInterval(checkVersion, 60000);
+
+/* Seat pop-up (Jo): a pill at the bottom that says there is more below (polling stations, past results) until you scroll to it */
+let scue;
+function seatCue() {
+  if (!scue) {
+    scue = document.createElement('button'); scue.type = 'button'; scue.className = 'stmore scue'; document.body.appendChild(scue);
+    scue.addEventListener('click', () => { const t = seatBox.querySelector('.pst') || seatBox.querySelector('.pfoot'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    seatBox.addEventListener('scroll', upd, { passive: true });
+  }
+  setTimeout(upd, 450);
+  function upd() {
+    const open = seatBox.classList.contains('pop'), st = seatBox.querySelector('.pst');
+    const t = st || seatBox.querySelector('.pfoot');
+    const below = t && t.getBoundingClientRect().top > innerHeight - 60;
+    scue.hidden = !(open && below);
+    if (!scue.hidden) scue.innerHTML = `Scroll down for ${st ? 'results by polling station' : 'more'} <span aria-hidden="true">↓</span>`;
+  }
+  scue.upd = upd;
+}
