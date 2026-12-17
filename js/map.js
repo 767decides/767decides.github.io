@@ -1,7 +1,7 @@
-/* Draws the clickable constituency map (approximate boundaries, see data/map.json). */
-import { S } from './state.js?v=1217021115';
-import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1217021115';
-import { show } from './main.js?v=1217021115';
+/* Draws the clickable constituency map (shapes traced from the Electoral Office map, see data/map.json). */
+import { S } from './state.js?v=1217023839';
+import { P, chg, swing, res, esc, done, CHECK, res22, PROJ, tint, surname, isCount, callBadge, symBadge, mark, fmt, freshAt, freshTag, gainTag, byFor, pastRes, sharesIn, pname, fwName, fwSvg } from './util.js?v=1217023839';
+import { show } from './main.js?v=1217023839';
 
 export const lat0 = 15.65, lon0 = -61.50, K = 1000, cosL = Math.cos(15.42 * Math.PI / 180);
 export const pj = ([la, lo]) => [(lo - lon0) * cosL * K, (lat0 - la) * K];
@@ -38,10 +38,11 @@ export function drawMap() {
     if (wash) m.append('rect').attr('width', 22).attr('height', 22).attr('fill', '#fff').attr('fill-opacity', wash);
   }
 
-  const pts = [], owner = [];
-  for (const [id, arr] of Object.entries(S.geo.seeds)) for (const s of arr) { pts.push(pj(s)); owner.push(id); }
-  const del = d3.Delaunay.from(pts);
-  const vor = del.voronoi([minX - 60, minY - 60, maxX + 60, maxY + 60]);
+  /* real constituency shapes (traced from the Electoral Office map), one or more rings per seat */
+  const cells = [];
+  for (const [id, rings] of Object.entries(S.geo.shapes)) for (const r of rings) { const pg = r.map(pj); pg.push(pg[0]); cells.push({ id, pg }); }
+  const owner = cells.map(c => c.id);
+  const vor = { cellPolygon: i => cells[i].pg, renderCell: i => 'M' + cells[i].pg.slice(0, -1).join('L') + 'Z' };
 
   const byId = Object.fromEntries(S.DATA.map(c => [c.id, c]));
   const YR = /^y\d{4}$/.test(S.VIEW) ? S.VIEW.slice(1) : '';
@@ -113,30 +114,9 @@ export function drawMap() {
       .attr('aria-label', c.name);
     owner.forEach((o, i) => { if (o === id) g.append('path').attr('d', vor.renderCell(i)).attr('fill', fillOf(id)).attr('fill-opacity', opOf(id)).attr('stroke', fillOf(id)).attr('stroke-opacity', opOf(id)).attr('stroke-width', .6); });
   }
-  /* borders between different constituencies */
-  const segs = [];
-  for (let i = 0; i < pts.length; i++) {
-    const pi = vor.cellPolygon(i); if (!pi) continue;
-    for (const j of vor.neighbors(i)) {
-      if (j <= i || owner[i] === owner[j]) continue;
-      const pjn = vor.cellPolygon(j); if (!pjn) continue;
-      const sh = pi.slice(0, -1).filter(a => pjn.some(b => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6));
-      if (sh.length >= 2) segs.push(`M${sh[0]}L${sh[1]}`);
-    }
-  }
-  land.append('path').attr('d', segs.join('')).attr('fill', 'none').attr('stroke', 'var(--bg)').attr('stroke-width', 2).attr('pointer-events', 'none');
-  /* selected outline: union of cells, stroked */
-  const selCells = [];
-  owner.forEach((o, i) => { if (o === S.sel) selCells.push(i); });
-  const selEdges = [];
-  for (const i of selCells) {
-    const pi = vor.cellPolygon(i);
-    for (let e = 0; e < pi.length - 1; e++) {
-      const a = pi[e], b = pi[e + 1];
-      const inner = selCells.some(j => j !== i && (() => { const q = vor.cellPolygon(j); const has = p => q.some(r => Math.abs(r[0] - p[0]) < 1e-6 && Math.abs(r[1] - p[1]) < 1e-6); return has(a) && has(b); })());
-      if (!inner) selEdges.push(`M${a}L${b}`);
-    }
-  }
+  /* borders between constituencies, and the selected seat's outline */
+  land.append('path').attr('d', cells.map((c, i) => vor.renderCell(i)).join('')).attr('fill', 'none').attr('stroke', 'var(--bg)').attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('pointer-events', 'none');
+  const selEdges = cells.map((c, i) => c.id === S.sel ? vor.renderCell(i) : '').filter(Boolean);
   land.append('path').attr('d', selEdges.join('')).attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-width', 2.5).attr('pointer-events', 'none');
   svg.append('path').attr('d', isle).attr('fill', 'none').attr('stroke', 'var(--hatch)').attr('stroke-width', 1).attr('pointer-events', 'none');
 

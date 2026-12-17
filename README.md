@@ -23,7 +23,7 @@ data/election.json         Election date, seat count, sources
 data/parties.json          Party names and colours (DLP, UWP, UPP, TUD, Independent)
 data/constituencies.json   The 21 seats: official 2026 candidates, real 2019 votes, 2022 winner
 data/demo.json             Made-up numbers for the "Preview with demo numbers" button only
-data/map.json              Map shapes: Natural Earth coastline, village points for each seat
+data/map.json              Map shapes: coastline and constituency outlines traced from the Electoral Office results map, one label point per seat
 ```
 
 ## Election night: the only thing you touch is the Google Sheet
@@ -97,7 +97,7 @@ or `python3 -m http.server`, then open the address it prints.
 
 - Candidates: Electoral Office of Dominica, "Candidates nominated to contest the House of Assembly General Elections 2026", pages 1 to 4 (https://electoraloffice.gov.dm).
 - 2019 votes per constituency and 2022 winners: published results (https://en.wikipedia.org/wiki/2019_Dominican_general_election, https://en.wikipedia.org/wiki/2022_Dominican_general_election).
-- Map boundaries are approximate. There is no public boundary file, so each constituency is drawn around its villages.
+- Map shapes were traced from the Electoral Office results map (results2026.electoraloffice.gov.dm), so they follow the official outlines closely but not to the metre.
 
 ## Projected and likely winners
 
