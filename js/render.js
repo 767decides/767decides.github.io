@@ -20,8 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217071709';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217071709';
+import { S } from './state.js?v=1217071748';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217071748';
+import { statFacts } from './stats.js?v=1217071748';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -284,7 +285,9 @@ export function drawFeed() {
     el.innerHTML = `<span class="tlab">${lab}</span><div class="tvp"><div class="trk">${html}<i class="tsep" aria-hidden="true"></i><span aria-hidden="true" class="dup">${html}<i class="tsep"></i></span></div></div>`;
     const trk = el.querySelector('.trk'); requestAnimationFrame(() => { const w = trk.scrollWidth / 2; trk.style.setProperty('--tw', `-${w}px`); trk.style.animationDuration = `${Math.max(20, w / 60)}s`; }); };
   const sg = l => l.slice(0, 12).map(e => e.t + e.id + (e.k || e.s) + (e.d || '')).join('|');
-  paint(tk, vEv.length ? sg(vEv) : live.length ? 'st' + live.map(x => x.c.id + JSON.stringify(x.rows)).join() : 'facts', S.MODE === 'demo' ? 'Demo feed' : 'Votes in', items);
+  const sf = statFacts();
+  if (sf) paint(tk, 'stats' + sf.sig, 'Stats', sf.items.map(f => f.id ? `<a class="ti" href="#${slug(byId[f.id].name)}">${f.html}</a>` : `<a class="ti" href="#stats">${f.html}</a>`).join('<i class="tsep" aria-hidden="true"></i>'));
+  else paint(tk, vEv.length ? sg(vEv) : live.length ? 'st' + live.map(x => x.c.id + JSON.stringify(x.rows)).join() : 'facts', S.MODE === 'demo' ? 'Demo feed' : 'Votes in', items);
   const tk2 = document.getElementById('ticker2');
   if (tk2) { if (cEv.length) paint(tk2, sg(cEv), 'Projections', roll(cEv)); else { tk2.hidden = true; tk2.dataset.sig = ''; } }
   tickHold(tk2 && cEv.length ? tk2 : tk);

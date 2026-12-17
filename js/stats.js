@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217071709';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217071709';
+import { S } from './state.js?v=1217071748';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217071748';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -258,4 +258,43 @@ function tipWire(box) {
   box.addEventListener('click', e => { const t = e.target.closest('.tip'); if (!t) return; e.preventDefault(); if (wasOn) { t.blur(); hide(); } else { show(t); } wasOn = false; });
   addEventListener('scroll', hide, { passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+}
+
+/* Stats roll (Jo, 17 Dec): short, plain facts for the crawl once every seat is in, in random order. Each item: {id, html} */
+let factCache = null;
+export function statFacts() {
+  const seats = S.DATA.map(c => ({ c, r: res(c) }));
+  if (!seats.length || !seats.every(s => s.r.won)) return null;
+  const sig = seats.map(s => s.c.id + s.r.tot + s.r.won).join();
+  if (factCache && factCache.sig === sig) return factCache;
+  const who = (c, k) => esc((c.cand || {})[k] || P(k).short);
+  const col = (k, t) => `<span style="color:${P(k).color}">${t}</span>`;
+  const F = [], add = (id, html) => F.push({ id, html });
+  const polled = seats.filter(s => !s.r.unopp && s.r.tot && s.r.rows.length > 1);
+  const V = {}, W = {}; let T = 0;
+  for (const { c, r } of polled) for (const x of r.rows) { V[x.k] = (V[x.k] || 0) + x.v; T += x.v; }
+  for (const { r } of seats) W[r.won] = (W[r.won] || 0) + 1;
+  for (const { c, r } of polled) {
+    add(c.id, `<b>${esc(c.name)}</b> was decided by ${fmt(r.margin)} vote${r.margin === 1 ? '' : 's'}`);
+    add(c.id, `${col(r.lead, `${who(c, r.lead)} (${esc(P(r.lead).short)})`)} won <b>${esc(c.name)}</b> with ${pc(r.rows[0].v / r.tot * 100)} of the vote`);
+    add(c.id, `${fmt(r.tot)} votes were cast in <b>${esc(c.name)}</b>`);
+    const t = top19(c); if (t && t !== r.won) add(c.id, `<b>${esc(c.name)}</b> changed hands: ${col(r.won, esc(P(r.won).short))} took it from the ${col(t, esc(P(t).short))}`);
+  }
+  for (const k of Object.keys(V).sort((a, b) => V[b] - V[a])) add('', `The ${col(k, esc(P(k).short))} got ${fmt(V[k])} votes (${pc(V[k] / T * 100)})${W[k] ? ` and won ${W[k]} seat${W[k] === 1 ? '' : 's'}` : ''}`);
+  add('', `${fmt(T)} votes were cast for candidates across Dominica`);
+  for (const { c } of seats.filter(s => s.r.unopp)) add(c.id, `${col(res(c).won, who(c, res(c).won))} won <b>${esc(c.name)}</b> unopposed`);
+  const mv = [...polled].sort((a, b) => b.r.rows[0].v - a.r.rows[0].v)[0];
+  if (mv) add(mv.c.id, `Most votes for one candidate: ${col(mv.r.lead, who(mv.c, mv.r.lead))}, ${fmt(mv.r.rows[0].v)} in ${esc(mv.c.name)}`);
+  const PS = [];
+  for (const [id, list] of Object.entries(S.stations || {})) { const c = S.DATA.find(x => x.id === id); if (c) for (const x of list) { const rows = Object.entries(x.v).sort((a, b) => b[1] - a[1]); const t = rows.reduce((a, q) => a + q[1], 0); if (t && rows.length > 1) PS.push({ c, x, rows, t, m: rows[0][1] - rows[1][1] }); } }
+  if (PS.length) {
+    const cl = [...PS].sort((a, b) => a.m - b.m).slice(0, 3);
+    for (const p of cl) add(p.c.id, p.m ? `At ${esc(p.x.place)} (${esc(p.c.name)}), station ${esc(p.x.code)} was decided by ${fmt(p.m)} vote${p.m === 1 ? '' : 's'}` : `Station ${esc(p.x.code)} at ${esc(p.x.place)} (${esc(p.c.name)}) was a tie`);
+    const bg = [...PS].sort((a, b) => b.t - a.t)[0];
+    add(bg.c.id, `The busiest polling station was ${esc(bg.x.code)} at ${esc(bg.x.place)}, with ${fmt(bg.t)} votes`);
+    add('', `Votes were counted at ${fmt(PS.length)} polling stations`);
+  }
+  for (let i = F.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [F[i], F[j]] = [F[j], F[i]]; }
+  factCache = { sig, items: F.slice(0, 30) };
+  return factCache;
 }
