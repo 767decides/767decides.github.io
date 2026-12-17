@@ -1,5 +1,5 @@
 /* Small helpers: formatting, party lookups, and per-seat result maths. */
-import { S } from './state.js?v=1217021103';
+import { S } from './state.js?v=1217021115';
 
 export const SEATS = 21, MAJ = 11, BASE = "2019";
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -271,7 +271,7 @@ function demoFeed() { // a made-up feed so the design can be previewed; labelled
 }
 export const freshAt = c => c && changedAt[c.id] && Date.now() - changedAt[c.id] < 10 * 60 * 1000 ? changedAt[c.id] : 0;
 export const freshTag = c => freshAt(c) ? `<span class="fresh">Updated ${hm(new Date(freshAt(c)))}</span>` : '';
-export const gainTag = (c, k) => { const d = freshAt(c) && gains[c.id] && gains[c.id][k]; return d > 0 ? `<small class="gain">+${fmt(d)}</small>` : ''; // Jo (17 Dec): a correction downwards shows no red tag };
+export const gainTag = (c, k) => { const d = freshAt(c) && gains[c.id] && gains[c.id][k]; return d > 0 ? `<small class="gain">+${fmt(d)}</small>` : ''; }; // Jo (17 Dec): a correction downwards shows no red tag
 
 /* ---------- Links, sharing and search ---------- */
 // Web address name for a seat: "Roseau Central" -> "roseau-central", "Soufrière" -> "soufriere".
