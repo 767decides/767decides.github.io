@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217081129';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217081129';
+import { S } from './state.js?v=1217081222';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217081222';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -347,6 +347,7 @@ export function statFacts() {
   if (factCache) return factCache;
   { const F = FACTS.map(([id, t]) => ({ id, html: esc(t) })); // Jo: the story-style facts, not plain stats
     for (let i = F.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [F[i], F[j]] = [F[j], F[i]]; }
+    const m = F.findIndex(f => /McDougall/.test(f.html)); if (m > 0) F.unshift(F.splice(m, 1)[0]); // Jo: lead with this one
     return (factCache = { sig: 'facts', items: F }); }
   const sig = seats.map(s => s.c.id + s.r.tot + s.r.won).join();
   if (factCache && factCache.sig === sig) return factCache;
@@ -401,7 +402,7 @@ function moreCue(box) {
 let ffT, ffOrder, ffAt = 0;
 function factFeed() {
   const el = document.getElementById('fcard'); if (!el) return;
-  if (!ffOrder) { ffOrder = FACTS.map((_, i) => i); for (let i = ffOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ffOrder[i], ffOrder[j]] = [ffOrder[j], ffOrder[i]]; } }
+  if (!ffOrder) { ffOrder = FACTS.map((_, i) => i); for (let i = ffOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ffOrder[i], ffOrder[j]] = [ffOrder[j], ffOrder[i]]; } const m = ffOrder.findIndex(i => /McDougall/.test(FACTS[i][1])); if (m > 0) ffOrder.unshift(ffOrder.splice(m, 1)[0]); }
   const show = () => { const [id, t] = FACTS[ffOrder[ffAt % ffOrder.length]], c = id && S.DATA.find(x => x.id === id);
     const r = c && res(c), col = r && r.won ? P(r.won, c).color : 'var(--seq)';
     const ms = Math.max(9000, t.length * 95);
