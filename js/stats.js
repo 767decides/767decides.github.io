@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217080934';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217080934';
+import { S } from './state.js?v=1217081129';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217081129';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -297,7 +297,7 @@ function tipWire(box) {
 
 /* Random facts (Jo, 17 Dec): hand-checked against the official results and past results on this site. [seat id, text] */
 const FACTS = [
-  ['MAH', 'Gregor Nassief won Mahaut as an independent by just 68 votes, ending a DLP run there that goes back to at least 2009'],
+  ['MAH', 'Gregor Nassief won Mahaut as an independent by just 68 votes, ending the DLP\u2019s hold on the seat since 2005'],
   ['MAH', 'Mahaut cast more votes than any other seat: 3,384'],
   ['MJR', 'UWP leader Thomson Fontaine won Morne Jaune/Riviere Cyrique by 23 votes, 501 to 478: the closest seat of the night'],
   ['SLY', 'Joshua Francis of the UPP came within 51 votes of winning Salybia. He won Roseau South for the UWP back in 2014'],
@@ -328,7 +328,7 @@ const FACTS = [
   ['MJR', 'Gretta Roberts won Morne Jaune/Riviere Cyrique in 2019 and 2022, then lost it by 23 votes'],
   ['MAH', 'Cassanni Laville won Mahaut in 2022 and lost it this time by 68 votes'],
   ['PSV', 'Petite Savanne had no UWP candidate. Jullan Defoe (DLP) took 80.7% against the UPP'],
-  ['POR', 'The DLP has won Portsmouth in every election since at least 2009. Rudaille Thomas took 75.9% this time'],
+  ['POR', 'The DLP has held Portsmouth since 1985. Rudaille Thomas took 75.9% this time'],
   ['', 'Four seats were decided by fewer than 100 votes: Morne Jaune/Riviere Cyrique, Salybia, Mahaut and La Plaine'],
   ['', 'Nine seats were won by more than 30 points'],
   ['', 'In eight seats the winner carried every single polling station'],
