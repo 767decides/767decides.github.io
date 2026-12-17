@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217080527';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217080527';
+import { S } from './state.js?v=1217080934';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217080934';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -307,7 +307,7 @@ const FACTS = [
   ['MAR', 'In 2022 Marigot was won by an independent, Anthony Charles. In 2026 the UWP\u2019s Delbert Paris took it with 71.4% of the vote'],
   ['MAR', 'Delbert Paris got 71.4% in Marigot, the UWP\u2019s best share in any seat'],
   ['MAR', 'Marigot was the DLP\u2019s weakest seat: 28.6% of the vote'],
-  ['VCS', 'Roosevelt Skerrit took 86% of the vote in Vieille Case, 911 of 1,059: his fifth straight win there in the results on this site, which go back to 2009'],
+  ['VCS', 'Roosevelt Skerrit took 86% of the vote in Vieille Case, 911 of 1,059: his seventh straight win there since he first won the seat in 2000'],
   ['GBY', 'Techar Cuffy (DLP) won Grand Bay by 1,012 votes, 1,141 to 129: the biggest margin of the night'],
   ['GBY', 'Julius \u201cHandbag\u201d Gabriel got 129 votes in Grand Bay. In the 2021 by-election there he got 161'],
   ['', 'Four polling stations were decided by a single vote: Massacre, Bellevue Rawle, Kingshill and Layou'],
