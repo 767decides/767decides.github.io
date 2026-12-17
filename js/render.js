@@ -12,8 +12,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217010226';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217010226';
+import { S } from './state.js?v=1217010741';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217010741';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -451,6 +451,8 @@ function callAlerts(who, evs = []) {
   }
   // a reset (no calls left on the page) forgets what this browser has seen, so a fresh test run shows its banners again
   if (S.sheetLoads && seenCalls.size && !S.DATA.some(c => { const r = res(c); return !r.unopp && (r.won || r.proj); })) { seenCalls.clear(); markSeen([]); }
+  // A call taken back (status cleared) can be made again and shows again (Jo, 17 Dec: "redo the Nassief declaration")
+  if (S.sheetLoads) { const byS = Object.fromEntries(S.DATA.map(c => [c.id, c.status])); let ch = false; for (const k of [...seenCalls]) { const [id, st] = k.split(':'); if (byS[id] && byS[id] !== st) { seenCalls.delete(k); ch = true; } } if (ch) markSeen([]); }
   fresh = fresh.filter(f => !seenCalls.has(f.c.id + ':' + f.st)); markSeen(fresh.map(f => f.c.id + ':' + f.st));
   if (!fresh.length) return;
   // Seat calls (Jo, 15 Dec): a TV-style banner under the government one, instead of the pop-up.
