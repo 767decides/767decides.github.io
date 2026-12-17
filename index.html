@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="js/vendor/d3.min.js" as="script">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Kaushan+Script&family=Libre+Franklin:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=1217023839">
+<link rel="stylesheet" href="css/styles.css?v=1217025416">
 <script>
 /* If anything fails to load (e.g. a browser holding an old copy), show a plain reload bar with the error, instead of a blank map. */
 window.__pageErr = [];
@@ -45,8 +45,8 @@ function showErr() {
   document.body.appendChild(b);
 }
 </script>
-<script src="js/table-labels.js?v=1217023839"></script>
-<script src="js/theme.js?v=1217023839"></script>
+<script src="js/table-labels.js?v=1217025416"></script>
+<script src="js/theme.js?v=1217025416"></script>
 <!-- Visitor stats for the site owner only (Google Analytics). Runs only on the real site, after the page has loaded. -->
 <script>
 if (/(^|\.)767decides\.(com|github\.io)$/.test(location.hostname)) {
@@ -76,6 +76,7 @@ if (/(^|\.)767decides\.(com|github\.io)$/.test(location.hostname)) {
     <a href="#overview" class="on">Map</a>
     <a href="#key-races">Key races</a>
     <a href="#parties">Parties</a>
+    <a href="#stats">Stats</a>
     <a href="#history">Past elections</a>
     <a href="#constituencies">All 21 seats</a>
   </nav>
@@ -142,6 +143,11 @@ if (/(^|\.)767decides\.(com|github\.io)$/.test(location.hostname)) {
 
   <dialog class="byedlg" id="byedlg" aria-labelledby="byedlg-h"><div class="bdh"><h2 id="byedlg-h">By-elections</h2><button type="button" class="bdx" aria-label="Close">✕</button></div><p class="bdsub">Seats filled between general elections. Click one to open that seat.</p><div class="byes" id="byes2"></div><button type="button" class="backmap bdclose">← Back to map</button></dialog>
 
+  <section class="s" id="stats">
+    <div class="sh"><h2>Stats</h2><span>Worked out from the 2026 results</span></div>
+    <div id="statsbody"></div>
+  </section>
+
   <section class="s" id="history">
     <div class="sh"><h2>Past elections</h2><span>National results, last four general elections</span></div>
     <div class="hgrid" id="hist"></div>
@@ -190,7 +196,7 @@ if (/(^|\.)767decides\.(com|github\.io)$/.test(location.hostname)) {
 </div>
 
 <script src="js/vendor/d3.min.js"></script>
-<script src="js/radio.js?v=1217023839" defer></script>
-<script type="module" src="js/main.js?v=1217023839"></script>
+<script src="js/radio.js?v=1217025416" defer></script>
+<script type="module" src="js/main.js?v=1217025416"></script>
 </body>
 </html>

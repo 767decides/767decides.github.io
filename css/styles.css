@@ -879,3 +879,64 @@ html.light .ticker.t2 .tlab{background:#1f2a24}
 .govb .gmi .gmav{width:40px;height:40px;font-size:14px}
 .govb .gmi b{font-weight:800}
 .govb .gmore b{font-size:15px!important;line-height:1.2!important;letter-spacing:0!important;text-transform:none!important}
+
+/* Stats section (Jo, 17 Dec) */
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 18px}
+.stile{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stile b{font:700 26px "Source Serif 4",serif;font-variant-numeric:tabular-nums;line-height:1.1}
+.stile span{font-size:13px;font-weight:700}
+.stile small{font-size:12px;color:var(--mute);line-height:1.35}
+.stsec{margin:22px 0 6px}
+.stsec .sh{border-top-width:1px}
+.stsec .sh h3{font:700 20px "Source Serif 4",serif;margin:0}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 6px}
+.stbl{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;min-width:640px}
+.stbl th,.stbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.stbl th:first-child{text-align:left}
+.stbl thead th{font-size:12px;color:var(--mute);font-weight:700;vertical-align:bottom;white-space:normal}
+.stbl small{color:var(--mute);font-weight:400;font-size:12px}
+.stbl tr.now{background:var(--soft)}
+.stl{list-style:none;margin:0 0 8px;padding:0;font-size:14px}
+ol.stl{counter-reset:st}
+.stl li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);font-weight:700;min-width:14px}
+.stl li a,.pst a{color:var(--ink);font-weight:700}
+.stl li.sgap{color:var(--mute);border:0;padding:0}
+.stwo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sbands{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sbands div{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.sbands b{display:block;font:700 24px "Source Serif 4",serif}
+.sbands span{font-size:12px;color:var(--mute)}
+.stx{font-size:15px;line-height:1.55;margin:0 0 10px}
+.swl .swr{display:grid;grid-template-columns:130px 1fr 110px;align-items:center}
+.swb{position:relative;height:10px;background:var(--soft);border-radius:5px}
+.swb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.swb i{position:absolute;top:0;bottom:0;border-radius:5px}
+.swr>b{text-align:right;font-size:13px}
+.notice-in{background:var(--note,#3a3320);border-radius:8px;padding:10px 12px;font-size:14px}
+@media (max-width:700px){.stwo{grid-template-columns:1fr;gap:0}.sbands{grid-template-columns:repeat(3,1fr)}.swl .swr{grid-template-columns:100px 1fr 92px}.stile b{font-size:22px}}
+
+/* By polling station, in the seat pop-up (Jo, 17 Dec) */
+.pst{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.pst .hk{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.pst-n{margin:0 0 6px}
+.pst-g{padding:10px 0;border-bottom:1px solid var(--line)}
+.pst-gh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.pst-gh b{font-size:14px}
+.pst-gh small{font-size:12px;color:var(--mute)}
+.pst-s{padding:6px 0}
+.pst-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.2fr) 48px;gap:10px;align-items:center}
+.pst-c b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pst-c small{font-size:11px;color:var(--mute)}
+.pst-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--hold)}
+.pst-bar i{display:block;height:100%}
+.pst-t{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.pst-r{display:flex;flex-direction:column;gap:2px;margin:6px 0 0 calc(min(40%,180px))}
+.pst-r span{display:grid;grid-template-columns:8px minmax(0,1fr) 44px 46px;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.pst-r span.top{color:var(--ink)}
+.pst-r i{width:8px;height:8px;border-radius:2px}
+.pst-r em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pst-r em small{font-size:10px;opacity:.8}
+.pst-r b,.pst-r>span>small{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.pst-r{margin-left:0}}
+.stl li>span{flex:1;min-width:0}

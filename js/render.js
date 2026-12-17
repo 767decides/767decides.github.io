@@ -20,8 +20,8 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217023839';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217023839';
+import { S } from './state.js?v=1217025416';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217025416';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -322,6 +322,25 @@ let panelSeat = null;
 const panelPrev = new Map(), scorePrev = new Map(), barPrev = new Map(), racePrev = new Map(), sqPrev = new Map();
 const ripDone = new Set(); // ripple plays once per opening of a seat (Jo), not on every 20s refresh
 export function resetPanel() { panelSeat = null; ripDone.clear(); } // next draw counts up from 0 again
+/* By polling station (Jo: "like this", from the Electoral Office results page). data/stations.json, grouped by building as there. */
+function stationsHtml(c) {
+  const st = (S.stations || {})[c.id];
+  if (!st || !st.length) return '';
+  const tot = {}; st.forEach(x => Object.entries(x.v).forEach(([k, n]) => tot[k] = (tot[k] || 0) + n));
+  const order = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
+  const nm = k => c.cand && c.cand[k] ? esc(c.cand[k]) : `${esc(P(k, c).short)} candidate`;
+  const won = {}; st.forEach(x => { const t = order.filter(k => x.v[k] != null).sort((a, b) => x.v[b] - x.v[a]); if (t.length && (t.length < 2 || x.v[t[0]] > x.v[t[1]])) won[t[0]] = (won[t[0]] || 0) + 1; });
+  const groups = []; st.forEach(x => { const g = groups[groups.length - 1]; if (g && g.b === x.b) g.s.push(x); else groups.push({b: x.b, s: [x]}); });
+  const row = x => {
+    const t = Object.values(x.v).reduce((a, b) => a + b, 0), top = Math.max(...Object.values(x.v));
+    const ks = order.filter(k => x.v[k] != null);
+    return `<div class="pst-s"><div class="pst-h"><span class="pst-c"><b>${esc(x.code)} · ${esc(x.place)}</b><small>Surnames ${esc(x.sn)}</small></span><span class="pst-bar">${ks.map(k => `<i style="width:${t ? x.v[k] / t * 100 : 0}%;background:${P(k, c).bg || P(k, c).color}"></i>`).join('')}</span><b class="pst-t">${fmt(t)}</b></div>
+      <div class="pst-r">${ks.map(k => `<span class="${x.v[k] === top && t ? 'top' : ''}"><i style="background:${P(k, c).color}"></i><em>${nm(k)} <small>${esc(P(k, c).short)}</small></em><b>${fmt(x.v[k])}</b><small>${t ? (x.v[k] / t * 100).toFixed(1) : '0.0'}%</small></span>`).join('')}</div></div>`;
+  };
+  const sum = order.filter(k => won[k]).map(k => `<b style="color:${P(k, c).color}">${esc(P(k, c).short)} ${won[k]}</b>`).join(' · ');
+  return `<div class="pst"><div class="hk">By polling station</div><p class="note pst-n">${st.length} polling stations · stations won: ${sum}</p>${groups.map(g => `<div class="pst-g"><div class="pst-gh"><b>${esc(g.b)}</b><small>${g.s.length}/${g.s.length} in</small></div>${g.s.map(row).join('')}</div>`).join('')}<p class="note">Source: Electoral Office results by polling station.</p></div>`;
+}
+
 export function drawPanel() {
   const c = S.DATA.find(x => x.id === S.sel);
   const el = document.getElementById('panel');
@@ -383,7 +402,7 @@ export function drawPanel() {
       <span><b>${cu(r.tot, 0, 'tot')}</b>Votes counted</span>
       ${c.reg ? `<span><b>${cu(c.reg, 0, 'reg')}</b>Registered voters</span>` : ''}
       ${c.reg ? `<span><b>${r.tot ? cu(r.tot / c.reg * 100, 1, 'to') + '%' : '–'}</b>Turnout so far</span>` : ''}
-    </div>` : ''}<div class="pfoot">${shareBar(c)}${back('bottom')}</div>`;
+    </div>` : ''}${r.tot ? stationsHtml(c) : ''}<div class="pfoot">${shareBar(c)}${back('bottom')}</div>`;
   // A newly opened seat: numbers count up from 0 and bars grow. Same seat, new data: numbers roll from the old value.
   if (panelSeat !== c.id) { panelSeat = c.id; panelPrev.clear(); }
   countUp(el, panelPrev, true);

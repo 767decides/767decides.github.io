@@ -1,10 +1,11 @@
 /* Entry point: page controls, demo mode, and start-up. */
-import { S, loadData } from './state.js?v=1217023839';
-import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1217023839';
-import { drawMap } from './map.js?v=1217023839';
-import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1217023839';
-import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1217023839';
-import { pauseOffscreen } from './perf.js?v=1217023839';
+import { S, loadData } from './state.js?v=1217025416';
+import { esc, build, whenSeen, hold, trackChanges, slug, seatFromHash, findPlace, suggest, P, pollClock } from './util.js?v=1217025416';
+import { drawMap } from './map.js?v=1217025416';
+import { drawScore, drawKey, drawRaces, drawFeed, drawPanel, drawTable, drawHistory, resetPanel } from './render.js?v=1217025416';
+import { loadSheet, loadJson, sheetLink } from './sheet.js?v=1217025416';
+import { pauseOffscreen } from './perf.js?v=1217025416';
+import { drawStats } from './stats.js?v=1217025416';
 pauseOffscreen();
 
 // The results desk box and the demo button only show with ?admin in the address (e.g. https://767decides.com/?admin).
@@ -126,8 +127,9 @@ document.getElementById('panel').addEventListener('click', async e => {
 });
 export function all() {
   trackChanges(S.DATA, S.MODE, (S.sheetLoads || 0) > 1); // the first Sheet read only sets the starting point
-  drawNotice(); drawScore(); drawKey(); drawMap(); drawPanel(); drawTable(); drawRaces(); drawFeed(); drawHistory(); }
+  drawNotice(); drawScore(); drawKey(); drawMap(); drawPanel(); drawTable(); drawRaces(); drawFeed(); drawHistory(); drawStats(); }
 
+document.getElementById('statsbody')?.addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (!a) return; e.preventDefault(); show(a.dataset.id); });
 document.getElementById('govb')?.addEventListener('click', e => { if (!e.target.closest('.gmap')) return; const w = document.querySelector('#views button[data-v=winner]'); if (w && w.getAttribute('aria-pressed') !== 'true') w.click(); glide(document.getElementById('map-card')); });
 document.getElementById('oldmap')?.addEventListener('click', e => { if (e.target.closest('button')) document.querySelector('#views button[data-v=winner]').click(); });
 document.getElementById('views').addEventListener('click', e => {
