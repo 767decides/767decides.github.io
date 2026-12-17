@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217080455';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217080455';
-import { statFacts } from './stats.js?v=1217080455';
+import { S } from './state.js?v=1217080513';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217080513';
+import { statFacts } from './stats.js?v=1217080513';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -545,9 +545,9 @@ function statRoll(tk, sf, byId) {
   tk.innerHTML = `<span class="tlab">Fun fact</span><div class="srbox"></div>`;
   const box = tk.querySelector('.srbox');
   const show = () => { const f = sf.items[srAt % sf.items.length], c = f.id && byId[f.id], r = c && res(c);
-    const col = r && r.won ? P(r.won, c).color : 'var(--seq)', ms = Math.max(5000, f.html.replace(/<[^>]+>/g, '').length * 65);
+    const col = r && r.won ? P(r.won, c).color : 'var(--seq)', ms = Math.max(8000, f.html.replace(/<[^>]+>/g, '').length * 95);
     box.style.setProperty('--fc', col); box.style.setProperty('--fd', ms + 'ms');
-    box.innerHTML = `<a class="srin" href="#${c ? slug(c.name) : 'stats'}"><span class="srq" aria-hidden="true">i</span><span class="srt">${f.html}</span><small>${srAt % sf.items.length + 1}/${sf.items.length}</small></a><i class="srbar"></i>`;
+    box.innerHTML = `<a class="srin" href="#${c ? slug(c.name) : 'stats'}"><span class="srq" aria-hidden="true">i</span><span class="srt">${f.html}</span></a><i class="srbar"></i>`;
     clearTimeout(srT); srT = setTimeout(() => { srAt++; show(); }, ms); };
   show();
 }

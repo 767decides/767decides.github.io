@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217080455';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217080455';
+import { S } from './state.js?v=1217080513';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217080513';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -404,9 +404,9 @@ function factFeed() {
   if (!ffOrder) { ffOrder = FACTS.map((_, i) => i); for (let i = ffOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ffOrder[i], ffOrder[j]] = [ffOrder[j], ffOrder[i]]; } }
   const show = () => { const [id, t] = FACTS[ffOrder[ffAt % ffOrder.length]], c = id && S.DATA.find(x => x.id === id);
     const r = c && res(c), col = r && r.won ? P(r.won, c).color : 'var(--seq)';
-    const ms = Math.max(6000, t.length * 70);
+    const ms = Math.max(9000, t.length * 95);
     el.style.setProperty('--fc', col); el.style.setProperty('--fd', ms + 'ms');
-    el.innerHTML = `<div class="fin"><span class="fq" aria-hidden="true">?</span><div class="fbody"><span class="ftag">Did you know? <small>${ffAt % ffOrder.length + 1} of ${FACTS.length}</small></span><p class="ftxt">${esc(t)}</p>${c ? `<a class="fsee" href="#${slug(c.name)}" data-id="${esc(c.id)}">See ${esc(c.name)} ›</a>` : ''}</div><button type="button" class="fnext" aria-label="Next fact">›</button></div><i class="fbar"></i>`;
+    el.innerHTML = `<div class="fin"><span class="fq" aria-hidden="true">?</span><div class="fbody"><span class="ftag">Did you know?</span><p class="ftxt">${esc(t)}</p>${c ? `<a class="fsee" href="#${slug(c.name)}" data-id="${esc(c.id)}">See ${esc(c.name)} ›</a>` : ''}</div><button type="button" class="fnext" aria-label="Next fact">›</button></div><i class="fbar"></i>`;
     clearTimeout(ffT); ffT = setTimeout(() => { ffAt++; show(); }, ms); };
   el.onclick = e => { if (e.target.closest('.fnext')) { ffAt++; show(); } };
   show();
