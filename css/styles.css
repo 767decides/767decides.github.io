@@ -948,3 +948,5 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 .sttip{position:fixed;z-index:60;background:#f1f1ef;color:#121314;font:500 13px/1.45 "Libre Franklin",system-ui,sans-serif;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .12s;text-transform:none;letter-spacing:0;text-align:left}
 .sttip.on{opacity:1}
 .sh h3 .tip{font-size:inherit;color:inherit}
+
+.gbtns{margin-left:auto;align-self:center;flex:none;display:flex;flex-direction:column;gap:8px;align-items:stretch}.gbtns .gmap{margin-left:0;justify-content:center;align-self:stretch}
