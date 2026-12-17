@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217074241';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217074241';
+import { S } from './state.js?v=1217074813';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217074813';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -227,7 +227,12 @@ export function drawStats() {
       : `<tr><td>${i + 1}</td><th>${lnk(s.c)}</th><td>${pty(s.r.lead)}</td><td>${pty(s.r.rows[1].k)}</td><td>${fmt(s.m)} <small>${s.mp.toFixed(1)} pts</small></td><td><b>${(s.mp / 2).toFixed(1)} pts</b></td></tr>`).join('')}</tbody></table></div>`;
   /* turnout table vs 2019 */
   const turnT = `<div class="tscroll"><table class="stbl"><thead><tr><th>Seat</th><th>2019</th><th>2026</th><th>Change</th></tr></thead><tbody>${tUp.map(s => `<tr><th>${lnk(s.c)}${flips.some(f => f.c.id === s.c.id) ? ' <span title="Changed hands">⇄</span>' : ''}</th><td>${fmt(s.t19)}</td><td>${fmt(s.r.tot)}</td><td><b>${sgn(s.d / s.t19 * 100)}%</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="note">⇄ = changed hands. ${(() => { const f = tUp.filter(s => flips.some(x => x.c.id === s.c.id)); if (!f.length) return ''; const avg = sum(f.map(s => s.d / s.t19 * 100)) / f.length, all = sum(tUp.map(s => s.d / s.t19 * 100)) / (tUp.length || 1); return `The seats that changed hands averaged ${sgn(avg)}%, against ${sgn(all)}% for all seats.`; })()} ${BASE} counts DLP and UWP votes only.</p>`;
+    <p class="note">⇄ = changed hands. ${(() => { const f = tUp.filter(s => flips.some(x => x.c.id === s.c.id)); if (!f.length) return ''; const avg = sum(f.map(s => s.d / s.t19 * 100)) / f.length, all = sum(tUp.map(s => s.d / s.t19 * 100)) / (tUp.length || 1); return `The seats that changed hands averaged ${sgn(avg)}%, against ${sgn(all)}% for all seats.`; })()} ${BASE} counts DLP and UWP votes only.</p>
+    <div class="reform"><h4>Why the numbers changed: electoral reform</h4>
+    <p>In March 2025 Parliament passed new electoral laws, including a Registration of Electors Act. Every voter had to <b>confirm their registration</b> during a set period, with documents, and voters living abroad had to come to Dominica in person to do it. Anyone who did not confirm was left off the new list, and confirmed voters get photo ID cards.</p>
+    <p>The confirmation period closed on 16 November 2026, leaving <b>${fmt(reg || 36923)}</b> electors on the new list. The old list was far longer: 71,468 names in 2016.</p>
+    <p>That changes how the figures read. Against the much smaller list, <b>${reg ? pc(T / reg * 100) : 'a large share'}</b> of electors voted. Fewer votes were cast than in ${BASE} (${sgn((castAll - cast19) / (cast19 || 1) * 100)}% in these seats), and one likely reason is that voters abroad, who often flew home for elections, had to confirm in person first. Other reasons may play a part too, so the drop is not a measure of turnout on its own.</p>
+    <p class="note">Sources: <a href="https://dominicanewsonline.com/news/homepage/homepage-carousel/electoral-reform-bills-approved-by-dominicas-parliament/" target="_blank" rel="noopener">Dominica News Online</a>, <a href="https://www.riotimesonline.com/dominica-voter-register-pending-applications-election-2026/" target="_blank" rel="noopener">The Rio Times</a>, Electoral Office of Dominica.</p></div>`;
   /* efficiency gap, DLP v UWP */
   const eW = { DLP: 0, UWP: 0 };
   for (const s of mg) { const need = Math.floor(s.r.tot / 2) + 1; for (const x of s.r.rows) if (x.k in eW) eW[x.k] += x.k === s.r.lead ? Math.max(0, x.v - need) : x.v; }
