@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217080210';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217080210';
+import { S } from './state.js?v=1217080455';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217080455';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -344,6 +344,10 @@ let factCache = null;
 export function statFacts() {
   const seats = S.DATA.map(c => ({ c, r: res(c) }));
   if (!seats.length || !seats.every(s => s.r.won)) return null;
+  if (factCache) return factCache;
+  { const F = FACTS.map(([id, t]) => ({ id, html: esc(t) })); // Jo: the story-style facts, not plain stats
+    for (let i = F.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [F[i], F[j]] = [F[j], F[i]]; }
+    return (factCache = { sig: 'facts', items: F }); }
   const sig = seats.map(s => s.c.id + s.r.tot + s.r.won).join();
   if (factCache && factCache.sig === sig) return factCache;
   const who = (c, k) => esc((c.cand || {})[k] || P(k).short);

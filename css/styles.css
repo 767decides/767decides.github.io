@@ -979,3 +979,4 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 .srin small{flex:none;color:var(--mute);font-size:11px}
 .srbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--fc);transform-origin:left;animation:fbar var(--fd,6s) linear both}
 @media(max-width:620px){.srt{font-size:13px}.srin{padding:5px 8px;gap:8px}}
+@media(max-width:620px){#ticker.srl .tlab{padding-left:8px;padding-right:8px;font-size:11px}.srq{display:none}}
