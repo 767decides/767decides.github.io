@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1217071748';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217071748';
+import { S } from './state.js?v=1217071823';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1217071823';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -196,7 +196,14 @@ export function drawStats() {
         ${split.length ? `<li><span>Winners who lost some stations: ${split.map(q => `${lnk(q.c)} (${pty(q.r.lead)} lost ${q.lost} of ${q.n})`).join(', ')}</span></li>` : ''}
         ${(() => { const clean = perSeat.filter(q => !split.find(s => s.c.id === q.c.id)); return clean.length ? `<li><span>Winners who carried every station: ${clean.map(q => lnk(q.c)).join(', ')}</span></li>` : ''; })()}
       </ul>
-      <p class="note">From the Electoral Office's results by polling station. Open any seat for its full station list.</p>`;
+      <h3 class="subh">${tp('Station heatmap', 'heat')}</h3>
+    <div class="heat">${Object.entries(S.stations).map(([id, l]) => { const c = S.DATA.find(x => x.id === id); if (!c) return '';
+      return `<div class="hrow">${lnk(c)}<span class="hsqs">${l.map(x => { const rows = Object.entries(x.v).sort((a, b) => b[1] - a[1]), t = rows.reduce((a, q) => a + q[1], 0); if (!t) return '';
+        const tie = rows.length > 1 && rows[0][1] === rows[1][1], m = rows.length > 1 ? (rows[0][1] - rows[1][1]) / t * 100 : 100;
+        const txt = `${x.code} ${x.place}${x.sn !== 'A – Z' ? ` (surnames ${x.sn})` : ''}: ${rows.map(([k, v]) => `${P(k).short} ${fmt(v)}`).join(', ')}${tie ? '. A tie' : `. Won by ${(m).toFixed(0)} pts`}`;
+        return `<span class="tip hsq" tabindex="0" role="button" aria-label="${esc(txt)}" data-tip="${esc(txt)}" style="background:${tie ? 'var(--hold)' : P(rows[0][0], c).color};opacity:${tie ? 1 : (.25 + .75 * Math.min(m / 50, 1)).toFixed(2)}"></span>`; }).join('')}</span></div>`; }).join('')}</div>
+    <p class="note">Each square is a polling station. Paler squares were close; solid ones were big wins (50 points or more). Grey is a tie. Hover or tap a square for its numbers.</p>
+    <p class="note">From the Electoral Office's results by polling station. Open any seat for its full station list.</p>`;
   }
 
   /* uniform swing: move d points from DLP to UWP (negative: to DLP) in every seat where both stood */
