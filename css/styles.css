@@ -983,3 +983,14 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 .srp{flex:none;width:40px;border:0;border-left:1px solid color-mix(in srgb,var(--ink) 15%,transparent);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}.srp:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.paused .srbar,.paused .fbar{animation-play-state:paused}.fpp{display:grid;place-items:center;margin-right:8px}.fcard .fnext{display:grid;place-items:center}
 .fcard .fnext{display:grid;place-items:center;padding:0;line-height:0;font-size:0}.fcard .fnext svg{display:block}
 .stmore.scue{z-index:70}
+/* 2019 vs 2026 village table (seat pop-up) */
+.c19w{overflow-x:auto;margin:6px 0}
+.c19t{width:100%;border-collapse:collapse;font-size:13px}
+.c19t th,.c19t td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.c19t thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700}
+.c19t tbody th{font-weight:700;min-width:110px}
+.c19t tbody th small{display:block;color:var(--y,#fcd116);font-weight:600}
+.c19t td span{display:block;white-space:nowrap}
+.c19t td:nth-child(4),.c19t td:nth-child(5){font-weight:700;white-space:nowrap}
+.c19d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--line);float:left;margin-top:4px}
+.c19f{background:rgba(252,209,22,.06)}

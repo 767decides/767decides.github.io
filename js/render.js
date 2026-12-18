@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1217180418';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1217180418';
-import { statFacts } from './stats.js?v=1217180418';
+import { S } from './state.js?v=1218194631';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1218194631';
+import { statFacts } from './stats.js?v=1218194631';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -345,6 +345,37 @@ function stationsHtml(c) {
   return `<div class="pst"><div class="hk">By polling station</div><p class="note pst-n">${st.length} polling stations · stations won: ${sum}</p>${groups.map(g => `<div class="pst-g"><div class="pst-gh"><b>${esc(g.b)}</b><small>${g.s.length}/${g.s.length} in</small></div>${g.s.map(row).join('')}</div>`).join('')}<p class="note">Source: Electoral Office results by polling station.</p></div>`;
 }
 
+/* 2019 vs 2026, village by village (Jo, 18 Dec): votes per party in each year and the change in share, from the two Electoral Office station lists */
+function cmp19Html(c) {
+  const o = (S.st19 || {})[c.id], st = (S.stations || {})[c.id];
+  if (!o || !o.cmp || !st || !st.length) return '';
+  const ks = ['DLP', 'UWP'];
+  const rows = o.cmp.map(g => {
+    const v26 = {}; st.filter(x => g.p26.includes(x.place)).forEach(x => Object.entries(x.v).forEach(([k, n]) => v26[k] = (v26[k] || 0) + n));
+    const t19 = g.v19.DLP + g.v19.UWP, t26 = Object.values(v26).reduce((a, b) => a + b, 0);
+    return {n: g.n, v19: g.v19, v26, t19, t26};
+  }).filter(r => r.t19 && r.t26);
+  if (!rows.length) return '';
+  const sh = (v, t, k) => t ? (v[k] || 0) / t * 100 : 0;
+  const w = r => { const a = Object.entries(r).sort((x, y) => y[1] - x[1]); return a.length && (a.length < 2 || a[0][1] > a[1][1]) ? a[0][0] : null; };
+  const others = [...new Set(rows.flatMap(r => Object.keys(r.v26)))].filter(k => !ks.includes(k) && rows.some(r => r.v26[k]));
+  const all = [...ks, ...others];
+  const flips = rows.filter(r => w(r.v19) && w(r.v26) && w(r.v19) !== w(r.v26)).length;
+  const dot = k => k ? `<i class="c19d" style="background:${P(k, c).color}"></i>` : '<i class="c19d"></i>';
+  const row = r => {
+    const d = sh(r.v26, r.t26, 'DLP') - sh(r.v19, r.t19, 'DLP');
+    const w9 = w(r.v19), w6 = w(r.v26), fl = w9 && w6 && w9 !== w6;
+    return `<tr${fl ? ' class="c19f"' : ''}><th>${esc(r.n)}${fl ? ' <small>⇄ changed hands</small>' : ''}</th>
+      <td>${dot(w9)}${ks.map(k => `<span>${esc(P(k, c).short)} ${fmt(r.v19[k] || 0)}</span>`).join('')}</td>
+      <td>${dot(w6)}${all.filter(k => r.v26[k] != null && (ks.includes(k) || r.v26[k])).map(k => `<span>${esc(P(k, c).short)} ${fmt(r.v26[k])}</span>`).join('')}</td>
+      <td class="${d >= 0 ? 'up' : 'dn'}" style="color:${P(d >= 0 ? 'DLP' : 'UWP', c).color}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</td>
+      <td>${r.t26 >= r.t19 ? '+' : '−'}${fmt(Math.abs(r.t26 - r.t19))}</td></tr>`;
+  };
+  return `<div class="pst c19"><div class="hk">Village by village: 2019 vs 2026</div><p class="note pst-n">${rows.length} villages · ${flips ? `${flips} changed hands since 2019` : 'every village voted the same way as in 2019'}</p>
+    <div class="c19w"><table class="c19t"><thead><tr><th>Village</th><th>2019</th><th>2026</th><th>DLP share ±</th><th>Votes ±</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
+    <p class="note">The dot shows who carried the village. DLP share ± is the change in the DLP's share of the votes, in points. Votes ± is the change in votes cast for candidates. Villages are matched by name; surname groups and polling places changed between elections, so a few villages are combined. Source: Electoral Office results by polling station, 2019 and 2026.</p></div>`;
+}
+
 export function drawPanel() {
   const c = S.DATA.find(x => x.id === S.sel);
   const el = document.getElementById('panel');
@@ -406,7 +437,7 @@ export function drawPanel() {
       <span><b>${cu(r.tot, 0, 'tot')}</b>Votes counted</span>
       ${c.reg ? `<span><b>${cu(c.reg, 0, 'reg')}</b>Registered voters</span>` : ''}
       ${c.reg ? `<span><b>${r.tot ? cu(r.tot / c.reg * 100, 1, 'to') + '%' : '–'}</b>Turnout so far</span>` : ''}
-    </div>` : ''}${r.tot ? stationsHtml(c) : ''}<div class="pfoot">${shareBar(c)}${back('bottom')}</div>`;
+    </div>` : ''}${r.tot ? stationsHtml(c) + cmp19Html(c) : ''}<div class="pfoot">${shareBar(c)}${back('bottom')}</div>`;
   // A newly opened seat: numbers count up from 0 and bars grow. Same seat, new data: numbers roll from the old value.
   if (panelSeat !== c.id) { panelSeat = c.id; panelPrev.clear(); }
   countUp(el, panelPrev, true);
