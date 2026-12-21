@@ -994,3 +994,11 @@ ol.stl li::before{counter-increment:st;content:counter(st);color:var(--mute);fon
 .c19t td:nth-child(4),.c19t td:nth-child(5){font-weight:700;white-space:nowrap}
 .c19d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--line);float:left;margin-top:4px}
 .c19f{background:rgba(252,209,22,.06)}
+/* New Cabinet section */
+.cabg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+.cabc{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;background:var(--soft);color:var(--ink);text-decoration:none}
+.cabc:hover{border-color:var(--pc)}
+.cabc .cabp{width:64px;height:64px;flex:none;font-size:18px}
+.cabc b{display:block;font-size:16px}
+.cabc small{display:block;color:var(--mute);font-size:12px;margin:1px 0 4px}
+.cabc em{display:block;font-style:normal;font-size:14px;line-height:1.35}

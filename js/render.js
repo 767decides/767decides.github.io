@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1221163030';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1221163030';
-import { statFacts } from './stats.js?v=1221163030';
+import { S } from './state.js?v=1221193345';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1221193345';
+import { statFacts } from './stats.js?v=1221193345';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -62,7 +62,10 @@ export function drawScore() {
   else if (projWin) hed = `${P(projWin).short} projected to win a majority`;
   else if (!allVotes) { const ph = (pollClock() || {}).phase; hed = ph === 'closed' ? 'Polls have closed. Waiting for the first results' : ph === 'open' ? 'Dominica is voting today' : `Dominica votes on ${S.electionDay}`; }
   else hed = `${P(A).short} leads with ${seats[A] || 0} seat${(seats[A] || 0) === 1 ? '' : 's'}, ${MAJ - (seats[A] || 0)} short of a majority`;
+  const cab = S.cabinet && win && !pend ? S.cabinet : null;
+  if (cab) hed = `${P(win).short} keeps its majority, and Prime Minister Skerrit names his new Cabinet`;
   document.getElementById('hed').textContent = hed;
+  drawCabinet(cab);
   const nCand = S.DATA.reduce((t, c) => t + Object.keys(c.cand || {}).length, 0);
   const unopp = S.DATA.filter(c => c.status === 'unopposed').map(c => { const k = res(c).lead; return `${P(k).short}'s ${c.cand[k]} has already won ${c.name} unopposed.`; }).join(' ');
   if (!allVotes) document.getElementById('dek').textContent = `${nCand} candidates are standing for 21 seats, and 11 seats are needed for a majority. ${unopp} Results will appear here as each constituency reports.`;
@@ -289,8 +292,11 @@ export function drawFeed() {
   if (sf) statRoll(tk, sf, byId);
   else paint(tk, vEv.length ? sg(vEv) : live.length ? 'st' + live.map(x => x.c.id + JSON.stringify(x.rows)).join() : 'facts', S.MODE === 'demo' ? 'Demo feed' : 'Votes in', items);
   const tk2 = document.getElementById('ticker2');
-  if (tk2) { if (cEv.length) paint(tk2, sg(cEv), 'Projections', roll(cEv)); else { tk2.hidden = true; tk2.dataset.sig = ''; } }
-  tickHold(tk2 && cEv.length ? tk2 : tk);
+  // Jo (21 Dec): once all seats are in, the second roll becomes "Updates" with the new Cabinet portfolios
+  const cab = sf && S.cabinet && S.cabinet.list;
+  if (tk2 && cab) { const ups = cab.map(m => { const c = byId[m.seat] || {}; return `<a class="ti" href="#cabinet"><span class="tnew">New Cabinet</span> <b style="color:${P(m.k, c).color}">${esc(m.hon)} ${esc(m.name)}</b> (${esc(c.name || '')}): ${esc(m.role)}</a>`; }).join('<i class="tsep" aria-hidden="true"></i>'); paint(tk2, 'cab' + cab.length, 'Updates', ups); }
+  else if (tk2) { if (cEv.length) paint(tk2, sg(cEv), 'Projections', roll(cEv)); else { tk2.hidden = true; tk2.dataset.sig = ''; } }
+  tickHold(tk2 && cEv.length && !cab ? tk2 : tk);
 }
 
 let hold = null, holdTimer = 0, holdInit = false; const holdSeen = new Set();
@@ -376,6 +382,14 @@ function cmp19Html(c) {
   return `<div class="pst c19"><div class="hk">Village by village: 2019 vs 2026</div><p class="note pst-n">Villages carried in 2026: ${carry}</p><p class="note pst-n">${rows.length} villages · ${flips ? `${flips} changed hands since 2019` : 'every village voted the same way as in 2019'}</p>
     <div class="c19w"><table class="c19t"><thead><tr><th>Village</th><th>2019</th><th>2026</th><th>DLP share ±</th><th>Votes ±</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
     <p class="note">The dot shows who carried the village. DLP share ± is the change in the DLP's share of the votes, in points. Votes ± is the change in votes cast for candidates. Villages are matched by name; surname groups and polling places changed between elections, so a few villages are combined. Source: Electoral Office results by polling station, 2019 and 2026.</p></div>`;
+}
+
+/* New Cabinet (Jo, 21 Dec): portfolios from election.json "cabinet", with each minister's 2026 photo */
+function drawCabinet(cab) {
+  const el = document.getElementById('cabinet'); if (!el) return;
+  if (!cab || !cab.list || !cab.list.length) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="sh"><h2>${esc(cab.title)}</h2><span>${cab.list.length} announced so far</span></div><div class="cabg">${cab.list.map(m => { const c = S.DATA.find(x => x.id === m.seat) || {}; return `<a class="cabc" href="#${slug(c.name || '')}" style="--pc:${P(m.k, c).color}">${c.cand ? avatar(c, m.k, 'pav cabp') : ''}<span><b>${esc(m.hon)} ${esc(m.name)}</b><small>${esc(c.name || '')}</small><em>${esc(m.role)}</em></span></a>`; }).join('')}</div>${cab.note ? `<p class="note">${esc(cab.note)}</p>` : ''}`;
 }
 
 export function drawPanel() {
