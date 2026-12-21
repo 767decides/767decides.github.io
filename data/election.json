@@ -188,28 +188,33 @@
         "k": "DLP",
         "name": "Roosevelt Skerrit",
         "hon": "Hon.",
-        "role": "Prime Minister and Minister of Finance, Economic Development and People Awareness Community Empowerment (PACE)"
+        "role": "Prime Minister and Minister of Finance, Economic Development and People Awareness Community Empowerment (PACE)",
+        "short": "Prime Minister and Minister of Finance, Economic Development and PACE",
+        "tag": "Prime Minister · Finance, Economic Development and PACE"
       },
       {
         "seat": "RVA",
         "k": "DLP",
         "name": "Irving McIntyre",
         "hon": "Hon. Dr.",
-        "role": "Senior Minister for Health, Wellness and Social Services"
+        "role": "Senior Minister for Health, Wellness and Social Services",
+        "tag": "Senior Minister · Health, Wellness and Social Services"
       },
       {
         "seat": "COT",
         "k": "DLP",
         "name": "Roland Royer",
         "hon": "Hon.",
-        "role": "Senior Minister for Agriculture, Food Security, Fisheries and Infrastructure"
+        "role": "Senior Minister for Agriculture, Food Security, Fisheries and Infrastructure",
+        "tag": "Senior Minister · Agriculture, Food Security, Fisheries and Infrastructure"
       },
       {
         "seat": "SOU",
         "k": "DLP",
         "name": "Denise Charles-Pemberton",
         "hon": "Hon.",
-        "role": "Senior Minister for Education, Human Resource Management, Community Development, Youth, Sports and National Training"
+        "role": "Senior Minister for Education, Human Resource Management, Community Development, Youth, Sports and National Training",
+        "tag": "Senior Minister · Education, Youth, Sports and more"
       }
     ]
   }

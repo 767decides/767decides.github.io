@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1221193345';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1221193345';
-import { statFacts } from './stats.js?v=1221193345';
+import { S } from './state.js?v=1221195006';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1221195006';
+import { statFacts } from './stats.js?v=1221195006';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -98,7 +98,7 @@ export function drawScore() {
     if (gb) { gb.hidden = !gk;
       if (gk) { const key = `${gk}:${win ? 'w' : 'p'}`; if (gb.dataset.k !== key) { gb.dataset.k = key; gb.style.setProperty('--gc', P(gk).color);
         gb.classList.toggle('gproj', !win); const pn = `<span class="gsh">${esc(P(gk).short)}</span>`;
-        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b>${ballot(null, gk)}</span><small class="gpf">(${esc(P(gk).name)})</small></span><span class="gbtns"><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button><a class="gmap gstat" href="#stats">See stats <span aria-hidden="true">›</span></a></span></div><div class="gline">${win ? 'Wins a majority and will form the government' : 'Projected to form the government'}</div>${GHIST[gk] ? `<div class="ghist">${win ? GHIST[gk].w : GHIST[gk].p}</div>` : ''}<div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}${(() => { const n = (seats[gk] || 0) + (win ? 0 : projs[gk] || 0), d = n - (s19[gk] || 0); return d ? ` · ${d < 0 ? `Down ${-d}` : `Up ${d}`} seat${Math.abs(d) === 1 ? '' : 's'} from ${s19[gk] || 0} in ${BASE}` : ''; })()}</span></div>${gmore(gk)}`;
+        gb.innerHTML = `<div class="gtop"><span class="gnw"><span class="gnr"><b class="gname">${win ? fwName(pn) : pn}</b>${ballot(null, gk)}</span><small class="gpf">(${esc(P(gk).name)})</small></span><span class="gbtns"><button type="button" class="gmap">See the map <span aria-hidden="true">›</span></button><a class="gmap gstat" href="#stats">See stats <span aria-hidden="true">›</span></a></span></div><div class="gline">${win ? (S.cabinet ? 'Wins a majority and forms the new government' : 'Wins a majority and will form the government') : 'Projected to form the government'}</div>${GHIST[gk] ? `<div class="ghist">${win ? GHIST[gk].w : GHIST[gk].p}</div>` : ''}<div class="gfoot"><span class="gtag">767 Decides ${win ? 'result' : 'projection'}</span><span class="gsub">${win ? `${seats[gk]} of ${SEATS} seats won · ${MAJ} needed for a majority` : `${seats[gk] || 0} won + ${projs[gk] || 0} projected · ${MAJ} of ${SEATS} needed · Unofficial`}${(() => { const n = (seats[gk] || 0) + (win ? 0 : projs[gk] || 0), d = n - (s19[gk] || 0); return d ? ` · ${d < 0 ? `Down ${-d}` : `Up ${d}`} seat${Math.abs(d) === 1 ? '' : 's'} from ${s19[gk] || 0} in ${BASE}` : ''; })()}</span></div>${win ? gcab() : ''}${gmore(gk)}`;
         gb.classList.remove('pop'); void gb.offsetWidth; gb.classList.add('pop'); } }
       else gb.dataset.k = ''; } }
   document.getElementById('flankL').innerHTML = flank(L);
@@ -384,6 +384,13 @@ function cmp19Html(c) {
     <p class="note">The dot shows who carried the village. DLP share ± is the change in the DLP's share of the votes, in points. Votes ± is the change in votes cast for candidates. Villages are matched by name; surname groups and polling places changed between elections, so a few villages are combined. Source: Electoral Office results by polling station, 2019 and 2026.</p></div>`;
 }
 
+/* Jo (21 Dec): a minister's Cabinet post under the party name in the seat pop-up */
+const cabRole = (c, k) => { const m = S.cabinet && (S.cabinet.list || []).find(x => x.seat === c.id && x.k === k); return m ? `<small class="cabr">${esc(m.short || m.role)}</small>` : ''; };
+
+/* Jo (21 Dec): the government banner lists the new Cabinet posts */
+const gcab = () => { const l = S.cabinet && S.cabinet.list; if (!l || !l.length) return '';
+  return `<div class="gcab"><span class="gcl">New Cabinet</span>${l.map(m => { const c = S.DATA.find(x => x.id === m.seat) || {}; return `<a class="gcm" href="#${slug(c.name || '')}">${c.cand ? avatar(c, m.k, 'pav gmav') : ''}<span><b>${esc(m.name)}</b><small>${esc(m.tag || m.role)}</small></span></a>`; }).join('')}</div>`; };
+
 /* New Cabinet (Jo, 21 Dec): portfolios from election.json "cabinet", with each minister's 2026 photo */
 function drawCabinet(cab) {
   const el = document.getElementById('cabinet'); if (!el) return;
@@ -421,7 +428,7 @@ export function drawPanel() {
   };
   const side = (x, right) => {
     const won = r.won && x.k === r.lead, pj = !r.won && r.proj && x.k === r.lead;
-    return `<div class="hs${right ? ' r' : ''}${pj ? ' hproj' : ''}" style="--pc:${P(x.k, c).color}">${pj ? `<span class="cxav">${avatar(c, x.k, 'hav')}${ripDone.has(c.id + x.k) ? '' : (ripDone.add(c.id + x.k), '<i class="rip"></i><i class="rip"></i><i class="rip"></i>')}</span>` : avatar(c, x.k, 'hav')}<div class="hn"><b>${won ? fwName(nameOf(x.k)) : pj ? `<span class="pjn">${nameOf(x.k)}</span>` : nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small></div></div>`;
+    return `<div class="hs${right ? ' r' : ''}${pj ? ' hproj' : ''}" style="--pc:${P(x.k, c).color}">${pj ? `<span class="cxav">${avatar(c, x.k, 'hav')}${ripDone.has(c.id + x.k) ? '' : (ripDone.add(c.id + x.k), '<i class="rip"></i><i class="rip"></i><i class="rip"></i>')}</span>` : avatar(c, x.k, 'hav')}<div class="hn"><b>${won ? fwName(nameOf(x.k)) : pj ? `<span class="pjn">${nameOf(x.k)}</span>` : nameOf(x.k)}${mark(c, x.k, r)}${callBadge(r, x.k)}</b><small style="color:${P(x.k, c).color}">${esc(P(x.k, c).name)}</small>${cabRole(c, x.k)}</div></div>`;
   };
   let duel;
   if (r.unopp || r.rows.length === 1) {
