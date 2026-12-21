@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1218194631';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1218194631';
-import { statFacts } from './stats.js?v=1218194631';
+import { S } from './state.js?v=1221163030';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1221163030';
+import { statFacts } from './stats.js?v=1221163030';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -360,6 +360,8 @@ function cmp19Html(c) {
   const w = r => { const a = Object.entries(r).sort((x, y) => y[1] - x[1]); return a.length && (a.length < 2 || a[0][1] > a[1][1]) ? a[0][0] : null; };
   const others = [...new Set(rows.flatMap(r => Object.keys(r.v26)))].filter(k => !ks.includes(k) && rows.some(r => r.v26[k]));
   const all = [...ks, ...others];
+  const carried = {}; rows.forEach(r => { const k = w(r.v26); if (k) carried[k] = (carried[k] || 0) + 1; });
+  const carry = Object.keys(carried).sort((a, b) => carried[b] - carried[a]).map(k => `<b style="color:${P(k, c).color}">${c.cand && c.cand[k] ? esc(c.cand[k]) : esc(P(k, c).short)} (${esc(P(k, c).short)}) ${carried[k]}</b>`).join(' · ');
   const flips = rows.filter(r => w(r.v19) && w(r.v26) && w(r.v19) !== w(r.v26)).length;
   const dot = k => k ? `<i class="c19d" style="background:${P(k, c).color}"></i>` : '<i class="c19d"></i>';
   const row = r => {
@@ -371,7 +373,7 @@ function cmp19Html(c) {
       <td class="${d >= 0 ? 'up' : 'dn'}" style="color:${P(d >= 0 ? 'DLP' : 'UWP', c).color}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</td>
       <td>${r.t26 >= r.t19 ? '+' : '−'}${fmt(Math.abs(r.t26 - r.t19))}</td></tr>`;
   };
-  return `<div class="pst c19"><div class="hk">Village by village: 2019 vs 2026</div><p class="note pst-n">${rows.length} villages · ${flips ? `${flips} changed hands since 2019` : 'every village voted the same way as in 2019'}</p>
+  return `<div class="pst c19"><div class="hk">Village by village: 2019 vs 2026</div><p class="note pst-n">Villages carried in 2026: ${carry}</p><p class="note pst-n">${rows.length} villages · ${flips ? `${flips} changed hands since 2019` : 'every village voted the same way as in 2019'}</p>
     <div class="c19w"><table class="c19t"><thead><tr><th>Village</th><th>2019</th><th>2026</th><th>DLP share ±</th><th>Votes ±</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
     <p class="note">The dot shows who carried the village. DLP share ± is the change in the DLP's share of the votes, in points. Votes ± is the change in votes cast for candidates. Villages are matched by name; surname groups and polling places changed between elections, so a few villages are combined. Source: Electoral Office results by polling station, 2019 and 2026.</p></div>`;
 }
