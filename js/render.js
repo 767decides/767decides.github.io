@@ -20,9 +20,9 @@ setInterval(() => document.querySelectorAll('.wreel').forEach(el => {
   its[cur]?.classList.replace('on', 'off'); setTimeout(() => its[cur]?.classList.remove('off'), 600); its[nx].classList.add('on');
   const c = el.querySelector('.wrn'); if (c) c.textContent = `${nx + 1} of ${n}`;
 }), 3500);
-import { S } from './state.js?v=1221195006';
-import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1221195006';
-import { statFacts } from './stats.js?v=1221195006';
+import { S } from './state.js?v=1223230842';
+import { avatar, SEATS, esc, fmt, P, wd, cap, done, stat, tm, stripe, CHECK, top19, chg, swing, res, num, MAJ, BASE, y22, rec, PAST, pastRes, byFor, pname, sharesIn, shareOf, natl, fwName, fireworks, SYMS, symOf, res22, sh22, PROJ, tint, surname, isCount, callBadge, CLOSE, symBadge, mark, freshTag, gainTag, shareBar, pollClock, feedEvents, slug, cu, countUp, growBars, popSquares, initials } from './util.js?v=1223230842';
+import { statFacts } from './stats.js?v=1223230842';
 
 export function drawScore() {
   const seats = {}, leads = {}, projs = {}, votes = {}, s19 = {}, v19 = {};
@@ -385,18 +385,18 @@ function cmp19Html(c) {
 }
 
 /* Jo (21 Dec): a minister's Cabinet post under the party name in the seat pop-up */
-const cabRole = (c, k) => { const m = S.cabinet && (S.cabinet.list || []).find(x => x.seat === c.id && x.k === k); return m ? `<small class="cabr">${esc(m.short || m.role)}</small>` : ''; };
+const cabRole = (c, k) => { const m = [...((S.cabinet || {}).list || []), ...(S.opposition ? [S.opposition] : [])].find(x => x.seat === c.id && x.k === k); return m ? `<small class="cabr">${esc(m.short || m.role)}</small>` : ''; };
 
 /* Jo (21 Dec): the government banner lists the new Cabinet posts */
-const gcab = () => { const l = S.cabinet && S.cabinet.list; if (!l || !l.length) return '';
-  return `<div class="gcab"><span class="gcl">New Cabinet</span>${l.map(m => { const c = S.DATA.find(x => x.id === m.seat) || {}; return `<a class="gcm" href="#${slug(c.name || '')}">${c.cand ? avatar(c, m.k, 'pav gmav') : ''}<span><b>${esc(m.name)}</b><small>${esc(m.tag || m.role)}</small></span></a>`; }).join('')}</div>`; };
+const gcab = () => { const l = S.cabinet && S.cabinet.list; if (!l || !l.length) return ''; const o = S.opposition, oc = o && S.DATA.find(x => x.id === o.seat); const opp = oc ? `<span class="gcl">Opposition</span><a class="gcm" href="#${slug(oc.name)}">${avatar(oc, o.k, 'pav gmav')}<span><b>${esc(o.name)}</b><small>${esc(o.tag || o.role)}</small></span></a>` : '';
+  return `<div class="gcab"><span class="gcl">New Cabinet</span>${l.map(m => { const c = S.DATA.find(x => x.id === m.seat) || {}; return `<a class="gcm" href="#${slug(c.name || '')}">${c.cand ? avatar(c, m.k, 'pav gmav') : ''}<span><b>${esc(m.name)}</b><small>${esc(m.tag || m.role)}</small></span></a>`; }).join('')}${opp}</div>`; };
 
 /* New Cabinet (Jo, 21 Dec): portfolios from election.json "cabinet", with each minister's 2026 photo */
 function drawCabinet(cab) {
   const el = document.getElementById('cabinet'); if (!el) return;
   if (!cab || !cab.list || !cab.list.length) { el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<div class="sh"><h2>${esc(cab.title)}</h2><span>${cab.list.length} announced so far</span></div><div class="cabg">${cab.list.map(m => { const c = S.DATA.find(x => x.id === m.seat) || {}; return `<a class="cabc" href="#${slug(c.name || '')}" style="--pc:${P(m.k, c).color}">${c.cand ? avatar(c, m.k, 'pav cabp') : ''}<span><b>${esc(m.hon)} ${esc(m.name)}</b><small>${esc(c.name || '')}</small><em>${esc(m.role)}</em></span></a>`; }).join('')}</div>${cab.note ? `<p class="note">${esc(cab.note)}</p>` : ''}`;
+  el.innerHTML = `<div class="sh"><h2>${esc(cab.title)}</h2><span>${cab.list.length} announced so far</span></div><div class="cabg">${cab.list.map(m => { const c = S.DATA.find(x => x.id === m.seat) || {}; return `<a class="cabc" href="#${slug(c.name || '')}" style="--pc:${P(m.k, c).color}">${c.cand ? avatar(c, m.k, 'pav cabp') : ''}<span><b>${esc(m.hon)} ${esc(m.name)}</b><small>${esc(c.name || '')}</small><em>${esc(m.role)}</em></span></a>`; }).join('')}</div>${(() => { const o = S.opposition, c = o && S.DATA.find(x => x.id === o.seat); return c ? `<div class="sh cabo"><h3>Opposition</h3></div><div class="cabg"><a class="cabc" href="#${slug(c.name)}" style="--pc:${P(o.k, c).color}">${avatar(c, o.k, 'pav cabp')}<span><b>${esc(o.hon)} ${esc(o.name)}</b><small>${esc(c.name)}</small><em>${esc(o.role)}</em></span></a></div>` : ''; })()}${cab.note ? `<p class="note">${esc(cab.note)}</p>` : ''}`;
 }
 
 export function drawPanel() {

@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1221195006';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1221195006';
+import { S } from './state.js?v=1223230842';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1223230842';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);

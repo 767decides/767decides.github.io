@@ -217,5 +217,13 @@
         "tag": "Senior Minister · Education, Youth, Sports and more"
       }
     ]
+  },
+  "opposition": {
+    "seat": "MJR",
+    "k": "UWP",
+    "name": "Thomson Fontaine",
+    "hon": "Hon. Dr.",
+    "role": "Leader of the Opposition",
+    "tag": "Leader of the Opposition · UWP leader"
   }
 }
