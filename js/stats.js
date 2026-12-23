@@ -1,7 +1,7 @@
 /* Stats (Jo, 17 Dec): numbers worked out from the results on this page. Facts only, no ratings.
    Everything is computed in the browser from S.DATA, so it follows the Sheet as it changes. */
-import { S } from './state.js?v=1223230842';
-import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1223230842';
+import { S } from './state.js?v=1223230903';
+import { esc, fmt, P, res, top19, slug, BASE } from './util.js?v=1223230903';
 
 const pc = (x, d = 1) => (isFinite(x) ? x : 0).toFixed(d) + '%';
 const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
@@ -347,7 +347,6 @@ export function statFacts() {
   if (factCache) return factCache;
   { const F = FACTS.map(([id, t]) => ({ id, html: esc(t) })); // Jo: the story-style facts, not plain stats
     for (let i = F.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [F[i], F[j]] = [F[j], F[i]]; }
-    const m = F.findIndex(f => /McDougall/.test(f.html)); if (m > 0) F.unshift(F.splice(m, 1)[0]); // Jo: lead with this one
     return (factCache = { sig: 'facts', items: F }); }
   const sig = seats.map(s => s.c.id + s.r.tot + s.r.won).join();
   if (factCache && factCache.sig === sig) return factCache;
@@ -403,7 +402,7 @@ let ffT, ffOrder, ffAt = 0, ffPause = false, ffLeft = 0, ffStart = 0;
 const PAUSE = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>', PLAY = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6.5 3.5l10 6.5-10 6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 function factFeed() {
   const el = document.getElementById('fcard'); if (!el) return;
-  if (!ffOrder) { ffOrder = FACTS.map((_, i) => i); for (let i = ffOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ffOrder[i], ffOrder[j]] = [ffOrder[j], ffOrder[i]]; } const m = ffOrder.findIndex(i => /McDougall/.test(FACTS[i][1])); if (m > 0) ffOrder.unshift(ffOrder.splice(m, 1)[0]); }
+  if (!ffOrder) { ffOrder = FACTS.map((_, i) => i); for (let i = ffOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ffOrder[i], ffOrder[j]] = [ffOrder[j], ffOrder[i]]; } }
   const show = () => { const [id, t] = FACTS[ffOrder[ffAt % ffOrder.length]], c = id && S.DATA.find(x => x.id === id);
     const r = c && res(c), col = r && r.won ? P(r.won, c).color : 'var(--seq)';
     const ms = Math.max(9000, t.length * 95);
